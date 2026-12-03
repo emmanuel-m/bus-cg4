@@ -55,3 +55,8 @@ test.each([[{}], ['<html>'], [{ corse: 'x' }], [{ aggiornato: 'x', corse: [{ sta
     expect(() => leggiRisposta(json, orari)).toThrow(FormatoNonValido);
   },
 );
+
+test('ritardo assente: resta sconosciuto, non diventa 0', () => {
+  const r = leggiRisposta({ aggiornato: 'x', corse: [{ trip: 't', stato: 'IN_SERVICE', ritardo: null, prossima: 3 }] }, orari);
+  expect(r.corse[0].ritardoSec).toBeNull();
+});

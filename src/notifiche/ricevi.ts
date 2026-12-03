@@ -36,7 +36,15 @@ async function leggiMostrate(oggi: string): Promise<string[]> {
   }
 }
 
-export async function gestisciMessaggio(dati: Record<string, unknown> | undefined) {
+// I messaggi di una stessa lettura arrivano insieme: si gestiscono uno alla volta, così l'elenco
+// delle notifiche già mostrate non perde voci.
+let coda: Promise<void> = Promise.resolve();
+export function gestisciMessaggio(dati: Record<string, unknown> | undefined): Promise<void> {
+  coda = coda.then(() => gestisciUno(dati));
+  return coda;
+}
+
+async function gestisciUno(dati: Record<string, unknown> | undefined) {
   try {
     const m = leggiMessaggio(dati);
     if (!m) return;

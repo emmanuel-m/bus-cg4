@@ -3,12 +3,12 @@ import { decidi } from '../decidi';
 
 const msg = (evento: EventoPush, data = '20261203') => ({ v: 1, data, evento });
 const ctx = (x: Partial<Parameters<typeof decidi>[1]> = {}) => ({
-  fermata: 7 as number | null, notifiche: true, oggi: '20261203', giaMostrate: [] as string[], ...x,
+  fermata: 9 as number | null, notifiche: true, oggi: '20261203', giaMostrate: [] as string[], ...x,
 });
 
 test('partito: con l\'orario stimato alla mia fermata', () => {
   const n = decidi(msg({ tipo: 'partito', alle: '07:04', ritardoSec: -300 }), ctx());
-  expect(n).toEqual({ id: '20261203:partito', titolo: 'Il bus è partito alle 07:04', testo: 'A Via Colonnelle 26 verso le 07:29' });
+  expect(n).toEqual({ id: '20261203:partito', titolo: 'Il bus è partito alle 07:04', testo: 'A Via Nettunense (La Nave) verso le 07:48' });
 });
 
 test('partito senza fermata scelta: solo l\'ora di partenza', () => {
@@ -17,10 +17,10 @@ test('partito senza fermata scelta: solo l\'ora di partenza', () => {
   );
 });
 
-test('sta arrivando a 2 fermate dalla mia, una volta sola', () => {
-  const e: EventoPush = { tipo: 'posizione', prossima: 5, ritardoSec: 60 };
+test('sta arrivando vicino alla mia fermata, una volta sola', () => {
+  const e: EventoPush = { tipo: 'posizione', prossima: 8, ritardoSec: 60 };
   const n = decidi(msg(e), ctx());
-  expect(n).toEqual({ id: '20261203:arrivo', titolo: 'Il bus sta arrivando', testo: 'È verso Via Colonnelle / Vicolo M. Di: a Via Colonnelle 26 verso le 07:35' });
+  expect(n).toEqual({ id: '20261203:arrivo', titolo: 'Il bus sta arrivando', testo: 'È verso Via Nettunense / Via dei Ceraseti: a Via Nettunense (La Nave) verso le 07:54' });
   expect(decidi(msg(e), ctx({ giaMostrate: [n!.id] }))).toBeNull();
 });
 
@@ -29,16 +29,16 @@ test('posizione ancora lontana: niente', () => {
 });
 
 test('salto oltre la mia fermata: niente «sta arrivando»', () => {
-  expect(decidi(msg({ tipo: 'posizione', prossima: 8, ritardoSec: 0 }), ctx())).toBeNull();
+  expect(decidi(msg({ tipo: 'posizione', prossima: 10, ritardoSec: 0 }), ctx())).toBeNull();
 });
 
 test('ritardo dopo che il bus è passato dalla mia fermata: niente', () => {
-  expect(decidi(msg({ tipo: 'ritardo', ritardoSec: 420, prossima: 9 }), ctx())).toBeNull();
+  expect(decidi(msg({ tipo: 'ritardo', ritardoSec: 420, prossima: 10 }), ctx())).toBeNull();
 });
 
 test('ritardo prima della mia fermata', () => {
   expect(decidi(msg({ tipo: 'ritardo', ritardoSec: 420, prossima: 4 }), ctx())).toEqual({
-    id: '20261203:ritardo:5', titolo: 'Bus in ritardo di 7 min', testo: 'A Via Colonnelle 26 verso le 07:41',
+    id: '20261203:ritardo:5', titolo: 'Bus in ritardo di 7 min', testo: 'A Via Nettunense (La Nave) verso le 08:00',
   });
 });
 
@@ -62,4 +62,8 @@ test('messaggio di ieri o di versione sconosciuta: niente', () => {
 
 test('notifiche spente: niente', () => {
   expect(decidi(msg({ tipo: 'non-partito', alle: '07:15' }), ctx({ notifiche: false }))).toBeNull();
+});
+
+test('partito senza ritardo noto: niente orario stimato', () => {
+  expect(decidi(msg({ tipo: 'partito', alle: '07:04', ritardoSec: null }), ctx())?.testo).toMatch(/orario stimato non disponibile/);
 });

@@ -14,15 +14,15 @@ export type Vista =
   | { tipo: 'non-risulta-partito'; dalle: string }
   | {
       tipo: 'in-viaggio';
-      prossima: number;
-      ritardoMin: number;
+      prossima: number | null;
+      ritardoMin: number | null;
       eta: string | null;
       traMin: number | null;
       segnaleVecchioMin: number | null;
       segnalePerso: boolean;
       soppresse: number[] | 'illeggibili';
     }
-  | { tipo: 'passato'; eta: string; prossima: number; ritardoMin: number; segnaleVecchioMin: number | null }
+  | { tipo: 'passato'; eta: string | null; prossima: number; ritardoMin: number | null; segnaleVecchioMin: number | null }
   | { tipo: 'conclusa'; ultimoRitardoMin: number | null; prossima: ProssimaCorsa | null }
   | { tipo: 'assente' }
   | { tipo: 'stato-sconosciuto'; stato: string };
@@ -37,7 +37,7 @@ export type InputVista = {
   fermata: number | null;
 };
 
-const ritardoMin = (sec: number) => Math.round(sec / 60);
+const ritardoMin = (sec: number | null) => (sec === null ? null : Math.round(sec / 60));
 
 function segnaleVecchio(segnale: string | null, now: Date): number | null {
   if (!segnale) return null;
@@ -46,19 +46,20 @@ function segnaleVecchio(segnale: string | null, now: Date): number | null {
 }
 
 function inViaggio(c: CorsaRT, a: InputVista, perso: boolean): Vista {
-  const prossima = c.prossima ?? 0;
+  const prossima = c.prossima;
   const rit = ritardoMin(c.ritardoSec);
   const vecchio = segnaleVecchio(c.segnale, a.now);
   if (a.fermata === null) {
     return { tipo: 'in-viaggio', prossima, ritardoMin: rit, eta: null, traMin: null, segnaleVecchioMin: vecchio,
       segnalePerso: perso, soppresse: c.soppresse };
   }
-  const etaMin = minutiDa(a.orari.fermate[a.fermata].orario) + rit;
-  if (prossima > a.fermata) {
-    return { tipo: 'passato', eta: hhmmDa(etaMin), prossima, ritardoMin: rit, segnaleVecchioMin: vecchio };
+  const etaMin = rit === null ? null : minutiDa(a.orari.fermate[a.fermata].orario) + rit;
+  const eta = etaMin === null ? null : hhmmDa(etaMin);
+  if (prossima !== null && prossima > a.fermata) {
+    return { tipo: 'passato', eta, prossima, ritardoMin: rit, segnaleVecchioMin: vecchio };
   }
-  return { tipo: 'in-viaggio', prossima, ritardoMin: rit, eta: hhmmDa(etaMin),
-    traMin: Math.max(0, etaMin - oraRoma(a.now).minuti), segnaleVecchioMin: vecchio, segnalePerso: perso,
+  return { tipo: 'in-viaggio', prossima, ritardoMin: rit, eta,
+    traMin: etaMin === null ? null : Math.max(0, etaMin - oraRoma(a.now).minuti), segnaleVecchioMin: vecchio, segnalePerso: perso,
     soppresse: c.soppresse };
 }
 

@@ -1,12 +1,12 @@
 # Controllo della corsa CG4 del mattino: una lettura al minuto dalle 06:40 a fine corsa (al massimo 09:30),
-# notifiche push e file dei ritardi. Due orari UTC per coprire ora solare e legale: il secondo avvio dello
-# stesso giorno trova il file .fine ed esce subito.
+# notifiche push e file dei ritardi. Due orari UTC per coprire ora solare e legale: l'avvio che cade un'ora# prima (05:35) esce subito; quello che cade un'ora dopo (07:35) parte da main aggiornato, trova .fine ed esce.
 name: Controllo CG4
 
 on:
   schedule:
     - cron: '35 5 * * 1-5' # 06:35 ora solare
     - cron: '35 4 * * 1-5' # 06:35 ora legale
+    - cron: '0 12 1 * *' # il primo del mese: commit di «sono vivo», così GitHub non spegne il cron d'estate
   workflow_dispatch:
     inputs:
       prova:
@@ -24,9 +24,11 @@ permissions:
 jobs:
   controllo:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 220
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # un avvio rimasto in coda deve vedere i file del controllo appena finito, non quelli di quando è nato
       - uses: actions/setup-node@v4
         with:
           node-version: 24.10.0
@@ -38,7 +40,10 @@ jobs:
         run: |
           git config user.name "controllo-bus"
           git config user.email "controllo-bus@users.noreply.github.com"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.prova }}" = "true" ]; then
+          if [ "${{ github.event.schedule }}" = "0 12 1 * *" ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > log/ultimo-mese.txt
+            git add log/ultimo-mese.txt && git commit -q -m "Controllo attivo" && git push -q
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.prova }}" = "true" ]; then
             npx tsx controllo/main.ts --prova
           else
             npx tsx controllo/main.ts

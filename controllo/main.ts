@@ -25,7 +25,12 @@ async function commit(msg: string) {
       git('push', '-q');
       return;
     } catch {
-      git('pull', '--rebase', '-q');
+      try {
+        git('pull', '--rebase', '-q');
+      } catch (e) {
+        execFileSync('git', ['rebase', '--abort'], { stdio: 'ignore' });
+        throw e;
+      }
     }
   }
   console.error('Push non riuscito dopo 3 tentativi: riprovo al prossimo commit');

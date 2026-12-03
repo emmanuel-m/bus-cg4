@@ -7,7 +7,7 @@ export type StatoRT = 'PENDING' | 'IN_SERVICE' | string;
 export type CorsaRT = {
   trip: string;
   stato: StatoRT;
-  ritardoSec: number; // negativo = anticipo
+  ritardoSec: number | null; // negativo = anticipo; null = non fornito dal servizio
   prossima: number | null; // indice (da 0) della prossima fermata
   percentuale: number | null;
   segnale: string | null; // ISO dell'ultimo segnale del veicolo
@@ -56,7 +56,7 @@ export function leggiRisposta(json: unknown, orari: Orari): RispostaRT {
       return {
         trip: c.trip,
         stato: c.stato,
-        ritardoSec: numero(c.ritardo) ?? 0,
+        ritardoSec: numero(c.ritardo),
         prossima: numero(c.prossima),
         percentuale: numero(c.percentuale),
         segnale: testo(c.segnale),

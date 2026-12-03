@@ -27,9 +27,10 @@ export function rigaGiornaliera(foto: Foto[], orari: Orari, data: string): RigaR
   const ritardiFermate: (number | null)[] = orari.fermate.map(() => null);
   for (const f of inViaggio) {
     const p = f.corsa!.prossima;
-    if (p !== null && p >= 0 && p < ritardiFermate.length) ritardiFermate[p] = min1(f.corsa!.ritardoSec);
+    const r = f.corsa!.ritardoSec;
+    if (p !== null && r !== null && p >= 0 && p < ritardiFermate.length) ritardiFermate[p] = min1(r);
   }
-  const ritardi = inViaggio.map((f) => f.corsa!.ritardoSec);
+  const ritardi = inViaggio.map((f) => f.corsa!.ritardoSec).filter((r): r is number => r !== null);
   const note: string[] = [];
   if (foto.length && oraRoma(new Date(foto[0].ora)).minuti > minutiDa('06:45')) {
     note.push(`controllo iniziato alle ${oraRoma(new Date(foto[0].ora)).hhmm}`);
@@ -47,7 +48,7 @@ export function rigaGiornaliera(foto: Foto[], orari: Orari, data: string): RigaR
     partito: inViaggio.length ? 'si' : riuscite.length ? 'no' : 'sconosciuto',
     partenzaOsservata: partenza?.hhmm ?? null,
     anticipoPartenzaMin: partenza ? minutiDa(orari.fermate[0].orario) - partenza.minuti : null,
-    ritardoPartenzaMin: prima ? min1(prima.corsa!.ritardoSec) : null,
+    ritardoPartenzaMin: prima && prima.corsa!.ritardoSec !== null ? min1(prima.corsa!.ritardoSec) : null,
     ritardiFermate,
     ritardoMaxMin: ritardi.length ? min1(Math.max(0, ...ritardi)) : null,
     anticipoMaxMin: ritardi.length ? min1(Math.max(0, ...ritardi.map((r) => -r))) : null,

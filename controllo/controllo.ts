@@ -14,6 +14,8 @@ export const INIZIO = '06:40';
 export const FINE = '09:30';
 const PAUSA_MS = 60000;
 const COMMIT_OGNI = 10;
+// Avviato più di così prima delle 06:40 = la riga cron dell'altra stagione (05:35 in inverno): esce subito.
+export const MAX_ANTICIPO_MIN = 30;
 export const FILE_CSV = 'ritardi-cg4.csv';
 
 export type Dipendenze = {
@@ -59,6 +61,7 @@ export async function eseguiControllo(dip: Dipendenze, opz: { prova?: boolean } 
   if (oraRoma(dip.ora()).minuti >= minutiDa(FINE)) return 'fuori-orario';
 
   const attesa = minutiDa(INIZIO) - oraRoma(dip.ora()).minuti;
+  if (attesa > MAX_ANTICIPO_MIN) return 'fuori-orario';
   if (attesa > 0) await dip.dormi(attesa * 60000);
 
   // Se il controllo riparte nello stesso giorno, rigioca le foto già registrate senza rimandare le notifiche.
@@ -82,7 +85,13 @@ export async function eseguiControllo(dip: Dipendenze, opz: { prova?: boolean } 
         console.error('Invio notifiche non riuscito:', e);
       }
     }
-    if (++nuove % COMMIT_OGNI === 0) await dip.commit(`Ritardi CG4 ${oggi}: ${foto.length} letture`);
+    if (++nuove % COMMIT_OGNI === 0) {
+      try {
+        await dip.commit(`Ritardi CG4 ${oggi}: ${foto.length} letture`);
+      } catch (e) {
+        console.error('Commit intermedio non riuscito, riprovo più avanti:', e instanceof Error ? e.message : e);
+      }
+    }
     if (stato.conclusa) break;
     await dip.dormi(PAUSA_MS);
   }
@@ -90,7 +99,7 @@ export async function eseguiControllo(dip: Dipendenze, opz: { prova?: boolean } 
   const riga = rigaGiornaliera(foto, orari, oggi);
   const csv = aggiornaCsv((await dip.leggi(FILE_CSV)) ?? '', riga, orari);
   await dip.salva(FILE_CSV, '﻿' + csv);
-  await dip.salva(fileFine, new Date().toISOString() + '\n');
+  await dip.salva(fileFine, dip.ora().toISOString() + '\n');
   await dip.commit(`Ritardi CG4 ${oggi}: fine corsa`);
   return 'finito';
 }

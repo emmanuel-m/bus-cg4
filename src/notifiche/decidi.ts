@@ -12,8 +12,13 @@ export type MessaggioPush = { v: number; data: string; evento: EventoPush };
 export type Notifica = { id: string; titolo: string; testo: string };
 export type Contesto = { fermata: number | null; notifiche: boolean; oggi: string; giaMostrate: string[] };
 
-const eta = (fermata: number, ritardoSec: number) =>
-  hhmmDa(minutiDa(orari.fermate[fermata].orario) + Math.round(ritardoSec / 60));
+const eta = (fermata: number, ritardoSec: number | null) =>
+  ritardoSec === null ? null : hhmmDa(minutiDa(orari.fermate[fermata].orario) + Math.round(ritardoSec / 60));
+const quando = (fermata: number, ritardoSec: number | null) => {
+  const e = eta(fermata, ritardoSec);
+  return e ? `a ${nome(fermata)} verso le ${e}` : `a ${nome(fermata)}: orario stimato non disponibile`;
+};
+const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nome = (i: number) => orari.fermate[Math.min(i, orari.fermate.length - 1)].nomeBreve;
 
 function testoDi(m: MessaggioPush, fermata: number | null): Omit<Notifica, 'id'> & { chiave: string } | null {
@@ -23,7 +28,7 @@ function testoDi(m: MessaggioPush, fermata: number | null): Omit<Notifica, 'id'>
       return {
         chiave: 'partito',
         titolo: `Il bus è partito alle ${e.alle}`,
-        testo: fermata === null ? "Scegli la tua fermata nell'app per sapere quando arriva" : `A ${nome(fermata)} verso le ${eta(fermata, e.ritardoSec)}`,
+        testo: fermata === null ? "Scegli la tua fermata nell'app per sapere quando arriva" : maiuscola(quando(fermata, e.ritardoSec)),
       };
     case 'non-partito':
       return { chiave: 'non-partito', titolo: `Il bus non risulta partito (${e.alle})`, testo: `La corsa delle ${orari.fermate[0].orario} risulta ancora in attesa` };
@@ -33,7 +38,7 @@ function testoDi(m: MessaggioPush, fermata: number | null): Omit<Notifica, 'id'>
       return {
         chiave: `ritardo:${Math.floor(min / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN}`,
         titolo: `Bus in ritardo di ${min} min`,
-        testo: `A ${nome(fermata)} verso le ${eta(fermata, e.ritardoSec)}`,
+        testo: maiuscola(quando(fermata, e.ritardoSec)),
       };
     }
     case 'posizione': {
@@ -43,7 +48,7 @@ function testoDi(m: MessaggioPush, fermata: number | null): Omit<Notifica, 'id'>
       return {
         chiave: 'arrivo',
         titolo: 'Il bus sta arrivando',
-        testo: `È verso ${nome(e.prossima)}: a ${nome(fermata)} verso le ${eta(fermata, e.ritardoSec)}`,
+        testo: `È verso ${nome(e.prossima)}: ${quando(fermata, e.ritardoSec)}`,
       };
     }
     case 'servizio-giu':

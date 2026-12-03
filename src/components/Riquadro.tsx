@@ -23,7 +23,7 @@ export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
   if (vista.tipo === 'in-viaggio') {
     if (vista.eta !== null && vista.traMin !== null) righe.push(etaTesto(vista.eta, vista.traMin));
     righe.push(rit!.testo);
-    righe.push(`Prossima fermata: ${nomeProssima}`);
+    if (nomeProssima) righe.push(`Prossima fermata: ${nomeProssima}`);
     if (vista.segnalePerso) righe.push('Il bus ha perso il segnale: ultima posizione nota');
     else if (vista.segnaleVecchioMin) righe.push(`Nessun segnale da ${vista.segnaleVecchioMin} min: posizione incerta`);
     if (vista.soppresse === 'illeggibili') righe.push('Fermate soppresse: dati non leggibili');

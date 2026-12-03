@@ -35,6 +35,8 @@ export type StatoCorsa = {
   aggiorna: () => void;
 };
 
+const OROLOGIO_MS = 15000;
+
 export function useCorsa(fermata: number | null, prova: Prova | null = null): StatoCorsa {
   const [risposta, setRisposta] = useState<RispostaRT | null>(null);
   const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
@@ -81,9 +83,19 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
     caricaRef.current = carica;
     carica();
 
+    // L'orologio della schermata va avanti anche tra un download e l'altro: «tra N min» e «dati di N min fa»
+    // restano giusti, e al ritorno in primo piano i dati vecchi si vedono subito come vecchi.
+    let orologio: ReturnType<typeof setInterval> | undefined = setInterval(() => setNow(new Date()), OROLOGIO_MS);
     const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') carica();
-      else clearTimeout(timer);
+      if (s === 'active') {
+        setNow(new Date());
+        clearInterval(orologio);
+        orologio = setInterval(() => setNow(new Date()), OROLOGIO_MS);
+        carica();
+      } else {
+        clearTimeout(timer);
+        clearInterval(orologio);
+      }
     });
     const rete = Network.addNetworkStateListener((s) => {
       if (s.isConnected && errori > 0) carica();
@@ -91,6 +103,7 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
     return () => {
       attivo = false;
       clearTimeout(timer);
+      clearInterval(orologio);
       app.remove();
       rete.remove();
     };

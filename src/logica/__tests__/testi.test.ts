@@ -17,3 +17,7 @@ test('orario stimato con minuti mancanti', () => {
   expect(etaTesto('07:41', 6)).toBe('07:41 (tra 6 min)');
   expect(etaTesto('07:41', 0)).toBe('07:41 (adesso)');
 });
+
+test('ritardo sconosciuto: mai «in orario»', () => {
+  expect(rigaRitardo(null)).toEqual({ testo: 'ritardo non disponibile', evidenza: false });
+});

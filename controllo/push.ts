@@ -35,7 +35,13 @@ export async function inviaPush(eventi: EventoPush[], data: string, cred: Creden
 // Credenziali dal JSON del service account Firebase (segreto FCM_SERVICE_ACCOUNT dell'Action).
 export async function credenzialiDaJson(json: string | undefined): Promise<CredenzialiFcm | null> {
   if (!json || !json.trim()) return null;
-  const sa = JSON.parse(json) as { project_id: string; client_email: string; private_key: string };
+  let sa: { project_id: string; client_email: string; private_key: string };
+  try {
+    sa = JSON.parse(json);
+  } catch {
+    // Messaggio fisso: l'errore di JSON.parse può citare un pezzo della chiave, e i log delle Action sono pubblici
+    throw new Error('FCM_SERVICE_ACCOUNT non è un JSON valido');
+  }
   const { JWT } = await import('google-auth-library');
   const jwt = new JWT({ email: sa.client_email, key: sa.private_key, scopes: ['https://www.googleapis.com/auth/firebase.messaging'] });
   return {

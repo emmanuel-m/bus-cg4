@@ -31,8 +31,8 @@ const risp = (...corse: unknown[]) => ({ aggiornato: '2026-12-03T06:00:00Z', cor
 const mattina: Scena = (h) =>
   h < '07:05' ? risp(corsa({ stato: 'PENDING', prossima: null })) : h < '08:15' ? risp(corsa({ prossima: 5, ritardo: 120 })) : risp();
 
-test('partito alle 05:50: aspetta le 06:40, registra la mattina e finisce', async () => {
-  const f = finto('2026-12-03T05:50:00+01:00', mattina);
+test('partito alle 06:20: aspetta le 06:40, registra la mattina e finisce', async () => {
+  const f = finto('2026-12-03T06:20:00+01:00', mattina);
   expect(await eseguiControllo(f.dip)).toBe('finito');
   const righe = f.file['log/20261203.jsonl'].trim().split('\n').map((l) => JSON.parse(l));
   expect(new Date(righe[0].ora).toISOString()).toBe(new Date('2026-12-03T06:40:00+01:00').toISOString());
@@ -61,7 +61,7 @@ test('corsa che non finisce mai: si ferma alle 09:30', async () => {
 });
 
 test('ripartito a metà mattina dopo un crash: non rimanda le notifiche già inviate', async () => {
-  const f = finto('2026-12-03T05:50:00+01:00', mattina);
+  const f = finto('2026-12-03T06:20:00+01:00', mattina);
   await eseguiControllo(f.dip);
   const log = f.file['log/20261203.jsonl'];
   const meta = log.split('\n').slice(0, 40).join('\n') + '\n'; // fino alle 07:19 circa
@@ -71,7 +71,7 @@ test('ripartito a metà mattina dopo un crash: non rimanda le notifiche già inv
 });
 
 test("con l'ora legale (aprile) la finestra è in ora di Roma", async () => {
-  const f = finto('2027-04-01T05:50:00+02:00', mattina);
+  const f = finto('2027-04-01T06:20:00+02:00', mattina);
   await eseguiControllo(f.dip);
   const prima = JSON.parse(f.file['log/20270401.jsonl'].split('\n')[0]);
   expect(new Date(prima.ora).toISOString()).toBe(new Date('2027-04-01T06:40:00+02:00').toISOString());
@@ -82,4 +82,31 @@ test('errori del servizio: registrati nel log, il controllo continua', async () 
   expect(await eseguiControllo(f.dip)).toBe('finito');
   expect(f.file['log/20261203.jsonl']).toContain('"esito":"errore"');
   expect(f.inviati.flat().map((e) => e.tipo)).toContain('servizio-giu');
+});
+
+test("avviato alle 05:35 (riga cron dell'ora legale, in inverno): esce subito senza aspettare", async () => {
+  const f = finto('2026-12-03T05:35:00+01:00', mattina);
+  expect(await eseguiControllo(f.dip)).toBe('fuori-orario');
+  expect(f.adesso().toISOString()).toBe(new Date('2026-12-03T05:35:00+01:00').toISOString());
+  expect(Object.keys(f.file)).toEqual([]);
+});
+
+test('una sola risposta vuota a metà viaggio non chiude la corsa', async () => {
+  const f = finto('2026-12-03T06:35:00+01:00', (h) => (h === '07:30' ? risp() : mattina(h)));
+  expect(await eseguiControllo(f.dip)).toBe('finito');
+  const ore = f.file['log/20261203.jsonl'].trim().split('\n').map((l) => JSON.parse(l).ora as string);
+  expect(new Date(ore[ore.length - 1]).getTime()).toBeGreaterThanOrEqual(new Date('2026-12-03T08:15:00+01:00').getTime());
+});
+
+test('un commit che non riesce a metà mattina non ferma il controllo', async () => {
+  const f = finto('2026-12-03T06:35:00+01:00', mattina);
+  let volte = 0;
+  const commit = f.dip.commit;
+  f.dip.commit = async (m) => {
+    if (++volte === 1) throw new Error('git pull --rebase: conflitto');
+    return commit(m);
+  };
+  expect(await eseguiControllo(f.dip)).toBe('finito');
+  expect(f.file['log/20261203.fine']).toBeDefined();
+  expect(f.commit.at(-1)).toContain('fine corsa');
 });

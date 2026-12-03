@@ -80,12 +80,24 @@ test('una foto riuscita azzera il conto degli errori', () => {
   expect(giro(foto).eventi.flat()).toEqual([]);
 });
 
-test('corsa sparita dopo il viaggio: conclusa', () => {
-  expect(giro([ok('08:10', corsa({ prossima: 12 })), ok('08:20', null)]).stato.conclusa).toBe(true);
-});
-
 test('corsa tornata in attesa dopo il viaggio: segnale perso, né «non partito» né conclusa', () => {
   const { eventi, stato } = giro([ok('07:12', corsa({ prossima: 1 })), ok('07:16', corsa({ stato: 'PENDING', prossima: 1 }))]);
   expect(eventi[1]).toEqual([]);
   expect(stato.conclusa).toBe(false);
+});
+
+test('sparita per una sola foto durante il viaggio: non conclusa', () => {
+  const { stato } = giro([ok('07:20', corsa({ prossima: 3 })), ok('07:21', null), ok('07:22', corsa({ prossima: 4 }))]);
+  expect(stato.conclusa).toBe(false);
+});
+
+test('sparita per 3 foto di fila dopo il viaggio: conclusa', () => {
+  const { stato } = giro([ok('08:10', corsa({ prossima: 12 })), ok('08:11', null), ok('08:12', null), ok('08:13', null)]);
+  expect(stato.conclusa).toBe(true);
+});
+
+test('in viaggio senza ritardo noto: «partito» senza ritardo e nessun evento ritardo', () => {
+  const { eventi } = giro([ok('07:10', corsa({ prossima: 1, ritardoSec: null }))]);
+  expect(eventi[0]).toContainEqual({ tipo: 'partito', alle: '07:10', ritardoSec: null });
+  expect(tipi(eventi[0])).not.toContain('ritardo');
 });

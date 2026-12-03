@@ -64,7 +64,6 @@
         "@sentry/react-native/expo",
         {
           "url": "https://de.sentry.io/",
-          "organization": "emmanuel-mazzucchi",
           "project": "bus-cg4"
         }
       ],

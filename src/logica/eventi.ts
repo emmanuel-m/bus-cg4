@@ -15,22 +15,24 @@ export type StatoControllo = {
   ultimaProssima: number | null;
   erroriConsecutivi: number;
   servizioGiuInviato: boolean;
+  assentiConsecutivi: number; // foto riuscite di fila senza la corsa, dopo averla vista in viaggio
   conclusa: boolean;
 };
 
 export type EventoPush =
-  | { tipo: 'partito'; alle: string; ritardoSec: number }
+  | { tipo: 'partito'; alle: string; ritardoSec: number | null }
   | { tipo: 'non-partito'; alle: string }
   | { tipo: 'ritardo'; ritardoSec: number; prossima: number }
-  | { tipo: 'posizione'; prossima: number; ritardoSec: number }
+  | { tipo: 'posizione'; prossima: number; ritardoSec: number | null }
   | { tipo: 'servizio-giu'; daMin: number };
 
 export const ERRORI_SERVIZIO_GIU = 10;
 export const PASSO_RITARDO_MIN = 5;
+export const ASSENZE_PER_CONCLUDERE = 3; // una risposta vuota isolata non chiude la corsa
 
 export function statoIniziale(data: string): StatoControllo {
   return { data, partitoAlle: null, nonPartitoInviato: false, ultimaSogliaRitardo: 0, ultimaProssima: null,
-    erroriConsecutivi: 0, servizioGiuInviato: false, conclusa: false };
+    erroriConsecutivi: 0, servizioGiuInviato: false, assentiConsecutivi: 0, conclusa: false };
 }
 
 export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: StatoControllo; eventi: EventoPush[] } {
@@ -50,12 +52,13 @@ export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: S
   const c = f.corsa;
   const { hhmm, minuti } = oraRoma(new Date(f.ora));
   if (c?.stato === 'IN_SERVICE') {
+    stato.assentiConsecutivi = 0;
     if (!stato.partitoAlle) {
       stato.partitoAlle = f.ora;
       eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec });
     }
-    const soglia = Math.floor(Math.max(0, c.ritardoSec) / 60 / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
-    if (soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
+    const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, c.ritardoSec) / 60 / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
+    if (c.ritardoSec !== null && soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
       stato.ultimaSogliaRitardo = soglia;
       eventi.push({ tipo: 'ritardo', ritardoSec: c.ritardoSec, prossima: c.prossima ?? 0 });
     }
@@ -67,8 +70,9 @@ export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: S
   }
 
   if (stato.partitoAlle) {
-    // Già vista in viaggio: se sparisce è finita; se torna «in attesa» ha solo perso il segnale.
-    if (!c) stato.conclusa = true;
+    // Già vista in viaggio: se sparisce per qualche foto di fila è finita; se torna «in attesa» ha solo perso il segnale.
+    stato.assentiConsecutivi = c ? 0 : stato.assentiConsecutivi + 1;
+    if (stato.assentiConsecutivi >= ASSENZE_PER_CONCLUDERE) stato.conclusa = true;
     return { stato, eventi };
   }
   if (!stato.nonPartitoInviato && minuti >= minutiDa(orari.fermate[0].orario) + MINUTI_NON_PARTITO) {

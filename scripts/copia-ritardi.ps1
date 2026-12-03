@@ -1,7 +1,7 @@
 # Copia il file dei ritardi dal repo (aggiornato ogni mattina da GitHub Actions) nella cartella Drive.
 # Lo lancia ogni giorno l'attività pianificata «Bus CG4 - copia ritardi» (scripts/installa-attivita.ps1).
 $ErrorActionPreference = 'Continue'
-$repo = 'C:\Users\zazzu\dev\bus-cg4'
+$repo = Split-Path $PSScriptRoot -Parent
 $dest = 'H:\Il mio Drive\cc\bus-cg4'
 $logDir = Join-Path $env:LOCALAPPDATA 'bus-cg4'
 New-Item -ItemType Directory -Force $logDir | Out-Null
