@@ -1,0 +1,110 @@
+// Hook della schermata: scarica i dati all'avvio, ogni 30 s con l'app in primo piano e a comando («Aggiorna»).
+// Dopo errori consecutivi riprova con pause crescenti; quando torna la rete riprova subito.
+import * as Network from 'expo-network';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import orariJson from '../logica/orari.json';
+import { oraRoma } from '../logica/ora';
+import { calcolaVista, Vista } from '../logica/stato';
+import { CorsaRT, RispostaRT, trovaCorsa } from '../logica/tempoReale';
+import { Orari } from '../logica/tipi';
+import { Sentry } from '../sentry';
+import { ErroreDati, Freschezza, freschezza, INTERVALLO_MS, pausaDopoErrori } from './errori';
+import { ErroreScarico, scaricaCorse } from './scarica';
+
+export const orari = orariJson as Orari;
+
+async function connesso(): Promise<boolean> {
+  try {
+    const s = await Network.getNetworkStateAsync();
+    return s.isConnected !== false && s.isInternetReachable !== false;
+  } catch {
+    return true; // se non si sa, si prova comunque
+  }
+}
+
+export type StatoCorsa = {
+  vista: Vista | null; // null finché non è arrivata nessuna risposta valida oggi
+  corsa: CorsaRT | null;
+  ultimoOk: Date | null;
+  errore: ErroreDati | null;
+  freschezza: Freschezza;
+  caricando: boolean;
+  aggiorna: () => void;
+};
+
+export function useCorsa(fermata: number | null): StatoCorsa {
+  const [risposta, setRisposta] = useState<RispostaRT | null>(null);
+  const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
+  const [errore, setErrore] = useState<ErroreDati | null>(null);
+  const [caricando, setCaricando] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  // Ultimo dato «in viaggio» di oggi: serve quando il bus perde il segnale e la corsa torna «in attesa».
+  const [ultimaInViaggio, setUltimaInViaggio] = useState<{ data: string; corsa: CorsaRT } | null>(null);
+  const caricaRef = useRef<() => Promise<void>>(async () => undefined);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let errori = 0;
+    let inCorso = false;
+    let attivo = true;
+
+    const carica = async () => {
+      if (inCorso || !attivo) return;
+      inCorso = true;
+      setCaricando(true);
+      clearTimeout(timer);
+      try {
+        const r = await scaricaCorse(orari, { connesso });
+        const c = trovaCorsa(r, orari.tripId);
+        if (c?.stato === 'IN_SERVICE') setUltimaInViaggio({ data: oraRoma(new Date()).data, corsa: c });
+        setRisposta(r);
+        setUltimoOk(new Date());
+        setErrore(null);
+        errori = 0;
+      } catch (e) {
+        const err: ErroreDati = e instanceof ErroreScarico ? e.errore : { tipo: 'sconosciuto', quando: new Date() };
+        if (err.tipo === 'formato' || err.tipo === 'sconosciuto') Sentry.captureException(e);
+        setErrore(err);
+        errori += 1;
+      } finally {
+        inCorso = false;
+        setCaricando(false);
+        setNow(new Date());
+        if (attivo && AppState.currentState === 'active') {
+          timer = setTimeout(carica, errori ? pausaDopoErrori(errori) : INTERVALLO_MS);
+        }
+      }
+    };
+    caricaRef.current = carica;
+    carica();
+
+    const app = AppState.addEventListener('change', (s) => {
+      if (s === 'active') carica();
+      else clearTimeout(timer);
+    });
+    const rete = Network.addNetworkStateListener((s) => {
+      if (s.isConnected && errori > 0) carica();
+    });
+    return () => {
+      attivo = false;
+      clearTimeout(timer);
+      app.remove();
+      rete.remove();
+    };
+  }, []);
+
+  const aggiorna = useCallback(() => {
+    caricaRef.current();
+  }, []);
+
+  const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
+  const oggi = oraRoma(now).data;
+  const datiValidi = risposta !== null && !f.diAltroGiorno;
+  const corsa = datiValidi ? trovaCorsa(risposta, orari.tripId) : null;
+  const ultima = ultimaInViaggio?.data === oggi ? ultimaInViaggio.corsa : null;
+  const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata }) : null;
+
+  return { vista, corsa, ultimoOk, errore, freschezza: f, caricando, aggiorna };
+}
