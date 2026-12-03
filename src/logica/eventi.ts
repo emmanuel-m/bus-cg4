@@ -1,0 +1,79 @@
+// Regole delle notifiche del controllo su GitHub: a ogni foto (una al minuto) decide quali eventi mandare.
+// La fermata dei telefoni qui non c'è: è l'app a scegliere cosa mostrare (vedi src/notifiche/decidi.ts).
+import { minutiDa, oraRoma } from './ora';
+import { MINUTI_NON_PARTITO } from './stato';
+import { CorsaRT } from './tempoReale';
+import { Orari } from './tipi';
+
+export type Foto = { ora: string; esito: 'ok' | 'errore'; errore?: string; corsa: CorsaRT | null };
+
+export type StatoControllo = {
+  data: string;
+  partitoAlle: string | null; // ISO della prima foto IN_SERVICE
+  nonPartitoInviato: boolean;
+  ultimaSogliaRitardo: number; // 0, 5, 10… minuti
+  ultimaProssima: number | null;
+  erroriConsecutivi: number;
+  servizioGiuInviato: boolean;
+  conclusa: boolean;
+};
+
+export type EventoPush =
+  | { tipo: 'partito'; alle: string; ritardoSec: number }
+  | { tipo: 'non-partito'; alle: string }
+  | { tipo: 'ritardo'; ritardoSec: number; prossima: number }
+  | { tipo: 'posizione'; prossima: number; ritardoSec: number }
+  | { tipo: 'servizio-giu'; daMin: number };
+
+export const ERRORI_SERVIZIO_GIU = 10;
+export const PASSO_RITARDO_MIN = 5;
+
+export function statoIniziale(data: string): StatoControllo {
+  return { data, partitoAlle: null, nonPartitoInviato: false, ultimaSogliaRitardo: 0, ultimaProssima: null,
+    erroriConsecutivi: 0, servizioGiuInviato: false, conclusa: false };
+}
+
+export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: StatoControllo; eventi: EventoPush[] } {
+  const stato = { ...s };
+  const eventi: EventoPush[] = [];
+
+  if (f.esito === 'errore') {
+    stato.erroriConsecutivi += 1;
+    if (stato.erroriConsecutivi >= ERRORI_SERVIZIO_GIU && !stato.servizioGiuInviato) {
+      stato.servizioGiuInviato = true;
+      eventi.push({ tipo: 'servizio-giu', daMin: ERRORI_SERVIZIO_GIU });
+    }
+    return { stato, eventi };
+  }
+  stato.erroriConsecutivi = 0;
+
+  const c = f.corsa;
+  const { hhmm, minuti } = oraRoma(new Date(f.ora));
+  if (c?.stato === 'IN_SERVICE') {
+    if (!stato.partitoAlle) {
+      stato.partitoAlle = f.ora;
+      eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec });
+    }
+    const soglia = Math.floor(Math.max(0, c.ritardoSec) / 60 / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
+    if (soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
+      stato.ultimaSogliaRitardo = soglia;
+      eventi.push({ tipo: 'ritardo', ritardoSec: c.ritardoSec, prossima: c.prossima ?? 0 });
+    }
+    if (c.prossima !== null && c.prossima !== stato.ultimaProssima) {
+      stato.ultimaProssima = c.prossima;
+      eventi.push({ tipo: 'posizione', prossima: c.prossima, ritardoSec: c.ritardoSec });
+    }
+    return { stato, eventi };
+  }
+
+  if (stato.partitoAlle) {
+    // Già vista in viaggio: se sparisce è finita; se torna «in attesa» ha solo perso il segnale.
+    if (!c) stato.conclusa = true;
+    return { stato, eventi };
+  }
+  if (!stato.nonPartitoInviato && minuti >= minutiDa(orari.fermate[0].orario) + MINUTI_NON_PARTITO) {
+    stato.nonPartitoInviato = true;
+    eventi.push({ tipo: 'non-partito', alle: hhmm });
+  }
+  return { stato, eventi };
+}
