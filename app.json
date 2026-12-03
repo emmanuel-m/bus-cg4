@@ -17,7 +17,7 @@
     "android": {
       "package": "it.famiglia.buscg4",
       "adaptiveIcon": {
-        "backgroundColor": "#1F7A3A",
+        "backgroundColor": "#2E5BDA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
       [
         "expo-notifications",
         {
-          "color": "#1F7A3A",
+          "color": "#2E5BDA",
           "icon": "./assets/android-icon-monochrome.png",
           "mode": "production"
         }
@@ -43,7 +43,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#1F7A3A"
+          "backgroundColor": "#2E5BDA"
         }
       ],
       "expo-font",

@@ -1,0 +1,70 @@
+// Impostazioni di questo telefono: la mia fermata, notifiche, informazioni.
+import Constants from 'expo-constants';
+import * as Notifications from 'expo-notifications';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
+import { Button, Divider, List, RadioButton, Switch, Text } from 'react-native-paper';
+
+import { spazio, useAppTheme } from '@/components/theme';
+import { orari } from '@/dati/useCorsa';
+import { usePreferenze } from '@/PreferenzeContext';
+import { Sentry, SENTRY_DSN } from '@/sentry';
+
+export default function Impostazioni() {
+  const { colors } = useAppTheme();
+  const { fermata, scegliFermata, notifiche, impostaNotifiche } = usePreferenze();
+  const [permesso, setPermesso] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      Notifications.getPermissionsAsync().then((p) => setPermesso(p.status)).catch(() => setPermesso(null));
+    }, []),
+  );
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina}>
+      <Text variant="titleMedium">La mia fermata</Text>
+      <RadioButton.Group value={fermata === null ? '' : String(fermata)} onValueChange={(v) => scegliFermata(Number(v))}>
+        {orari.fermate.map((f) => (
+          <RadioButton.Item key={f.stopId} value={String(f.indice)} label={`${f.orario}  ${f.nomeBreve}`} />
+        ))}
+      </RadioButton.Group>
+
+      <Divider style={styles.sep} />
+      <Text variant="titleMedium">Notifiche</Text>
+      <List.Item
+        title="Avvisi del bus su questo telefono"
+        description="Partito, non risulta partito, in ritardo, sta arrivando"
+        right={() => <Switch value={notifiche} onValueChange={impostaNotifiche} />}
+      />
+      {permesso !== null && permesso !== 'granted' ? (
+        <List.Item
+          title="Le notifiche sono disattivate nel telefono"
+          description="Senza il permesso gli avvisi non arrivano"
+          right={() => <Button onPress={() => Linking.openSettings()}>Apri impostazioni</Button>}
+        />
+      ) : null}
+      <List.Item title="Stato notifiche" description="Gli avvisi push arriveranno con la prossima versione dell'app" />
+
+      <Divider style={styles.sep} />
+      <Text variant="titleMedium">Informazioni</Text>
+      <List.Item title="Versione" description={Constants.expoConfig?.version ?? '?'} />
+      <List.Item
+        title="Fonte dei dati"
+        description={`Dati non ufficiali. Orari: ${orari.fonte} (dal ${orari.periodo.dal} al ${orari.periodo.al}). Tempo reale: servizio usato da udr4.astralspa.it.`}
+        descriptionNumberOfLines={5}
+      />
+      {SENTRY_DSN ? (
+        <Button mode="outlined" onPress={() => Sentry.captureException(new Error('Errore di prova da Impostazioni'))}>
+          Invia un errore di prova
+        </Button>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  pagina: { padding: spazio.l, paddingBottom: spazio.xl * 2 },
+  sep: { marginVertical: spazio.l },
+});

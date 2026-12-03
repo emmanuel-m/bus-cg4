@@ -7,10 +7,11 @@ import { AppState } from 'react-native';
 import orariJson from '../logica/orari.json';
 import { oraRoma } from '../logica/ora';
 import { calcolaVista, Vista } from '../logica/stato';
-import { CorsaRT, RispostaRT, trovaCorsa } from '../logica/tempoReale';
+import { CorsaRT, leggiRisposta, RispostaRT, trovaCorsa } from '../logica/tempoReale';
 import { Orari } from '../logica/tipi';
 import { Sentry } from '../sentry';
 import { ErroreDati, Freschezza, freschezza, INTERVALLO_MS, pausaDopoErrori } from './errori';
+import { Prova } from './prova';
 import { ErroreScarico, scaricaCorse } from './scarica';
 
 export const orari = orariJson as Orari;
@@ -34,7 +35,7 @@ export type StatoCorsa = {
   aggiorna: () => void;
 };
 
-export function useCorsa(fermata: number | null): StatoCorsa {
+export function useCorsa(fermata: number | null, prova: Prova | null = null): StatoCorsa {
   const [risposta, setRisposta] = useState<RispostaRT | null>(null);
   const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
   const [errore, setErrore] = useState<ErroreDati | null>(null);
@@ -99,6 +100,8 @@ export function useCorsa(fermata: number | null): StatoCorsa {
     caricaRef.current();
   }, []);
 
+  if (prova) return { ...statoDiProva(prova, fermata), aggiorna };
+
   const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
   const oggi = oraRoma(now).data;
   const datiValidi = risposta !== null && !f.diAltroGiorno;
@@ -107,4 +110,17 @@ export function useCorsa(fermata: number | null): StatoCorsa {
   const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata }) : null;
 
   return { vista, corsa, ultimoOk, errore, freschezza: f, caricando, aggiorna };
+}
+
+// Solo sviluppo: la schermata calcolata da una situazione simulata, con ora finta.
+function statoDiProva(p: Prova, fermata: number | null): Omit<StatoCorsa, 'aggiorna'> {
+  const now = new Date(p.now);
+  if (p.errore) {
+    const errore: ErroreDati = { tipo: p.errore, codice: p.errore === 'http' ? 503 : undefined, quando: now };
+    return { vista: null, corsa: null, ultimoOk: null, errore, freschezza: freschezza(null, null, now), caricando: false };
+  }
+  const r = leggiRisposta(p.json, orari);
+  const corsa = trovaCorsa(r, orari.tripId);
+  const vista = calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: null }, now, fermata });
+  return { vista, corsa, ultimoOk: now, errore: null, freschezza: freschezza(now, r.aggiornato, now), caricando: false };
 }
