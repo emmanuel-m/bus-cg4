@@ -23,7 +23,6 @@ export async function preparaCanale() {
   await Notifications.setNotificationChannelAsync(CANALE, {
     name: 'Bus',
     importance: AndroidImportance.HIGH,
-    sound: 'default',
     vibrationPattern: [0, 250, 250, 250],
   });
 }
