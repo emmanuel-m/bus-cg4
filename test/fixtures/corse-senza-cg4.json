@@ -1,0 +1,17 @@
+{
+ "aggiornato": "2026-12-03T07:36:00.000Z",
+ "corse": [
+  {
+   "trip": "Albn1_SCOL_LU_SA_002",
+   "linea": "UdR4Schiaffini_Albn1",
+   "stato": "IN_SERVICE",
+   "ritardo": -31,
+   "prossima": 3,
+   "percentuale": 4,
+   "segnale": "2026-12-03T09:07:01Z",
+   "fermate": [],
+   "soppresse": [],
+   "targa": "HF094GW"
+  }
+ ]
+}

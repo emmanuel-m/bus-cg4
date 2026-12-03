@@ -1,0 +1,95 @@
+{
+ "aggiornato": "2026-12-03T05:50:10.000Z",
+ "corse": [
+  {
+   "trip": "Albn1_SCOL_LU_SA_002",
+   "linea": "UdR4Schiaffini_Albn1",
+   "stato": "IN_SERVICE",
+   "ritardo": -31,
+   "prossima": 3,
+   "percentuale": 4,
+   "segnale": "2026-12-03T09:07:01Z",
+   "fermate": [],
+   "soppresse": [],
+   "targa": "HF094GW"
+  },
+  {
+   "trip": "Csgf4_SCOL_LU_VE_001",
+   "linea": "UdR4Schiaffini_Csgf4",
+   "fermate": [
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ]
+   ],
+   "soppresse": [],
+   "stato": "PENDING",
+   "ritardo": 0,
+   "prossima": null,
+   "percentuale": null,
+   "segnale": null,
+   "targa": null
+  }
+ ]
+}
