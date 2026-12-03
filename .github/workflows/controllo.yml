@@ -1,5 +1,6 @@
 # Controllo della corsa CG4 del mattino: una lettura al minuto dalle 06:40 a fine corsa (al massimo 09:30),
-# notifiche push e file dei ritardi. Due orari UTC per coprire ora solare e legale: l'avvio che cade un'ora# prima (05:35) esce subito; quello che cade un'ora dopo (07:35) parte da main aggiornato, trova .fine ed esce.
+# notifiche push e file dei ritardi. Due orari UTC per coprire ora solare e legale: l'avvio che cade un'ora
+# prima (05:35) esce subito; quello che cade un'ora dopo (07:35) parte da main aggiornato, trova .fine ed esce.
 name: Controllo CG4
 
 on:
