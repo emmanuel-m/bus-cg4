@@ -1,9 +1,11 @@
 import { DarkTheme, DefaultTheme, ErrorBoundaryProps, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import { Button, PaperProvider, Text } from 'react-native-paper';
 
 import { temaChiaro, temaScuro } from '@/components/theme';
+import { chiediPermesso, iscrivi } from '@/notifiche/iscrizione';
 import { PreferenzeProvider } from '@/PreferenzeContext';
 import { Sentry } from '@/sentry';
 
@@ -13,6 +15,10 @@ function RootLayout() {
   const scuro = useColorScheme() === 'dark';
   const tema = scuro ? temaScuro : temaChiaro;
   const nav = scuro ? DarkTheme : DefaultTheme;
+  useEffect(() => {
+    // A ogni avvio: permesso notifiche (solo la prima volta chiede) e iscrizione all'argomento
+    chiediPermesso().catch(() => {}).finally(() => iscrivi());
+  }, []);
   return (
     <PaperProvider theme={tema}>
       <ThemeProvider

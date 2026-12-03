@@ -8,6 +8,7 @@ import { Button, Divider, List, RadioButton, Switch, Text } from 'react-native-p
 
 import { spazio, useAppTheme } from '@/components/theme';
 import { orari } from '@/dati/useCorsa';
+import { EsitoIscrizione, iscrivi, leggiIscrizione } from '@/notifiche/iscrizione';
 import { usePreferenze } from '@/PreferenzeContext';
 import { Sentry, SENTRY_DSN } from '@/sentry';
 
@@ -15,10 +16,13 @@ export default function Impostazioni() {
   const { colors } = useAppTheme();
   const { fermata, scegliFermata, notifiche, impostaNotifiche } = usePreferenze();
   const [permesso, setPermesso] = useState<string | null>(null);
+  const [iscrizione, setIscrizione] = useState<EsitoIscrizione | null>(null);
+  const [riprovo, setRiprovo] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       Notifications.getPermissionsAsync().then((p) => setPermesso(p.status)).catch(() => setPermesso(null));
+      leggiIscrizione().then(setIscrizione);
     }, []),
   );
 
@@ -45,7 +49,25 @@ export default function Impostazioni() {
           right={() => <Button onPress={() => Linking.openSettings()}>Apri impostazioni</Button>}
         />
       ) : null}
-      <List.Item title="Stato notifiche" description="Gli avvisi push arriveranno con la prossima versione dell'app" />
+      {iscrizione === 'errore' ? (
+        <List.Item
+          title="Iscrizione non riuscita"
+          description="Il telefono non è collegato agli avvisi: serve internet e i servizi Google"
+          right={() => (
+            <Button
+              loading={riprovo}
+              onPress={() => {
+                setRiprovo(true);
+                iscrivi().then(setIscrizione).finally(() => setRiprovo(false));
+              }}
+            >
+              Riprova
+            </Button>
+          )}
+        />
+      ) : (
+        <List.Item title="Stato" description={iscrizione === 'ok' ? 'Notifiche attive' : 'Collegamento agli avvisi in corso…'} />
+      )}
 
       <Divider style={styles.sep} />
       <Text variant="titleMedium">Informazioni</Text>
