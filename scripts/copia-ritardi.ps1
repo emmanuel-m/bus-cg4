@@ -15,6 +15,9 @@ try {
   New-Item -ItemType Directory -Force $dest | Out-Null
   Copy-Item (Join-Path $repo 'ritardi-cg4.csv') (Join-Path $dest 'ritardi-cg4.csv') -Force -ErrorAction Stop
   Scrivi "copiato in $dest\ritardi-cg4.csv"
+  # Copia anche i documenti di progetto, che non stanno su GitHub (contengono dati personali)
+  Copy-Item (Join-Path $repo 'docs') $dest -Recurse -Force -ErrorAction Stop
+  Scrivi 'documenti copiati'
 } catch {
   Scrivi "copia fallita: $_"
   exit 1
