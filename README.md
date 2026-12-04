@@ -40,6 +40,7 @@
 | Documento | Che cosa risponde |
 |---|---|
 | `README.md` | che cos'è e da dove si parte (questo file) |
+| `docs/requisiti.md` | che cosa deve fare e perché: voci `Rnnn` con alternative scartate e stato |
+| `docs/requisiti.xlsx` | la stessa cosa in Excel, con la colonna «Commenti» per chiedere modifiche (`python scripts/requisiti-xlsx.py`) |
+| `docs/architettura.md` | com'è fatto dentro: parti, moduli, invarianti, dati, test, come si aggiunge un pezzo |
 | `CLAUDE.md` | per gli agenti: dove sta cosa e le regole del repo |
-
-Requisiti e architettura sono in arrivo in `docs/`.

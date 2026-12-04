@@ -1,0 +1,112 @@
+# Architettura – Bus CG4
+
+Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: qui si rimanda con l'id `Rnnn`.
+
+## Le tre parti
+
+```
+ GTFS (astral-spa/UDR4) ──scripts/genera-orari.ts──▶ src/logica/orari.json ──▶ incorporato in app e controllo
+
+ servizio del tempo reale (/corse)
+   │ ogni 30 s, app aperta                     │ ogni minuto, 06:40 → fine corsa
+   ▼                                           ▼
+ APP (telefono)                              CONTROLLO (GitHub Actions)
+ schermata + Impostazioni                    letture → log/<data>.jsonl, ritardi-cg4.csv
+   ▲                                           │ eventi (partito, ritardo, …)
+   │ notifica mostrata solo se serve           ▼
+   └──── messaggio «solo dati» ◀── Firebase Cloud Messaging, argomento cg4-mattina
+```
+
+1. **App** (`src/app`, `src/components`, `src/dati`, `src/notifiche`): mostra la corsa e decide quali notifiche
+   mostrare su quel telefono.
+2. **Logica condivisa** (`src/logica`): funzioni pure, senza rete né file, usate sia dall'app sia dal controllo.
+3. **Controllo** (`controllo/`, `.github/workflows/controllo.yml`): gira su GitHub Actions ogni mattina di scuola,
+   avviato da cron-job.org (R022).
+
+## Moduli
+
+### Logica condivisa (`src/logica`)
+
+| Modulo | Che cosa fa |
+|---|---|
+| `tipi.ts` | tipi `Fermata` e `Orari` |
+| `orari.json` | fermate, orari e calendario della corsa, generati dal GTFS (R005) |
+| `ora.ts` | data e ora sempre nel fuso di Roma: `oraRoma`, `minutiDa`, `hhmmDa` (R008) |
+| `calendario.ts` | se oggi c'è la corsa, la prossima corsa, orari scaduti |
+| `tempoReale.ts` | legge e controlla la risposta del tempo reale; `FormatoNonValido` se non torna (R006) |
+| `stato.ts` | `calcolaVista`: che cosa mostrare, dati l'ultimo dato e l'ora (R013) |
+| `testi.ts` | testi della schermata; soglia del ritardo evidenziato (R011) |
+| `eventi.ts` | `valutaFoto`: a ogni lettura del controllo, quali eventi mandare (R024, R026) |
+| `riepilogo.ts` | la riga giornaliera del file dei ritardi (R029) |
+
+### App
+
+| Modulo | Che cosa fa |
+|---|---|
+| `index.ts` | avvio: Sentry per primo, poi il gestore dei messaggi in background, poi le schermate |
+| `src/app/_layout.tsx` | tema, preferenze, navigazione, schermata d'errore con «Riparti»; a ogni avvio permesso e iscrizione alle notifiche |
+| `src/app/index.tsx` | schermata principale: riquadro, stato dei dati, linea |
+| `src/app/impostazioni.tsx` | fermata, notifiche, stato dell'iscrizione, versione, fonte dei dati |
+| `src/components/Riquadro.tsx` | il riquadro grande della fermata scelta (R010) |
+| `src/components/BarraDati.tsx` | ora dei dati e dell'ultimo segnale, con gli avvisi (R014) |
+| `src/components/Linea.tsx` | la linea con tutte le fermate e la stella per scegliere (R012, R018) |
+| `src/components/ErroreBox.tsx` | l'errore spiegato con «Riprova» (R015) |
+| `src/components/theme.ts` | tema Material 3 e colori (R020) |
+| `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati |
+| `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
+| `src/dati/useCorsa.ts` | hook della schermata: scarica all'avvio, ogni 30 s e a comando (R016) |
+| `src/dati/prova.ts` | solo sviluppo: situazioni simulate, sempre etichettate |
+| `src/preferenze.ts`, `src/PreferenzeContext.tsx` | fermata scelta e notifiche accese, salvate sul telefono (R017) |
+| `src/notifiche/iscrizione.ts` | iscrizione all'argomento `cg4-mattina` e permesso (R027) |
+| `src/notifiche/ricevi.ts` | riceve i messaggi anche ad app chiusa e mostra la notifica |
+| `src/notifiche/decidi.ts` | decide se e che cosa mostrare su questo telefono (R023, R024, R025) |
+| `src/sentry.ts`, `src/sentryFilter.ts` | errori verso Sentry, filtrati per la privacy (R033) |
+
+### Controllo
+
+| Modulo | Che cosa fa |
+|---|---|
+| `.github/workflows/controllo.yml` | avvii, `concurrency`, segreto FCM, commit mensile (R021, R022) |
+| `controllo/main.ts` | collega il controllo a rete, file e git |
+| `controllo/controllo.ts` | `eseguiControllo`: il ciclo della mattina, con le dipendenze iniettate per i test |
+| `controllo/push.ts` | manda un messaggio FCM per evento (R023, R032) |
+| `controllo/prova-push.ts` | manda un evento finto a tutti i telefoni iscritti, per le prove |
+
+### Attrezzi (`scripts/`)
+
+| Modulo | Che cosa fa |
+|---|---|
+| `genera-orari.ts` | genera `orari.json` dal GTFS (R005) |
+| `preflight-android.sh` | tipi, lint, test e build di prova prima di una build vera (R034) |
+| `copia-ritardi.ps1`, `installa-attivita.ps1` | copia giornaliera del file dei ritardi su Drive (R030) |
+| `requisiti-xlsx.py` | genera `docs/requisiti.xlsx` conservando i commenti |
+
+## Invarianti
+
+- Il controllo non conosce la fermata di nessuno: manda eventi a tutti, e il telefono decide (R023).
+- Mai dati vecchi presentati come attuali; mai «in orario» senza dati (R013, R014).
+- Una lettura vuota isolata non chiude la corsa: ce ne vogliono 3 di fila (R009).
+- Un solo controllo al giorno, anche con più avvii, grazie a `log/<data>.fine` e `concurrency` (R022).
+- Se il controllo riparte, rilegge il log del giorno e non rimanda le notifiche già mandate (R021).
+
+## Dati
+
+- `log/<data>.jsonl`: una lettura per riga; `log/<data>.fine`: il controllo di quel giorno è finito.
+- `ritardi-cg4.csv`: una riga per giorno di scuola (R029).
+- Sul telefono (AsyncStorage): fermata scelta, notifiche accese, notifiche già mostrate oggi, esito dell'iscrizione.
+
+## Test
+
+Jest (`npm test`). La logica condivisa, il controllo e le decisioni sulle notifiche hanno test unitari che usano
+risposte vere del servizio salvate in `test/fixtures/`. Il controllo si prova senza rete, con dipendenze finte.
+L'hook `useCorsa` e le schermate si verificano a mano sull'emulatore.
+
+## Come si aggiunge un pezzo
+
+- **Una regola nuova** (soglia, stato, evento): in `src/logica`, con il test; poi, se serve, il testo in `testi.ts` o
+  in `decidi.ts`. Se cambia il formato dei messaggi push, alzare `VERSIONE_MESSAGGIO` in `decidi.ts`: i telefoni
+  con l'app vecchia ignorano i messaggi nuovi invece di leggerli male.
+- **Una schermata**: un file in `src/app` (Expo Router); i componenti in `src/components`.
+- **Un modulo nuovo**: aggiungerlo a questo documento; se nasce da una
+  decisione, una voce in `requisiti.md` e poi `python scripts/requisiti-xlsx.py`.
+- **Orari nuovi**: `npx tsx scripts/genera-orari.ts`, poi una build.

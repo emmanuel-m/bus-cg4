@@ -1,0 +1,323 @@
+# Requisiti – Bus CG4
+
+Che cosa deve fare il progetto e perché. Ogni voce si legge da sola: il requisito, il perché, le alternative
+scartate, lo stato con la data. Gli id `Rnnn` non si rinumerano mai: una voce nuova prende il primo numero libero.
+Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. La copia per i commenti è
+`requisiti.xlsx`, generata da `scripts/requisiti-xlsx.py`.
+
+## Glossario
+
+- **Corsa**: il viaggio della linea Castel Gandolfo 4 (CG4) che parte alle 07:10 dal capolinea di Castel Gandolfo e
+  arriva alle 08:15, nei giorni di scuola. Nel GTFS ha l'id `Csgf4_SCOL_LU_VE_001` e 13 fermate, numerate da 0 a 12.
+- **GTFS**: il formato pubblico degli orari dei trasporti. Quello della rete UdR 4 (Castelli Romani) sta nel repo
+  GitHub `astral-spa/UDR4`.
+- **Tempo reale**: lo stato della corsa in questo momento (in attesa o in viaggio, ritardo in secondi, prossima
+  fermata, ultimo segnale). Viene da un servizio non ufficiale, un «proxy» di un privato sopra le API di Astral.
+- **Fermata scelta**: la fermata che chi usa l'app ha indicato su quel telefono.
+- **Controllo**: il programma che ogni mattina di scuola gira su GitHub Actions, legge il tempo reale una volta al
+  minuto e manda le notifiche.
+- **Lettura** (nel codice «foto»): una risposta del tempo reale salvata dal controllo.
+- **Argomento FCM**: un canale di Firebase Cloud Messaging; chi si iscrive riceve tutti i messaggi mandati lì.
+- **File dei ritardi**: `ritardi-cg4.csv`, una riga per mattina.
+
+## Scopo e perimetro
+
+### R001 Seguire la sola corsa del mattino della CG4
+- **Requisito:** l'app e il controllo seguono una sola corsa, quella delle 07:10 della CG4 nei giorni di scuola.
+- **Perché:** è l'unica corsa che serve. Il sito ufficiale (udr4.astralspa.it) è confuso e non avvisa.
+- **Scartato:** altre linee e altre corse; il ritorno, che non ha una corsa da seguire (vedi R003).
+- **Stato:** In funzione (03/12/2026).
+
+### R002 App Android nativa a sé, iOS non ostacolato
+- **Requisito:** un'app Expo/React Native separata. Per ora solo Android, ma senza scelte che impediscano iOS: codice
+  nativo generato (CNG), `Platform.OS` per le API solo Android, `ios.bundleIdentifier` impostato.
+- **Perché:** riusa strumenti, firma e lezioni di un'app già fatta; iOS arriverà poi.
+- **Scartato:** pagina web o PWA, perché il servizio del tempo reale rifiuta i browser che non sono siti Astral e
+  servirebbe un proxy nostro; una scheda dentro un'altra app, perché l'utente vuole un'app separata.
+- **Stato:** In funzione su Android (03/12/2026); iOS Aperto.
+
+### R003 Che cosa l'app non fa
+- **Requisito:** niente ritorno, niente «esci di casa entro…», niente storico o statistiche nell'app, niente widget,
+  niente mappa geografica, niente altre linee, niente account o profili.
+- **Perché:** il ritorno non è una corsa da seguire: le corse CG4 del pomeriggio vanno verso le scuole, come quella
+  del mattino (registrazione del 03/12/2026). Lo storico serve solo a chi lo analizza e sta nel file dei ritardi. La
+  mappa geografica è impossibile senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre
+  cose sono state scartate dall'utente.
+- **Scartato:** —
+- **Stato:** Deciso (03/12/2026). La scheda Ritorno resta un'idea per dopo, se cambia il servizio.
+
+### R004 Nessun account, nessun server nostro, nessun dato dei telefoni
+- **Requisito:** l'app non chiede di registrarsi; non c'è un server del progetto; nessun dato dei telefoni (fermata,
+  identificativi) viene salvato fuori dal telefono.
+- **Perché:** semplicità e privacy; funziona uguale con 2 o 200 telefoni.
+- **Scartato:** una lista di telefoni destinatari delle notifiche, con codici da copiare.
+- **Stato:** In funzione (03/12/2026).
+
+## Dati
+
+### R005 Orari dal GTFS pubblico, incorporati nell'app
+- **Requisito:** fermate, orari e calendario dei giorni di scuola si generano dal GTFS con
+  `npx tsx scripts/genera-orari.ts` in `src/logica/orari.json` e si incorporano alla build. Se gli orari sono
+  scaduti l'app lo dice; se la corsa non si trova più, lo dice come «corsa non trovata».
+- **Perché:** gli orari cambiano di rado e così l'app funziona anche se il GTFS non è raggiungibile.
+- **Scartato:** scaricare il GTFS dall'app a ogni avvio (più lento, un punto di guasto in più).
+- **Stato:** In funzione (03/12/2026); gli orari attuali valgono fino all'08/06/2027.
+
+### R006 Tempo reale dal servizio non ufficiale, con controllo della forma
+- **Requisito:** il tempo reale si legge da `https://udr-realtime.antonini1971.workers.dev/corse`. Ogni risposta si
+  controlla: se la forma non è quella attesa diventa un errore «formato non valido», mai dati inventati. Gli stati
+  sconosciuti si mostrano come tali. Le fermate soppresse si accettano come indici, id o nomi.
+- **Perché:** il servizio non è documentato e può cambiare o sparire.
+- **Scartato:** accesso ufficiale alle API Astral, che sono private (servirebbe un accordo).
+- **Stato:** In funzione (03/12/2026).
+
+### R007 Non sovraccaricare il servizio del tempo reale
+- **Requisito:** al massimo una richiesta ogni 30 secondi dall'app aperta, e una al minuto dal controllo; timeout di
+  15 secondi.
+- **Perché:** il servizio è gestito da un privato, gratis.
+- **Scartato:** aggiornamento più frequente.
+- **Stato:** In funzione (03/12/2026).
+
+### R008 Ora sempre di Roma
+- **Requisito:** ogni calcolo di data e ora usa il fuso `Europe/Rome`, mai l'ora della macchina.
+- **Perché:** il controllo gira su GitHub in UTC e il telefono potrebbe essere in un altro fuso; nel giorno del cambio
+  d'ora gli errori sarebbero di un'ora.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R009 Segnale perso e fine corsa
+- **Requisito:** una corsa vista in viaggio che torna «in attesa» è un segnale perso, non una corsa non partita: resta
+  in viaggio con l'ultimo dato e l'avviso di segnale vecchio. La corsa si considera conclusa solo dopo 3 letture di
+  fila in cui non compare.
+- **Perché:** visto davvero il 03/12/2026; una sola risposta vuota a metà viaggio chiudeva la corsa per sbaglio.
+- **Scartato:** chiudere la corsa alla prima assenza.
+- **Stato:** In funzione (03/12/2026).
+
+## Schermata
+
+### R010 Il riquadro della fermata scelta
+- **Requisito:** in alto, in grande, l'orario stimato alla fermata scelta (orario programmato più il ritardo reale) e
+  fra quanti minuti. Se il bus è già passato lo dice, con l'orario stimato del passaggio.
+- **Perché:** è la sola cosa che serve sapere a colpo d'occhio la mattina.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R011 Il ritardo si evidenzia, l'anticipo no
+- **Requisito:** da 1 minuto in su si scrive «in ritardo di N min»; da 5 minuti il riquadro diventa d'avviso
+  (arancione, mai rosso). Fra −1 e +1 è «in orario». L'anticipo si scrive in testo neutro, senza colore.
+- **Perché:** scelta dell'utente; il rosso è riservato agli errori.
+- **Scartato:** evidenziare l'anticipo nell'app (rimandato, vedi R025 per la notifica).
+- **Stato:** In funzione (03/12/2026). Evidenza dell'anticipo nell'app: Aperto.
+
+### R012 La linea con tutte le fermate
+- **Requisito:** sotto il riquadro, le 13 fermate con l'orario; quelle passate segnate, il bus segnato prima della
+  prossima fermata, la fermata scelta con la stella e lo sfondo evidenziato, le fermate soppresse barrate.
+- **Perché:** dà la posizione del bus senza una mappa (R003).
+- **Scartato:** mappa geografica.
+- **Stato:** In funzione (03/12/2026).
+
+### R013 Stati distinti, mai «in orario» senza dati
+- **Requisito:** la schermata distingue con un testo chiaro, non solo con il colore: oggi la corsa non c'è (con la
+  prossima corsa); non ancora partito; non risulta partito (ancora in attesa 5 minuti dopo la partenza programmata);
+  in viaggio; segnale vecchio oltre 5 minuti; già passato dalla fermata scelta; corsa conclusa; la corsa non compare
+  nei dati; stato sconosciuto. «Non risulta partito» si dice solo se il servizio dà la corsa in attesa; se la corsa
+  manca si dice che non compare.
+- **Perché:** il guasto peggiore sarebbe rassicurare quando non ci sono dati.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026). Scostamento noto: fra 08:15 e 08:45 una corsa mai vista risulta «non compare»
+  invece di «conclusa».
+
+### R014 Si vede sempre a quando risalgono i dati
+- **Requisito:** in cima sono sempre visibili l'ora dell'ultima risposta riuscita e l'ora dell'ultimo segnale del
+  bus. Oltre 2 minuti la scritta diventa un avviso. Dopo un errore i dati precedenti restano solo se marcati come
+  vecchi; se sono di un altro giorno non si mostrano. Se il servizio dà dati vecchi di oltre 3 minuti, si avvisa.
+- **Perché:** mostrare dati vecchi come attuali è un fallimento anche se l'app «funziona».
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R015 Errori spiegati, con «Riprova»
+- **Requisito:** ogni errore ha un messaggio in italiano semplice e il tasto «Riprova»: telefono senza rete, servizio
+  che non risponde, errore del servizio, formato cambiato, orologio del telefono sbagliato, orari scaduti, errore
+  imprevisto (con «Riparti»). Dopo errori consecutivi l'app riprova da sola con pause crescenti fino a 2 minuti, e
+  subito quando torna la rete.
+- **Perché:** richiesta dell'utente: gestire tutti i casi e dire che cosa fare.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R016 Aggiornamento
+- **Requisito:** tasto «Aggiorna» e aggiornamento automatico ogni 30 secondi, solo con l'app in primo piano.
+  Toccare una notifica apre l'app.
+- **Perché:** come il sito Astral; in background non serve e consumerebbe batteria.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R017 Fermata scelta su ogni telefono, nessuna predefinita
+- **Requisito:** ciascuno sceglie la propria fermata fra le 13; si salva solo sul telefono. Nel codice non c'è una
+  fermata predefinita: al primo avvio l'app chiede quale scegliere. Il cambio vale subito, anche per le notifiche.
+- **Perché:** due persone, due telefoni, esigenze diverse; il repo è pubblico e una fermata predefinita direbbe dove
+  aspetta il bus chi usa l'app.
+- **Scartato:** fermata predefinita nel codice; fermata configurata nel controllo.
+- **Stato:** In funzione (03/12/2026).
+
+### R018 La fermata si sceglie solo dal comando a destra
+- **Requisito:** sulla linea la fermata si sceglie solo toccando la stella a destra della riga (area di 48 dp); nelle
+  Impostazioni solo toccando il pallino a destra. Toccare il nome non fa nulla.
+- **Perché:** scorrendo la lista capitava di cambiare fermata per sbaglio toccando una riga.
+- **Scartato:** riga intera toccabile (causa del problema); conferma con un dialogo a ogni scelta (un passo in più;
+  resta il ripiego se gli sbagli continuano); pressione lunga (poco scopribile).
+- **Stato:** In funzione dalla versione 1.0.1 (04/12/2026).
+
+### R019 Una sola schermata più le Impostazioni
+- **Requisito:** una schermata principale e le Impostazioni (fermata, notifiche, stato dell'iscrizione, versione,
+  fonte dei dati). Niente barra di navigazione in basso.
+- **Perché:** la barra servirà quando ci sarà una seconda scheda (ritorno).
+- **Scartato:** barra in basso con Andata, Ritorno e Impostazioni (rimandata con la scheda Ritorno).
+- **Stato:** In funzione (03/12/2026).
+
+### R020 Aspetto
+- **Requisito:** React Native Paper (Material 3), font di sistema, colori presi dal design system dell'app registro
+  (blu primario). La riga della fermata scelta usa il colore «secondary container».
+- **Perché:** richiesta dell'utente: coerenza con l'altra app di famiglia; contrasto leggibile.
+- **Scartato:** palette verde iniziale.
+- **Stato:** In funzione (03/12/2026).
+
+## Controllo e notifiche
+
+### R021 Il controllo su GitHub Actions
+- **Requisito:** ogni giorno di scuola un'Action legge il tempo reale una volta al minuto dalle 06:40 a fine corsa, al
+  massimo fino alle 09:30. Esce subito se oggi la corsa non c'è o se è fuori orario. Se riparte nello stesso giorno
+  rilegge le letture già fatte e non rimanda le notifiche. Un errore di git a metà mattina non lo ferma.
+- **Perché:** le notifiche devono arrivare anche con l'app chiusa e in tempo: un'app in background gira troppo di
+  rado su Android. Le 06:40 servono a vedere le partenze in anticipo.
+- **Scartato:** notifiche generate dall'app in background; repo privato con controllo ogni 5 minuti (i minuti di
+  Actions sono limitati, notifiche in ritardo); servizio esterno a pagamento.
+- **Stato:** In funzione (03/12/2026).
+
+### R022 L'avvio del controllo
+- **Requisito:** l'avvio principale è esterno: cron-job.org alle 06:30 ora di Roma, lunedì–venerdì, con una chiamata
+  `workflow_dispatch` all'API di GitHub. I cron di GitHub (06:35 ora solare e legale) restano di riserva. Un solo
+  controllo al giorno: chi parte dopo trova il segno di fine (`log/<data>.fine`) o aspetta per `concurrency`. Il
+  primo del mese un commit «Controllo attivo» impedisce che GitHub spenga i cron d'estate.
+- **Perché:** il 04/12/2026 il cron di GitHub non è partito affatto, e GitHub dichiara che può saltare.
+- **Scartato:** solo cron di GitHub; avvio dal PC di casa (che può essere spento).
+- **Stato:** In funzione (04/12/2026), provato con un giro di prova; primo giro vero da verificare il 07/12/2026. La
+  chiave di GitHub usata da cron-job.org scade intorno al 05/12/2027.
+
+### R023 Notifiche a un argomento comune, decide il telefono
+- **Requisito:** il controllo manda un messaggio «solo dati», ad alta priorità, all'argomento FCM `cg4-mattina`; ogni
+  app è iscritta e decide da sé se mostrarlo, in base alla fermata scelta e a ciò che ha già mostrato quella mattina.
+  I messaggi si gestiscono anche ad app chiusa.
+- **Perché:** GitHub non conosce la fermata di nessuno (R017, R004); funziona per qualsiasi numero di telefoni.
+- **Scartato:** notifiche con testo già scritto dal controllo e un argomento per fermata (era il ripiego, non è
+  servito: la ricezione ad app uccisa è stata verificata).
+- **Stato:** In funzione (03/12/2026). Noto: i messaggi durano 10 minuti, quindi un «sta arrivando» trattenuto dal
+  risparmio energetico può arrivare tardi.
+
+### R024 Quali notifiche e quando
+- **Requisito:** quattro avvisi:
+  - **partito**, alla prima lettura in viaggio;
+  - **non risulta partito**, se alle 07:15 la corsa è ancora in attesa o assente;
+  - **in ritardo**, quando il ritardo supera 5 minuti, ripetuto solo se cresce di altri 5;
+  - **sta arrivando**, quando la prossima fermata è a 2 fermate o meno dalla fermata scelta.
+
+  Ognuno al massimo una volta per mattina per telefono; «in ritardo» e «sta arrivando» non partono più dopo che il bus
+  ha passato la fermata scelta.
+- **Perché:** sapere in tempo se uscire, senza avvisi doppi o inutili.
+- **Scartato:** «esci di casa entro…».
+- **Stato:** In funzione (03/12/2026). Noti: se il controllo parte tardi, «partito» usa l'ora in cui lo vede; un
+  avvio a mano dopo l'arrivo previsto può mandare «non risulta partito».
+
+### R025 La notifica di partenza dice l'anticipo o il ritardo
+- **Requisito:** la notifica di partenza dice a che ora il bus è partito dal capolinea e di quanto rispetto alle 07:10:
+  «Partito dal capolinea alle HH:MM, N min in anticipo / N min in ritardo / in orario». La precisione è di circa un
+  minuto.
+- **Perché:** il bus passa spesso in anticipo; chi aspetta vuole saperlo appena parte.
+- **Scartato:** una notifica separata solo per l'anticipo (due notifiche per lo stesso fatto).
+- **Stato:** In funzione dalla versione 1.0.1 (04/12/2026). Cambia una decisione del 03/12/2026, che rimandava ogni
+  avviso sull'anticipo.
+
+### R026 Avviso unico se il servizio non risponde
+- **Requisito:** se il controllo non riesce a leggere il tempo reale per 10 minuti di fila, manda una sola notifica:
+  le notifiche di oggi potrebbero mancare. Se il controllo stesso non parte, nessuna notifica: l'app lo rende
+  evidente con l'ora dei dati (R014).
+- **Perché:** il silenzio non deve sembrare «tutto bene».
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R027 Le notifiche sul telefono
+- **Requisito:** canale Android «Bus» con suono; un interruttore in Impostazioni per spegnerle su quel telefono; se il
+  permesso è negato, le Impostazioni lo dicono con il tasto per aprire le impostazioni di Android; lo stato
+  dell'iscrizione è visibile, con «Riprova» se non è riuscita.
+- **Perché:** senza suono le notifiche passano inosservate (lezione di un'app precedente); chi non le vuole le spegne.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+## Registro dei ritardi
+
+### R028 Registro grezzo di ogni mattina
+- **Requisito:** il controllo salva ogni lettura (ora, stato, ritardo, prossima fermata, avanzamento, segnale, targa,
+  soppresse) in `log/<data>.jsonl` nel repo, con un commit circa ogni 10 minuti e uno a fine corsa.
+- **Perché:** dati per verificare se gli orari pubblicati sono sbagliati; i dati restano su GitHub anche se il PC
+  è spento.
+- **Scartato:** un commit a ogni minuto.
+- **Stato:** In funzione (03/12/2026).
+
+### R029 Una riga al giorno nel file dei ritardi
+- **Requisito:** a fine controllo una riga in `ritardi-cg4.csv`: data, corsa nel calendario, partito sì/no, partenza
+  osservata, anticipo e ritardo alla partenza, ritardo a ciascuna delle 13 fermate, massimi di ritardo e anticipo,
+  letture riuscite, note. Separatore `;`, UTF-8 con BOM, virgola decimale.
+- **Perché:** si apre in Excel italiano; il ritardo a tutte le fermate evita di indicare nel repo pubblico la fermata
+  di qualcuno.
+- **Scartato:** solo la fermata della famiglia.
+- **Stato:** In funzione (03/12/2026).
+
+### R030 Copia del file dei ritardi su Drive
+- **Requisito:** l'attività pianificata «Bus CG4 - copia ritardi» del PC, alle 17:50 o appena possibile, aggiorna il
+  repo e copia `ritardi-cg4.csv` nella cartella Drive dell'utente.
+- **Perché:** l'utente consulta il file da Drive.
+- **Scartato:** copiare anche i documenti di lavoro (dal 04/12/2026 hanno un loro repo privato).
+- **Stato:** In funzione (03/12/2026; cambiata il 04/12/2026).
+
+## Privacy, sicurezza e qualità
+
+### R031 Repo pubblico senza dati personali
+- **Requisito:** nei file tracciati non compaiono la fermata, i nomi, la scuola o l'organizzazione Sentry di chi usa
+  l'app. I documenti con dati personali (progetto, piani, HANDOFF) stanno in una cartella di lavoro privata a parte.
+- **Perché:** il repo è pubblico perché GitHub Actions è gratuito senza limiti solo così (R021); dire dove aspetta il
+  bus una persona sarebbe un rischio.
+- **Scartato:** repo privato (vedi R021); `docs/` ignorata da git, com'era fino al 04/12/2026, che lasciava il repo
+  senza documentazione.
+- **Stato:** In funzione (04/12/2026). Nella storia git già pubblicata restano alcuni riferimenti: riscriverla è una
+  scelta dell'utente, Aperta.
+
+### R032 Segreti fuori dal repo
+- **Requisito:** `google-services.json`, la chiave del service account Firebase e i file `.env` sono esclusi da git.
+  La chiave sta nel segreto `FCM_SERVICE_ACCOUNT` dell'Action; se non è valida i log danno un messaggio fisso, mai
+  pezzi della chiave.
+- **Perché:** il repo e i log delle Action sono pubblici.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026).
+
+### R033 Errori dai telefoni con Sentry, con privacy
+- **Requisito:** gli errori dell'app vanno a Sentry senza dati personali, schermate o testi digitati; delle richieste
+  resta l'URL senza parametri. Senza DSN Sentry resta spento.
+- **Perché:** sapere quando l'app si rompe sui telefoni, senza raccogliere niente di personale.
+- **Scartato:** —
+- **Stato:** Deciso, in parte in funzione: spento finché l'utente non crea il progetto Sentry (04/12/2026).
+
+### R034 Qualità: logica testata, lezioni Android
+- **Requisito:** la logica (stato, eventi, testi, decisioni sulle notifiche, file dei ritardi) sta in funzioni pure,
+  condivise fra app e controllo e coperte da test che usano risposte vere salvate in `test/fixtures/`. Prima di ogni
+  build: verifica dei tipi, lint e test. Le lezioni di `LEZIONI-APP-ANDROID.md` valgono come requisiti.
+- **Perché:** i casi difficili (cambio d'ora, salti di fermate, dati di ieri) non si provano a mano.
+- **Scartato:** —
+- **Stato:** In funzione (03/12/2026), 107 test alla versione 1.0.1.
+
+### R035 Distribuzione
+- **Requisito:** l'APK si firma con la chiave delle app di famiglia e si installa a mano da Drive. Ogni versione alza
+  `version` e `android.versionCode`, così si installa sopra la precedente.
+- **Perché:** due telefoni; il Play Store non serve per ora.
+- **Scartato:** —
+- **Stato:** In funzione (04/12/2026). Pubblicazione su Google Play per chiunque usi la linea: Aperta. Prima servono
+  il permesso di chi gestisce il servizio del tempo reale o un accesso ufficiale, un nome e una grafica che non
+  sembrino ufficiali, un'informativa privacy.
