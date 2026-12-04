@@ -1,4 +1,5 @@
-// Le fermate della corsa, con il bus segnato e la mia fermata con la stella. Toccando una fermata la si sceglie.
+// Le fermate della corsa, con il bus segnato e la mia fermata con la stella. Si sceglie solo toccando la stella a destra,
+// così un tocco per scorrere la lista non cambia la fermata.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
@@ -28,12 +29,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
                 <Text variant="labelLarge" style={{ color: colors.primary }}>il bus sta arrivando qui</Text>
               </View>
             ) : null}
-            <Pressable
-              onPress={() => onScegli(f.indice)}
-              accessibilityRole="button"
-              accessibilityLabel={`${f.nomeBreve}, ${f.orario}${mia ? ', la tua fermata' : ''}. Tocca per sceglierla come tua fermata`}
-              style={[styles.riga, mia && { backgroundColor: colors.secondaryContainer }]}
-            >
+            <View style={[styles.riga, mia && { backgroundColor: colors.secondaryContainer }]}>
               <MaterialCommunityIcons
                 name={passata ? 'check-circle' : 'circle-outline'}
                 size={18}
@@ -47,8 +43,20 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
                 {f.nomeBreve}
               </Text>
               <Text variant="bodyLarge" style={{ color: testo }}>{f.orario}</Text>
-              {mia ? <MaterialCommunityIcons name="star" size={18} color={colors.onSecondaryContainer} /> : <View style={{ width: 18 }} />}
-            </Pressable>
+              <Pressable
+                onPress={() => onScegli(f.indice)}
+                hitSlop={4}
+                accessibilityRole="button"
+                accessibilityLabel={mia ? `${f.nomeBreve}, ${f.orario}: è la tua fermata` : `Scegli ${f.nomeBreve}, ${f.orario}, come tua fermata`}
+                style={styles.stella}
+              >
+                <MaterialCommunityIcons
+                  name={mia ? 'star' : 'star-outline'}
+                  size={24}
+                  color={mia ? colors.onSecondaryContainer : colors.muted}
+                />
+              </Pressable>
+            </View>
           </View>
         );
       })}
@@ -57,7 +65,8 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
 }
 
 const styles = StyleSheet.create({
-  riga: { flexDirection: 'row', alignItems: 'center', gap: spazio.s, paddingVertical: spazio.s, paddingHorizontal: spazio.s, borderRadius: 8, minHeight: 44 },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazio.s, paddingLeft: spazio.s, borderRadius: 8, minHeight: 48 },
+  stella: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   nome: { flex: 1 },
   soppressa: { textDecorationLine: 'line-through' },
   mia: { fontWeight: 'bold' },

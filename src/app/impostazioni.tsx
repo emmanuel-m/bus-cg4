@@ -31,7 +31,12 @@ export default function Impostazioni() {
       <Text variant="titleMedium">La mia fermata</Text>
       <RadioButton.Group value={fermata === null ? '' : String(fermata)} onValueChange={(v) => scegliFermata(Number(v))}>
         {orari.fermate.map((f) => (
-          <RadioButton.Item key={f.stopId} value={String(f.indice)} label={`${f.orario}  ${f.nomeBreve}`} />
+          // Solo il pallino a destra sceglie la fermata: un tocco per scorrere la lista non la cambia.
+          <List.Item
+            key={f.stopId}
+            title={`${f.orario}  ${f.nomeBreve}`}
+            right={() => <RadioButton value={String(f.indice)} />}
+          />
         ))}
       </RadioButton.Group>
 
