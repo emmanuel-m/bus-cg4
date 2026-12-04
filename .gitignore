@@ -48,6 +48,3 @@ GoogleService-Info.plist
 
 # spazio di lavoro dei piani
 .superpowers/
-
-# documenti di progetto: contengono dati personali, restano solo sul PC (copia in Drive)
-docs/
