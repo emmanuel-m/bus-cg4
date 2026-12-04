@@ -8,7 +8,7 @@ const ctx = (x: Partial<Parameters<typeof decidi>[1]> = {}) => ({
 
 test('partito: con l\'orario stimato alla mia fermata', () => {
   const n = decidi(msg({ tipo: 'partito', alle: '07:04', ritardoSec: -300 }), ctx());
-  expect(n).toEqual({ id: '20261203:partito', titolo: 'Il bus è partito alle 07:04', testo: 'A Via Nettunense (La Nave) verso le 07:48' });
+  expect(n).toEqual({ id: '20261203:partito', titolo: 'Partito dal capolinea alle 07:04, 6 min in anticipo', testo: 'A Via Nettunense (La Nave) verso le 07:48' });
 });
 
 test('partito senza fermata scelta: solo l\'ora di partenza', () => {
@@ -66,4 +66,11 @@ test('notifiche spente: niente', () => {
 
 test('partito senza ritardo noto: niente orario stimato', () => {
   expect(decidi(msg({ tipo: 'partito', alle: '07:04', ritardoSec: null }), ctx())?.testo).toMatch(/orario stimato non disponibile/);
+});
+
+test('partito: confronto con orario del capolinea (07:10)', () => {
+  const titolo = (alle: string) => decidi(msg({ tipo: 'partito', alle, ritardoSec: 0 }), ctx())?.titolo;
+  expect(titolo('07:09')).toBe('Partito dal capolinea alle 07:09, 1 min in anticipo');
+  expect(titolo('07:10')).toBe('Partito dal capolinea alle 07:10, in orario');
+  expect(titolo('07:13')).toBe('Partito dal capolinea alle 07:13, 3 min in ritardo');
 });

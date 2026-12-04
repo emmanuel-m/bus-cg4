@@ -18,6 +18,11 @@ const quando = (fermata: number, ritardoSec: number | null) => {
   const e = eta(fermata, ritardoSec);
   return e ? `a ${nome(fermata)} verso le ${e}` : `a ${nome(fermata)}: orario stimato non disponibile`;
 };
+// Partenza osservata rispetto all'orario del capolinea (letture ogni minuto: precisione di circa un minuto).
+const scarto = (alle: string) => {
+  const d = minutiDa(orari.fermate[0].orario) - minutiDa(alle);
+  return d > 0 ? `${d} min in anticipo` : d < 0 ? `${-d} min in ritardo` : 'in orario';
+};
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nome = (i: number) => orari.fermate[Math.min(i, orari.fermate.length - 1)].nomeBreve;
 
@@ -27,7 +32,7 @@ function testoDi(m: MessaggioPush, fermata: number | null): Omit<Notifica, 'id'>
     case 'partito':
       return {
         chiave: 'partito',
-        titolo: `Il bus è partito alle ${e.alle}`,
+        titolo: `Partito dal capolinea alle ${e.alle}, ${scarto(e.alle)}`,
         testo: fermata === null ? "Scegli la tua fermata nell'app per sapere quando arriva" : maiuscola(quando(fermata, e.ritardoSec)),
       };
     case 'non-partito':
