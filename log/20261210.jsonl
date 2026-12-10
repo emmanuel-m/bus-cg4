@@ -88,3 +88,8 @@
 {"ora":"2026-12-10T07:10:39.177Z","esito":"ok","corsa":{"trip":"Csgf4_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":-287,"prossima":12,"percentuale":96,"segnale":"2026-12-10T07:08:14.496Z","soppresse":[],"targa":null}}
 {"ora":"2026-12-10T07:11:41.065Z","esito":"ok","corsa":{"trip":"Csgf4_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":-287,"prossima":12,"percentuale":96,"segnale":"2026-12-10T07:08:14.496Z","soppresse":[],"targa":null}}
 {"ora":"2026-12-10T07:12:42.760Z","esito":"ok","corsa":{"trip":"Csgf4_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":-287,"prossima":12,"percentuale":96,"segnale":"2026-12-10T07:08:14.496Z","soppresse":[],"targa":null}}
+{"ora":"2026-12-10T07:13:46.849Z","esito":"ok","corsa":{"trip":"Csgf4_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":-287,"prossima":12,"percentuale":96,"segnale":"2026-12-10T07:08:14.496Z","soppresse":[],"targa":null}}
+{"ora":"2026-12-10T07:14:48.635Z","esito":"ok","corsa":{"trip":"Csgf4_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":-287,"prossima":12,"percentuale":96,"segnale":"2026-12-10T07:08:14.496Z","soppresse":[],"targa":null}}
+{"ora":"2026-12-10T07:15:50.369Z","esito":"ok","corsa":null}
+{"ora":"2026-12-10T07:16:52.148Z","esito":"ok","corsa":null}
+{"ora":"2026-12-10T07:17:53.841Z","esito":"ok","corsa":null}
