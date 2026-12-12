@@ -6,7 +6,7 @@ import { Text } from 'react-native-paper';
 
 import { Vista } from '../logica/stato';
 import { Orari } from '../logica/tipi';
-import { spazio, useAppTheme } from './theme';
+import { raggio, spazio, useAppTheme } from './theme';
 
 type Props = { orari: Orari; vista: Vista | null; fermata: number | null; onScegli: (i: number) => void };
 
@@ -65,7 +65,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
 }
 
 const styles = StyleSheet.create({
-  riga: { flexDirection: 'row', alignItems: 'center', gap: spazio.s, paddingLeft: spazio.s, borderRadius: 8, minHeight: 48 },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: spazio.s, paddingLeft: spazio.s, borderRadius: raggio, minHeight: 48 },
   stella: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   nome: { flex: 1 },
   soppressa: { textDecorationLine: 'line-through' },

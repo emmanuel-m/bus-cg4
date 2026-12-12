@@ -5,11 +5,11 @@ import { Card, Text } from 'react-native-paper';
 import { Vista } from '../logica/stato';
 import { etaTesto, rigaRitardo, titoloRiquadro } from '../logica/testi';
 import { Orari } from '../logica/tipi';
-import { spazio, useAppTheme } from './theme';
+import { raggio, spazio, useAppTheme } from './theme';
 
 type Props = { vista: Vista; orari: Orari; fermata: number | null; vecchio: boolean };
 
-export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
+export function RiquadroCorsa({ vista, orari, fermata, vecchio }: Props) {
   const { colors } = useAppTheme();
   const nomeFermata = fermata === null ? null : orari.fermate[fermata].nomeBreve;
   const prossimaIdx = vista.tipo === 'in-viaggio' || vista.tipo === 'passato' ? vista.prossima : null;
@@ -57,4 +57,4 @@ export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ card: { marginBottom: spazio.m } });
+const styles = StyleSheet.create({ card: { borderRadius: raggio } });

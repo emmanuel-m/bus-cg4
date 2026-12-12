@@ -3,17 +3,16 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, ScrollView, StyleSheet } from 'react-native';
-import { Button, Divider, List, RadioButton, Switch, Text } from 'react-native-paper';
+import { Linking } from 'react-native';
+import { Button, List, RadioButton, Switch } from 'react-native-paper';
 
-import { spazio, useAppTheme } from '@/components/theme';
+import { Sezione, Schermo } from '@/components/ui';
 import { orari } from '@/dati/useCorsa';
 import { EsitoIscrizione, iscrivi, leggiIscrizione } from '@/notifiche/iscrizione';
 import { usePreferenze } from '@/PreferenzeContext';
 import { Sentry, SENTRY_DSN } from '@/sentry';
 
 export default function Impostazioni() {
-  const { colors } = useAppTheme();
   const { fermata, scegliFermata, notifiche, impostaNotifiche } = usePreferenze();
   const [permesso, setPermesso] = useState<string | null>(null);
   const [iscrizione, setIscrizione] = useState<EsitoIscrizione | null>(null);
@@ -27,8 +26,8 @@ export default function Impostazioni() {
   );
 
   return (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.pagina}>
-      <Text variant="titleMedium">La mia fermata</Text>
+    <Schermo>
+      <Sezione titolo="La mia fermata">
       <RadioButton.Group value={fermata === null ? '' : String(fermata)} onValueChange={(v) => scegliFermata(Number(v))}>
         {orari.fermate.map((f) => (
           // Solo il pallino a destra sceglie la fermata: un tocco per scorrere la lista non la cambia.
@@ -39,9 +38,9 @@ export default function Impostazioni() {
           />
         ))}
       </RadioButton.Group>
+      </Sezione>
 
-      <Divider style={styles.sep} />
-      <Text variant="titleMedium">Notifiche</Text>
+      <Sezione titolo="Notifiche">
       <List.Item
         title="Avvisi del bus su questo telefono"
         description="Partito, non risulta partito, in ritardo, sta arrivando"
@@ -73,9 +72,9 @@ export default function Impostazioni() {
       ) : (
         <List.Item title="Stato" description={iscrizione === 'ok' ? 'Notifiche attive' : 'Collegamento agli avvisi in corso…'} />
       )}
+      </Sezione>
 
-      <Divider style={styles.sep} />
-      <Text variant="titleMedium">Informazioni</Text>
+      <Sezione titolo="Informazioni">
       <List.Item title="Versione" description={Constants.expoConfig?.version ?? '?'} />
       <List.Item
         title="Fonte dei dati"
@@ -87,11 +86,7 @@ export default function Impostazioni() {
           Invia un errore di prova
         </Button>
       ) : null}
-    </ScrollView>
+      </Sezione>
+    </Schermo>
   );
 }
-
-const styles = StyleSheet.create({
-  pagina: { padding: spazio.l, paddingBottom: spazio.xl * 2 },
-  sep: { marginVertical: spazio.l },
-});

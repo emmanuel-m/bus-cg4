@@ -52,11 +52,12 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/app/_layout.tsx` | tema, preferenze, navigazione, schermata d'errore con «Riparti»; a ogni avvio permesso e iscrizione alle notifiche |
 | `src/app/index.tsx` | schermata principale: riquadro, stato dei dati, linea |
 | `src/app/impostazioni.tsx` | fermata, notifiche, stato dell'iscrizione, versione, fonte dei dati |
-| `src/components/Riquadro.tsx` | il riquadro grande della fermata scelta (R010) |
+| `src/components/RiquadroCorsa.tsx` | il riquadro grande della fermata scelta (R010) |
 | `src/components/BarraDati.tsx` | ora dei dati e dell'ultimo segnale, con gli avvisi (R014) |
 | `src/components/Linea.tsx` | la linea con tutte le fermate e la stella per scegliere (R012, R018) |
 | `src/components/ErroreBox.tsx` | l'errore spiegato con «Riprova» (R015) |
-| `src/components/theme.ts` | tema Material 3 e colori (R020) |
+| `src/components/theme.ts` | tema Material 3, colori, spaziature e angoli, come il modello di famiglia (R020) |
+| `src/components/ui.tsx` | mattoncini del design system di famiglia: `Schermo`, `Sezione`, `Riquadro`, `Avviso`, `Vuoto` (R020) |
 | `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati |
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
 | `src/dati/useCorsa.ts` | hook della schermata: scarica all'avvio, ogni 30 s e a comando (R016) |

@@ -1,6 +1,7 @@
-// Tema Material 3 (React Native Paper): lo stesso design system dell'app del registro (blu #2E5BDA, SchemeFidelity).
-// In più l'arancione «warning» per il ritardo (lo stesso ambra della priorità media del registro):
-// il rosso (error) resta solo per errori veri.
+// Design system delle app di famiglia: Material 3 con React Native Paper, in un solo posto.
+// Cambiare qui cambia tutta l'app, chiaro e scuro. Regole d'uso in DESIGN.md.
+// Lo schema è generato dal blu #2E5BDA con @material/material-color-utilities (SchemeFidelity, che tiene
+// il colore vivo: primaryContainer resta #2E5BDA). Per un'app con un altro colore si rifà quel calcolo.
 import { MD3DarkTheme, MD3LightTheme, MD3Theme, useTheme } from 'react-native-paper';
 
 const lightScheme = {
@@ -27,12 +28,16 @@ const darkScheme: typeof lightScheme = {
   surfaceContainerHigh: '#282A32', surfaceContainerHighest: '#33343D',
 };
 
+// Colori che Material non ha. «warning» (ambra) per ciò che richiede attenzione ma non è un errore:
+// il rosso (error) è solo per errori veri. «success» (verde) per «fatto». «muted» per testo secondario.
 const chiaroExtra = {
   warning: '#8F5300', onWarning: '#FFFFFF', warningContainer: '#FFDDB8', onWarningContainer: '#2D1600',
+  success: '#2E7D32', onSuccess: '#FFFFFF', successContainer: '#C8E6C9', onSuccessContainer: '#0B3D0F',
   muted: '#5F6170',
 };
 const scuroExtra: typeof chiaroExtra = {
   warning: '#F2B03D', onWarning: '#462A00', warningContainer: '#6B3F00', onWarningContainer: '#FFDDB8',
+  success: '#6CCB72', onSuccess: '#003909', successContainer: '#1E5221', onSuccessContainer: '#C8E6C9',
   muted: '#A9ABBC',
 };
 
@@ -45,6 +50,8 @@ function crea(base: MD3Theme, scheme: typeof lightScheme, extra: typeof chiaroEx
       ...base.colors,
       ...scheme,
       ...extra,
+      // Paper 5 colora le superfici sollevate con i livelli di elevazione: qui diventano i
+      // «surface container» di Material 3, come nelle app Google recenti.
       elevation: {
         level0: 'transparent',
         level1: scheme.surfaceContainerLow,
@@ -60,4 +67,7 @@ function crea(base: MD3Theme, scheme: typeof lightScheme, extra: typeof chiaroEx
 export const temaChiaro = crea(MD3LightTheme, lightScheme, chiaroExtra);
 export const temaScuro = crea(MD3DarkTheme, darkScheme, scuroExtra);
 export const useAppTheme = () => useTheme<AppTheme>();
+
+// Spaziature (multipli di 4). Raggio degli angoli dei riquadri: 12.
 export const spazio = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
+export const raggio = 12;

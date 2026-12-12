@@ -179,11 +179,13 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione (03/12/2026).
 
 ### R020 Aspetto
-- **Requisito:** React Native Paper (Material 3), font di sistema, colori presi dal design system dell'app registro
-  (blu primario). La riga della fermata scelta usa il colore «secondary container».
-- **Perché:** richiesta dell'utente: coerenza con l'altra app di famiglia; contrasto leggibile.
+- **Requisito:** si segue il design system delle app di famiglia (il `DESIGN.md` del modello `template-app-expo`): React Native Paper
+  (Material 3), font di sistema, blu primario, tema e mattoncini (`ui.tsx`) copiati dal modello; rosso solo per errori
+  veri, ambra per ritardi, dati vecchi e «non visto partire»; spaziature multiple di 4, angoli 12. La riga della
+  fermata scelta usa il colore «secondary container».
+- **Perché:** richiesta dell'utente: coerenza con le altre app di famiglia; contrasto leggibile.
 - **Scartato:** palette verde iniziale.
-- **Stato:** In funzione (03/12/2026).
+- **Stato:** In funzione (03/12/2026). Allineato al modello di famiglia il 12/12/2026.
 
 ## Controllo e notifiche
 

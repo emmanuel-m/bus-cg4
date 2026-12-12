@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Button, Card, Text } from 'react-native-paper';
 
 import { ErroreDati, messaggioErrore } from '../dati/errori';
-import { spazio, useAppTheme } from './theme';
+import { raggio, spazio, useAppTheme } from './theme';
 
 export function ErroreBox({ errore, onRiprova, caricando }: { errore: ErroreDati; onRiprova: () => void; caricando: boolean }) {
   const { colors } = useAppTheme();
@@ -23,4 +23,4 @@ export function ErroreBox({ errore, onRiprova, caricando }: { errore: ErroreDati
   );
 }
 
-const styles = StyleSheet.create({ card: { marginBottom: spazio.m } });
+const styles = StyleSheet.create({ card: { borderRadius: raggio } });

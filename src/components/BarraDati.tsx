@@ -4,6 +4,7 @@ import { Text } from 'react-native-paper';
 
 import { Freschezza } from '../dati/errori';
 import { spazio, useAppTheme } from './theme';
+import { Avviso } from './ui';
 
 const ora = (d: Date, secondi = false) =>
   d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: secondi ? '2-digit' : undefined, timeZone: 'Europe/Rome' });
@@ -25,15 +26,10 @@ export function BarraDati({ ultimoOk, segnale, freschezza, orariScaduti }: Props
     <View style={styles.box}>
       <Text variant="bodySmall" style={{ color: colors.muted }}>{righe.join(' · ')}</Text>
       {avvisi.map((a) => (
-        <Text key={a} variant="bodyMedium" style={[styles.avviso, { color: colors.onWarningContainer, backgroundColor: colors.warningContainer }]}>
-          {a}
-        </Text>
+        <Avviso key={a} icona="clock-alert-outline" tono="warning">{a}</Avviso>
       ))}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  box: { gap: spazio.xs, marginBottom: spazio.m },
-  avviso: { padding: spazio.s, borderRadius: 8 },
-});
+const styles = StyleSheet.create({ box: { gap: spazio.s } });
