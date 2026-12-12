@@ -9,20 +9,22 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
                                                       src/logica/orari-ritorno.json (ritorno) ──▶ incorporati in app e controllo
 
  servizio del tempo reale (/corse)
-   │ ogni 30 s, app aperta                     │ ogni minuto, 06:40 → fine corsa
+   │ ogni 30 s, app aperta                     │ ogni minuto: 06:40 → fine corsa (mattina)
+   │                                           │              13:00 → fine delle corse del ritorno (pomeriggio)
    ▼                                           ▼
  APP (telefono)                              CONTROLLO (GitHub Actions)
  schermata + Impostazioni                    letture → log/<data>.jsonl, ritardi-cg4.csv
-   ▲                                           │ eventi (partito, ritardo, …)
+                                                       log/<data>-ritorno.jsonl, ritardi-cg4-ritorno.csv
+   ▲                                           │ eventi (partito, ritardo, …), al ritorno con l'ora della corsa
    │ notifica mostrata solo se serve           ▼
-   └──── messaggio «solo dati» ◀── Firebase Cloud Messaging, argomento cg4-mattina
+   └──── messaggio «solo dati» ◀── Firebase Cloud Messaging, argomenti cg4-mattina e cg4-ritorno
 ```
 
 1. **App** (`src/app`, `src/components`, `src/dati`, `src/notifiche`): mostra la corsa e decide quali notifiche
    mostrare su quel telefono.
 2. **Logica condivisa** (`src/logica`): funzioni pure, senza rete né file, usate sia dall'app sia dal controllo.
-3. **Controllo** (`controllo/`, `.github/workflows/controllo.yml`): gira su GitHub Actions ogni mattina di scuola,
-   avviato da cron-job.org (R022).
+3. **Controllo** (`controllo/`, `.github/workflows/controllo.yml`): gira su GitHub Actions ogni giorno di scuola,
+   la mattina per l'andata e il pomeriggio per tutte le corse del ritorno, avviato da cron-job.org (R022).
 
 ## Moduli
 
@@ -69,10 +71,11 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 
 | Modulo | Che cosa fa |
 |---|---|
-| `.github/workflows/controllo.yml` | avvii, `concurrency`, segreto FCM, commit mensile (R021, R022) |
-| `controllo/main.ts` | collega il controllo a rete, file e git |
+| `.github/workflows/controllo.yml` | avvii, fascia (`mattina`/`ritorno`), `concurrency`, segreto FCM, commit mensile (R021, R022) |
+| `controllo/main.ts` | collega il controllo a rete, file e git; `--ritorno` per il pomeriggio |
 | `controllo/controllo.ts` | `eseguiControllo`: il ciclo della mattina, con le dipendenze iniettate per i test |
-| `controllo/push.ts` | manda un messaggio FCM per evento (R023, R032) |
+| `controllo/ritorno.ts` | `eseguiRitorno`: il giro del pomeriggio, una finestra e uno stato per corsa del ritorno, un solo «servizio giù» per giro |
+| `controllo/push.ts` | manda un messaggio FCM per evento, all'argomento del mattino o del ritorno (R023, R032) |
 | `controllo/prova-push.ts` | manda un evento finto a tutti i telefoni iscritti, per le prove |
 
 ### Attrezzi (`scripts/`)
@@ -95,7 +98,10 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 ## Dati
 
 - `log/<data>.jsonl`: una lettura per riga; `log/<data>.fine`: il controllo di quel giorno è finito.
-- `ritardi-cg4.csv`: una riga per giorno di scuola (R029).
+- `log/<data>-ritorno.jsonl` (per lettura, le corse del ritorno trovate, per ora di partenza) e
+  `log/<data>-ritorno.fine`: lo stesso per il pomeriggio.
+- `ritardi-cg4.csv`: una riga per giorno di scuola (R029). `ritardi-cg4-ritorno.csv`: una riga per corsa del ritorno
+  per giorno, con la colonna `corsa` (ora di partenza) e `partito` = `si` | `non_visto` | `sconosciuto`.
 - Sul telefono (AsyncStorage): fermata scelta, notifiche accese, notifiche già mostrate oggi, esito dell'iscrizione.
 
 ## Test

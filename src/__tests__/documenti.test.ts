@@ -6,8 +6,9 @@ import { basename, join } from 'path';
 const RADICE = join(__dirname, '..', '..');
 const leggi = (p: string) => readFileSync(join(RADICE, p), 'utf8');
 
-// File fuori dal repo o esclusi da git, che i documenti possono nominare.
-const ESTERNI = new Set(['LEZIONI-APP-ANDROID.md', 'google-services.json', 'fcm-service-account.json']);
+// File fuori dal repo o esclusi da git, o creati dal controllo al primo giro, che i documenti possono nominare.
+const ESTERNI = new Set(['LEZIONI-APP-ANDROID.md', 'google-services.json', 'fcm-service-account.json',
+  'ritardi-cg4-ritorno.csv']);
 
 function file(cartella: string): string[] {
   return readdirSync(join(RADICE, cartella), { withFileTypes: true }).flatMap((e) => {
