@@ -2,7 +2,7 @@
 // fatto e tratteggiato per quello da fare, il bus segnato sul tratto, la mia fermata col pallino più grande e la stella.
 // Si sceglie solo toccando la stella a destra, così un tocco per scorrere la lista non cambia la fermata.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from 'react-native-paper';
 
 import { Vista } from '../logica/stato';
@@ -18,6 +18,9 @@ export function trattoFermata(indice: number, prossima: number | null, ultima: n
   if (indice >= ultima) return 'nessuno';
   return prossima !== null && indice < prossima ? 'pieno' : 'tratteggiato';
 }
+
+// Larghezza della colonna degli orari: uguale in tutte le righe (il filetto resta dritto) e cresce col testo grande.
+export const larghezzaOrario = (fontScale: number) => Math.ceil(52 * fontScale);
 
 // Metà verticale del tratto (sopra o sotto il pallino).
 function Pezzo({ tratto }: { tratto: Tratto }) {
@@ -37,7 +40,8 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
   const soppresse = vista?.tipo === 'in-viaggio' && Array.isArray(vista.soppresse) ? vista.soppresse : [];
   const ultima = orari.fermate.length - 1;
   const tratto = (i: number): Tratto => (i < 0 ? 'nessuno' : trattoFermata(i, prossima, ultima));
-  const margine = { borderRightColor: colors.outlineVariant };
+  const { fontScale } = useWindowDimensions();
+  const margine = { borderRightColor: colors.outlineVariant, minWidth: larghezzaOrario(fontScale) };
   return (
     <View>
       {orari.fermate.map((f) => {

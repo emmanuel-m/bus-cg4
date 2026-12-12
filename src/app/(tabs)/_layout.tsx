@@ -22,9 +22,9 @@ export default function LayoutSchede() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.onSurface,
-        tabBarStyle: { backgroundColor: colors.elevation.level2, borderTopWidth: 0 },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.onSurfaceVariant,
+        tabBarInactiveTintColor: colors.muted,
       }}
     >
       <Tabs.Screen

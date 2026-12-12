@@ -67,7 +67,7 @@ export default function Home() {
         {s.vista ? <RiquadroCorsa vista={s.vista} orari={orari} fermata={fermata} vecchio={vecchio} /> : null}
         {!s.vista && !s.errore ? <Text variant="bodyLarge">Sto scaricando i dati…</Text> : null}
 
-        <Button mode="contained-tonal" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={styles.aggiorna}>
+        <Button mode="outlined" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={styles.aggiorna}>
           Aggiorna
         </Button>
 

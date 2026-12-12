@@ -67,7 +67,7 @@ export default function Ritorno() {
 
         {giorno ? (
           <>
-            <Text variant="titleSmall" style={{ color: colors.primary }}>
+            <Text variant="titleSmall" style={{ color: colors.muted }}>
               Corse dal liceo {giorno.etichetta}
             </Text>
             <SegmentedButtons
@@ -109,7 +109,7 @@ export default function Ritorno() {
         {s.vista ? <RiquadroCorsa vista={s.vista} orari={orari} fermata={fermataRitorno} vecchio={vecchio} prudente /> : null}
         {!s.vista && !s.errore ? <Text variant="bodyLarge">Sto scaricando i dati…</Text> : null}
 
-        <Button mode="contained-tonal" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={styles.aggiorna}>
+        <Button mode="outlined" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={styles.aggiorna}>
           Aggiorna
         </Button>
 
