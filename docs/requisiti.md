@@ -37,14 +37,14 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione su Android (03/12/2026); iOS Aperto.
 
 ### R003 Che cosa l'app non fa
-- **Requisito:** niente ritorno, niente «esci di casa entro…», niente storico o statistiche nell'app, niente widget,
-  niente mappa geografica, niente altre linee, niente account o profili.
-- **Perché:** il ritorno non è una corsa da seguire: le corse CG4 del pomeriggio vanno verso le scuole, come quella
-  del mattino (registrazione del 03/12/2026). Lo storico serve solo a chi lo analizza e sta nel file dei ritardi. La
-  mappa geografica è impossibile senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre
-  cose sono state scartate dall'utente.
+- **Requisito:** niente «esci di casa entro…», niente storico o statistiche nell'app, niente widget, niente mappa
+  geografica, niente altre linee, niente account o profili. Il ritorno c'è (R036–R040).
+- **Perché:** lo storico serve solo a chi lo analizza e sta nei file dei ritardi. La mappa geografica è impossibile
+  senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre cose sono state scartate
+  dall'utente. Il ritorno era escluso finché le corse CG4 del pomeriggio andavano verso le scuole (registrazione del
+  03/12/2026); dal GTFS del 14/12/2026 ci sono tre corse dal liceo.
 - **Scartato:** —
-- **Stato:** Deciso (03/12/2026). La scheda Ritorno resta un'idea per dopo, se cambia il servizio.
+- **Stato:** Deciso (03/12/2026). Cambiato il 12/12/2026: il ritorno entra.
 
 ### R004 Nessun account, nessun server nostro, nessun dato dei telefoni
 - **Requisito:** l'app non chiede di registrarsi; non c'è un server del progetto; nessun dato dei telefoni (fermata,
@@ -171,12 +171,13 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   resta il ripiego se gli sbagli continuano); pressione lunga (poco scopribile).
 - **Stato:** In funzione dalla versione 1.0.1 (04/12/2026).
 
-### R019 Una sola schermata più le Impostazioni
-- **Requisito:** una schermata principale e le Impostazioni (fermata, notifiche, stato dell'iscrizione, versione,
-  fonte dei dati). Niente barra di navigazione in basso.
-- **Perché:** la barra servirà quando ci sarà una seconda scheda (ritorno).
-- **Scartato:** barra in basso con Andata, Ritorno e Impostazioni (rimandata con la scheda Ritorno).
-- **Stato:** In funzione (03/12/2026).
+### R019 Barra in basso: Andata, Ritorno, Impostazioni
+- **Requisito:** tre schede nella barra in basso: Andata (la corsa del mattino), Ritorno (le corse dal liceo) e
+  Impostazioni (fermata dell'andata, orario e fermata del ritorno, notifiche, stato dell'iscrizione, versione,
+  fonte dei dati).
+- **Perché:** con il ritorno ci sono due corse da guardare; la barra era prevista per questo.
+- **Scartato:** una sola schermata con l'ingranaggio per le Impostazioni (fino alla 1.0.2).
+- **Stato:** In funzione (03/12/2026). Barra in basso dal 12/12/2026 (versione 1.1.0).
 
 ### R020 Aspetto
 - **Requisito:** si segue il design system delle app di famiglia (il `DESIGN.md` del modello `template-app-expo`): React Native Paper

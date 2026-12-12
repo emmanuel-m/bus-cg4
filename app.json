@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bus CG4",
     "slug": "bus-cg4",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "it.famiglia.buscg4",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#2E5BDA",
         "foregroundImage": "./assets/android-icon-foreground.png",
