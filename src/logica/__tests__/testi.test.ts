@@ -1,4 +1,4 @@
-import { etaTesto, rigaRitardo, titoloRiquadro } from '../testi';
+import { avvisoOrarioRitorno, etaTesto, rigaRitardo, titoloRiquadro } from '../testi';
 
 test('il ritardo si evidenzia da 5 minuti', () => {
   expect(rigaRitardo(4)).toEqual({ testo: 'in ritardo di 4 min', evidenza: false });
@@ -25,4 +25,10 @@ test('ritardo sconosciuto: mai «in orario»', () => {
 test('titolo prudente del ritorno quando il tempo reale non vede partire il bus', () => {
   expect(titoloRiquadro({ tipo: 'non-risulta-partito', dalle: '14:10' }, null, null, true)).toBe('Il tempo reale non lo vede partire');
   expect(titoloRiquadro({ tipo: 'non-risulta-partito', dalle: '14:10' }, null, null)).toBe('Non risulta partito');
+});
+
+test('avviso dell\'orario del ritorno: da impostare, oppure nessuna corsa scelta per oggi', () => {
+  expect(avvisoOrarioRitorno(undefined)?.titolo).toBe("Imposta l'orario del ritorno nelle Impostazioni");
+  expect(avvisoOrarioRitorno(null)?.titolo).toBe('Oggi nessuna corsa del ritorno scelta');
+  expect(avvisoOrarioRitorno('14:10')).toBeNull();
 });

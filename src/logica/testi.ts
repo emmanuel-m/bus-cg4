@@ -29,3 +29,17 @@ export function titoloRiquadro(v: Vista, nomeFermata: string | null, nomeProssim
     case 'stato-sconosciuto': return `Stato della corsa: ${v.stato}`;
   }
 }
+
+// Avviso in cima alla scheda Ritorno sull'orario settimanale di oggi: undefined = mai impostato, null = «Nessuna».
+export function avvisoOrarioRitorno(sceltaOggi: string | null | undefined): { titolo: string; testo: string } | null {
+  if (sceltaOggi === undefined) {
+    return {
+      titolo: "Imposta l'orario del ritorno nelle Impostazioni",
+      testo: 'Per ogni giorno la corsa che prende: le notifiche del ritorno arrivano solo per quella.',
+    };
+  }
+  if (sceltaOggi === null) {
+    return { titolo: 'Oggi nessuna corsa del ritorno scelta', testo: 'Oggi non arrivano notifiche del ritorno. Si cambia nelle Impostazioni.' };
+  }
+  return null;
+}

@@ -37,7 +37,7 @@ permissions:
 jobs:
   controllo:
     runs-on: ubuntu-latest
-    timeout-minutes: 300 # il lunedì e il venerdì il ritorno va dalle 13:00 a circa le 17:40
+    timeout-minutes: 340 # il ritorno può partire alle 12:30 (cron di riserva in ritardo) e finire alle 17:40
     steps:
       - uses: actions/checkout@v4
         with:

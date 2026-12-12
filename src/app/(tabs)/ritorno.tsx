@@ -16,6 +16,7 @@ import { Prova, PROVE_RITORNO } from '@/dati/prova';
 import { useCorsa } from '@/dati/useCorsa';
 import { giornoSettimana, orariScaduti } from '@/logica/calendario';
 import { corseRitorno, giornoRitorno, partenzaDi, stessaCorsa } from '@/logica/ritorno';
+import { avvisoOrarioRitorno } from '@/logica/testi';
 import { usePreferenze } from '@/PreferenzeContext';
 import { GiornoScuola } from '@/preferenze';
 
@@ -38,6 +39,7 @@ export default function Ritorno() {
   const orari = corse.find((o) => partenzaDi(o) === selezionata) ?? corse[0] ?? corseRitorno[0];
 
   const s = useCorsa(orari, fermataRitorno, prova);
+  const avviso = avvisoOrarioRitorno(sceltaOggi);
   const vecchio = s.errore !== null && s.vista !== null;
 
   return (
@@ -83,10 +85,9 @@ export default function Ritorno() {
           <Vuoto testo="Nessuna corsa del ritorno nel calendario dell'app: serve un aggiornamento dell'app." />
         )}
 
-        {caricate && giorno && !sceltaOggi ? (
-          <Avviso icona="calendar-clock-outline" tono="info" titolo="Imposta l'orario del ritorno nelle Impostazioni"
-            onPress={() => router.navigate('/impostazioni')}>
-            Per ogni giorno la corsa che prende: le notifiche del ritorno arrivano solo per quella.
+        {caricate && giorno && avviso ? (
+          <Avviso icona="calendar-clock-outline" tono="info" titolo={avviso.titolo} onPress={() => router.navigate('/impostazioni')}>
+            {avviso.testo}
           </Avviso>
         ) : null}
 

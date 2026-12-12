@@ -30,6 +30,7 @@ type Seguita = {
   fine: number; // minuti del giorno a cui si chiude comunque
   stato: StatoControllo;
   chiusaAlle: string | null; // ISO della lettura che l'ha chiusa
+  ultimaValutata: string | null; // ISO dell'ultima lettura valutata per questa corsa (fine della sua riga nel CSV)
 };
 
 async function fotografa(dip: DipendenzeRitorno, corse: Orari[]): Promise<FotoRitorno> {
@@ -73,6 +74,7 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
     fine: minutiDa(o.fermate[o.fermate.length - 1].orario) + MINUTI_DOPO_ARRIVO,
     stato: statoIniziale(oggi),
     chiusaAlle: null,
+    ultimaValutata: null,
   }));
   const primoInizio = Math.min(...seguite.map((s) => s.inizio));
   const ultimaFine = Math.max(...seguite.map((s) => s.fine));
@@ -103,6 +105,7 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
       }
       const r = valutaFoto(s.stato, fotoDi(f, s.partenza), s.orari);
       s.stato = r.stato;
+      s.ultimaValutata = f.ora;
       const eventi = r.eventi.filter((e) => e.tipo !== 'servizio-giu');
       if (eventi.length) out.push({ corsa: s.partenza, eventi });
       if (s.stato.conclusa) s.chiusaAlle = f.ora;
@@ -148,10 +151,11 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
     await dip.dormi(PAUSA_MS);
   }
 
-  // Una riga per corsa, con le sole letture della sua finestra.
+  // Una riga per corsa, con le sole letture valutate per quella corsa (la sua finestra).
   const righe = seguite.map((s) => {
+    const fine = s.ultimaValutata;
     const sue = foto
-      .filter((f) => oraRoma(new Date(f.ora)).minuti >= s.inizio && (!s.chiusaAlle || f.ora <= s.chiusaAlle))
+      .filter((f) => fine !== null && oraRoma(new Date(f.ora)).minuti >= s.inizio && f.ora <= fine)
       .map((f) => fotoDi(f, s.partenza));
     return rigaGiornaliera(sue, s.orari, oggi, { corsa: s.partenza, senzaPartenza: 'non_visto' });
   });

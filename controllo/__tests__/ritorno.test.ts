@@ -140,3 +140,13 @@ test('prova: tre letture in log/prova-ritorno.jsonl, niente notifiche', async ()
   expect(f.file['log/prova-ritorno.jsonl'].trim().split('\n')).toHaveLength(3);
   expect(f.inviati).toEqual([]);
 });
+
+test('la riga del CSV non conta la lettura che chiude la finestra', async () => {
+  // 13:10 sempre in attesa: la finestra va dalle 13:00 alle 14:55 escluse; letture dalle 13:00 alle 14:54 = 115
+  const scena: Scena = (h) => (h < '14:00' ? risp(attesa(T1310), attesa(T1410)) : normale(h));
+  const f = finto('2026-12-15T13:00:00+01:00', scena);
+  await eseguiRitorno(f.dip);
+  const riga1310 = righeCsv(f)[1].split(';');
+  const fotoRiuscite = riga1310[riga1310.length - 2];
+  expect(fotoRiuscite).toBe('115');
+});
