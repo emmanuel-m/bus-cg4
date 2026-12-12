@@ -10,6 +10,7 @@ export type Fermata = {
 
 export type Orari = {
   tripId: string;
+  altriTripId: string[]; // id della stessa corsa in GTFS precedenti: il tempo reale può usarli ancora
   linea: string;
   fermate: Fermata[];
   giorni: string[]; // "AAAAMMGG" in cui la corsa c'è

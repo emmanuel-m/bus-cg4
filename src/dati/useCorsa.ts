@@ -7,7 +7,7 @@ import { AppState } from 'react-native';
 import orariJson from '../logica/orari.json';
 import { oraRoma } from '../logica/ora';
 import { calcolaVista, Vista } from '../logica/stato';
-import { CorsaRT, leggiRisposta, RispostaRT, trovaCorsa } from '../logica/tempoReale';
+import { CorsaRT, idCorsa, leggiRisposta, RispostaRT, trovaCorsa } from '../logica/tempoReale';
 import { Orari } from '../logica/tipi';
 import { Sentry } from '../sentry';
 import { ErroreDati, Freschezza, freschezza, INTERVALLO_MS, pausaDopoErrori } from './errori';
@@ -60,7 +60,7 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
       clearTimeout(timer);
       try {
         const r = await scaricaCorse(orari, { connesso });
-        const c = trovaCorsa(r, orari.tripId);
+        const c = trovaCorsa(r, idCorsa(orari));
         if (c?.stato === 'IN_SERVICE') setUltimaInViaggio({ data: oraRoma(new Date()).data, corsa: c });
         setRisposta(r);
         setUltimoOk(new Date());
@@ -118,7 +118,7 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
   const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
   const oggi = oraRoma(now).data;
   const datiValidi = risposta !== null && !f.diAltroGiorno;
-  const corsa = datiValidi ? trovaCorsa(risposta, orari.tripId) : null;
+  const corsa = datiValidi ? trovaCorsa(risposta, idCorsa(orari)) : null;
   const ultima = ultimaInViaggio?.data === oggi ? ultimaInViaggio.corsa : null;
   const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata }) : null;
 
@@ -133,7 +133,7 @@ function statoDiProva(p: Prova, fermata: number | null): Omit<StatoCorsa, 'aggio
     return { vista: null, corsa: null, ultimoOk: null, errore, freschezza: freschezza(null, null, now), caricando: false };
   }
   const r = leggiRisposta(p.json, orari);
-  const corsa = trovaCorsa(r, orari.tripId);
+  const corsa = trovaCorsa(r, idCorsa(orari));
   const vista = calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: null }, now, fermata });
   return { vista, corsa, ultimoOk: now, errore: null, freschezza: freschezza(now, r.aggiornato, now), caricando: false };
 }

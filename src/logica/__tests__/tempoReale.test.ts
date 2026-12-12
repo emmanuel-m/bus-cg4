@@ -2,7 +2,7 @@ import intera from '../../../test/fixtures/corse-intera.json';
 import inViaggio from '../../../test/fixtures/corse-in-viaggio.json';
 import senza from '../../../test/fixtures/corse-senza-cg4.json';
 import orariJson from '../orari.json';
-import { FormatoNonValido, leggiRisposta, trovaCorsa } from '../tempoReale';
+import { FormatoNonValido, idCorsa, leggiRisposta, trovaCorsa } from '../tempoReale';
 import { Orari } from '../tipi';
 
 const orari = orariJson as Orari;
@@ -26,6 +26,18 @@ test('trova la CG4 in viaggio con i suoi dati', () => {
     soppresse: [],
     targa: 'HF094GW',
   });
+});
+
+test('con un GTFS nuovo trova la corsa anche se il tempo reale usa ancora l\'id vecchio', () => {
+  const nuovo = { tripId: 'Csgf4_A_SCOL_LU_VE_001', altriTripId: [TRIP] };
+  expect(trovaCorsa(leggiRisposta(inViaggio, orari), idCorsa(nuovo))?.trip).toBe(TRIP);
+});
+
+test('l\'id in vigore vale prima di quelli vecchi', () => {
+  const r = leggiRisposta(inViaggio, orari);
+  const nuova = { ...r.corse.find((c) => c.trip === TRIP)!, trip: 'NUOVO', ritardoSec: 99 };
+  const c = trovaCorsa({ ...r, corse: [...r.corse, nuova] }, idCorsa({ tripId: 'NUOVO', altriTripId: [TRIP] }));
+  expect(c?.ritardoSec).toBe(99);
 });
 
 test('se la corsa non c\'è restituisce null', () => {

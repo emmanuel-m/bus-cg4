@@ -98,7 +98,10 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 ## Test
 
 Jest (`npm test`). La logica condivisa, il controllo e le decisioni sulle notifiche hanno test unitari che usano
-risposte vere del servizio salvate in `test/fixtures/`. Il controllo si prova senza rete, con dipendenze finte.
+risposte vere del servizio salvate in `test/fixtures/`. Quelle risposte sono del 3/12, quindi i test leggono gli
+orari congelati di quel giorno (`test/fixtures/orari-20261203.json`, collegati al posto di `orari.json` da
+`moduleNameMapper` in `package.json`); `src/logica/__tests__/orari-in-vigore.test.ts` controlla il file vero. Il controllo si prova
+senza rete, con dipendenze finte.
 L'hook `useCorsa` e le schermate si verificano a mano sull'emulatore.
 `src/__tests__/documenti.test.ts` controlla i legami fra documenti e codice: questo documento nomina ogni modulo,
 i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requisiti.md`.
@@ -111,4 +114,5 @@ i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requi
 - **Una schermata**: un file in `src/app` (Expo Router); i componenti in `src/components`.
 - **Un modulo nuovo**: aggiungerlo a questo documento, altrimenti il test dei documenti fallisce; se nasce da una
   decisione, una voce in `requisiti.md` e poi `python scripts/requisiti-xlsx.py`.
-- **Orari nuovi**: `npx tsx scripts/genera-orari.ts`, poi una build.
+- **Orari nuovi**: `npx tsx scripts/genera-orari.ts` (con `AAAAMMGG` se il GTFS entra in vigore più avanti); se
+  cambia l'id della corsa, il nuovo in `TRIP` e il vecchio in `ALTRI_TRIP`; poi una build.

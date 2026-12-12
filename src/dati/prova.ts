@@ -3,7 +3,7 @@
 export type Prova = { nome: string; now: string; json: unknown; errore?: 'offline' | 'http' };
 
 const corsa = (x: Record<string, unknown>) => ({
-  trip: 'Csgf4_SCOL_LU_VE_001', linea: 'UdR4Schiaffini_Csgf4', stato: 'IN_SERVICE', ritardo: 0, prossima: 0,
+  trip: 'Csgf4_A_SCOL_LU_VE_001', linea: 'UdR4Schiaffini_Csgf4', stato: 'IN_SERVICE', ritardo: 0, prossima: 0,
   percentuale: 0, segnale: null, fermate: [], soppresse: [], targa: 'AB123CD', ...x,
 });
 

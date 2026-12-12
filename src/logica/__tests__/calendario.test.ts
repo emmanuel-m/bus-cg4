@@ -3,6 +3,7 @@ import { Orari } from '../tipi';
 
 const orari: Orari = {
   tripId: 'T',
+  altriTripId: [],
   linea: 'L',
   fermate: [
     { indice: 0, stopId: 'a', nome: 'A', nomeBreve: 'A', orario: '07:10' },

@@ -61,7 +61,11 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   scaduti l'app lo dice; se la corsa non si trova più, lo dice come «corsa non trovata».
 - **Perché:** gli orari cambiano di rado e così l'app funziona anche se il GTFS non è raggiungibile.
 - **Scartato:** scaricare il GTFS dall'app a ogni avvio (più lento, un punto di guasto in più).
-- **Stato:** In funzione (03/12/2026); gli orari attuali valgono fino all'08/06/2027.
+- **Stato:** In funzione (03/12/2026). Dal 14/12/2026 il GTFS nuovo cambia id e orari della corsa del mattino
+  (arrivo al liceo 08:00 invece di 08:15): `orari.json` ha l'id in vigore in `tripId` e quelli dei GTFS precedenti
+  in `altriTripId`, perché il tempo reale potrebbe usarli ancora; la corsa si cerca prima con l'id in vigore. Lo
+  script accetta una data (`genera-orari.ts AAAAMMGG`) per preparare gli orari prima che entrino in vigore. Gli
+  orari attuali valgono fino all'08/06/2027.
 
 ### R006 Tempo reale dal servizio non ufficiale, con controllo della forma
 - **Requisito:** il tempo reale si legge da `https://udr-realtime.antonini1971.workers.dev/corse`. Ogni risposta si

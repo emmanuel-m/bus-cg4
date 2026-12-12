@@ -5,7 +5,7 @@ import { EventoPush, Foto, statoIniziale, StatoControllo, valutaFoto } from '../
 import orariJson from '../src/logica/orari.json';
 import { minutiDa, oraRoma } from '../src/logica/ora';
 import { aggiornaCsv, rigaGiornaliera } from '../src/logica/riepilogo';
-import { leggiRisposta, trovaCorsa } from '../src/logica/tempoReale';
+import { idCorsa, leggiRisposta, trovaCorsa } from '../src/logica/tempoReale';
 import { Orari } from '../src/logica/tipi';
 
 const orari = orariJson as Orari;
@@ -34,7 +34,7 @@ async function fotografa(dip: Dipendenze): Promise<Foto> {
   const ora = dip.ora().toISOString();
   try {
     const r = leggiRisposta(await dip.scarica(), orari);
-    return { ora, esito: 'ok', corsa: trovaCorsa(r, orari.tripId) };
+    return { ora, esito: 'ok', corsa: trovaCorsa(r, idCorsa(orari)) };
   } catch (e) {
     return { ora, esito: 'errore', errore: e instanceof Error ? e.message : String(e), corsa: null };
   }

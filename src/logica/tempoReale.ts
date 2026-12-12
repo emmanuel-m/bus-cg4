@@ -67,6 +67,14 @@ export function leggiRisposta(json: unknown, orari: Orari): RispostaRT {
   };
 }
 
-export function trovaCorsa(r: RispostaRT, tripId: string): CorsaRT | null {
-  return r.corse.find((c) => c.trip === tripId) ?? null;
+// Gli id con cui la corsa può comparire nel tempo reale: quello del GTFS in vigore, poi quelli vecchi.
+export const idCorsa = (o: Pick<Orari, 'tripId' | 'altriTripId'>): string[] => [o.tripId, ...(o.altriTripId ?? [])];
+
+export function trovaCorsa(r: RispostaRT, tripId: string | string[]): CorsaRT | null {
+  const ids = typeof tripId === 'string' ? [tripId] : tripId;
+  for (const id of ids) {
+    const c = r.corse.find((x) => x.trip === id);
+    if (c) return c;
+  }
+  return null;
 }

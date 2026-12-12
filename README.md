@@ -18,7 +18,7 @@
 - **Quanto costa.** Niente: GitHub Actions su repo pubblico, Firebase piano Spark, un avvio pianificato esterno
   gratuito.
 
-**Versione 1.0.1**, in uso in famiglia. L'APK si installa a mano e non è sul Play Store.
+**Versione 1.0.2** (orari dal 14/12/2026), in uso in famiglia. L'APK si installa a mano e non è sul Play Store.
 
 ## Limiti noti
 

@@ -1,5 +1,5 @@
 // Genera src/logica/orari.json dal GTFS pubblico della rete UdR 4 (repo GitHub astral-spa/UDR4).
-// Uso: npx tsx scripts/genera-orari.ts
+// Uso: npx tsx scripts/genera-orari.ts [AAAAMMGG]  (la data serve a scegliere un GTFS che entra in vigore dopo oggi)
 // Va rilanciato (e l'app ricompilata) quando Astral pubblica un GTFS nuovo che cambia la corsa.
 import AdmZip from 'adm-zip';
 import { writeFileSync } from 'node:fs';
@@ -9,7 +9,9 @@ import { oraRoma } from '../src/logica/ora';
 import { Fermata, Orari } from '../src/logica/tipi';
 
 const REPO = 'astral-spa/UDR4';
-const TRIP = 'Csgf4_SCOL_LU_VE_001';
+const TRIP = 'Csgf4_A_SCOL_LU_VE_001'; // dal GTFS del 14/12/2026
+// La stessa corsa nei GTFS precedenti: il tempo reale potrebbe usare ancora questi id.
+const ALTRI_TRIP = ['Csgf4_SCOL_LU_VE_001'];
 const LINEA = 'Castel Gandolfo 4';
 
 // Nomi brevi per lo schermo del telefono (il GTFS ha nomi lunghi con comune e numero civico).
@@ -60,7 +62,9 @@ async function scarica(url: string): Promise<Buffer> {
 const leggi = (zip: AdmZip, nome: string) => csv(zip.readAsText(nome, 'utf8'));
 
 async function main() {
-  const oggi = oraRoma(new Date()).data;
+  const arg = process.argv[2];
+  if (arg && !/^\d{8}$/.test(arg)) throw new Error(`Data non valida: ${arg} (serve AAAAMMGG)`);
+  const oggi = arg ?? oraRoma(new Date()).data;
   const elenco = JSON.parse((await scarica(`https://api.github.com/repos/${REPO}/contents`)).toString()) as {
     name: string; download_url: string;
   }[];
@@ -113,6 +117,7 @@ async function main() {
 
   const orari: Orari = {
     tripId: TRIP,
+    altriTripId: ALTRI_TRIP,
     linea: LINEA,
     fermate,
     giorni: [...giorni].sort(),
