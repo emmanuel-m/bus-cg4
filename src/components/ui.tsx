@@ -5,7 +5,7 @@ import { ComponentProps, ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Icon, Surface, Text } from 'react-native-paper';
 
-import { raggio, spazio, useAppTheme } from './theme';
+import { AppTheme, raggio, spazio, TonoStato, useAppTheme } from './theme';
 
 export type NomeIcona = ComponentProps<typeof MaterialCommunityIcons>['name'];
 export type Tono = 'info' | 'warning' | 'error' | 'success';
@@ -36,27 +36,42 @@ export function Schermo({ children, aggiornando = false, onRefresh }: {
   );
 }
 
-// Gruppo con titolo piccolo colorato.
+// Gruppo con titolo piccolo in maiuscolo, grigio: il blu resta per ciò che si tocca.
 export function Sezione({ titolo, children }: { titolo: string; children: ReactNode }) {
   const { colors } = useAppTheme();
   return (
     <View style={stili.sezione}>
-      <Text variant="titleSmall" style={{ color: colors.primary }}>{titolo}</Text>
+      <Text variant="labelLarge" style={[stili.titoloSezione, { color: colors.muted }]}>{titolo.toUpperCase()}</Text>
       {children}
     </View>
   );
 }
 
-// Riquadro base. Se ha onPress è toccabile (e allora porta al dettaglio).
+// Riquadro base: superficie piatta con bordo sottile, senza ombra. Se ha onPress è toccabile (e porta al dettaglio).
 export function Riquadro({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
+  const { colors } = useAppTheme();
   return (
-    <Card mode="elevated" elevation={1} onPress={onPress}>
+    <Card
+      mode="outlined"
+      onPress={onPress}
+      style={{ backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: raggio }}
+    >
       <View style={stili.corpo}>{children}</View>
     </Card>
   );
 }
 
-// Avviso in un riquadro colorato con icona, come i banner di Material.
+// Colori di un avviso: fondo neutro, bordo a sinistra e icona del tono, testo normale.
+// L'errore vero resta un riquadro rosso pieno.
+export function coloriAvviso(tono: Tono, colors: AppTheme['colors']) {
+  if (tono === 'error') {
+    return { fondo: colors.errorContainer, bordo: colors.errorContainer, icona: colors.onErrorContainer, testo: colors.onErrorContainer, pieno: true };
+  }
+  const accento = { info: colors.primary, warning: colors.warning, success: colors.success }[tono];
+  return { fondo: colors.surface, bordo: accento, icona: accento, testo: colors.onSurface, pieno: false };
+}
+
+// Avviso con icona: neutro con il bordo colorato del tono (tabella in DESIGN.md).
 // error solo per errori veri; ciò che chiede attenzione è warning.
 export function Avviso({ icona, tono, titolo, children, onPress }: {
   icona: NomeIcona;
@@ -66,23 +81,41 @@ export function Avviso({ icona, tono, titolo, children, onPress }: {
   onPress?: () => void;
 }) {
   const { colors } = useAppTheme();
-  const [sfondo, testo] = {
-    info: [colors.secondaryContainer, colors.onSecondaryContainer],
-    warning: [colors.warningContainer, colors.onWarningContainer],
-    error: [colors.errorContainer, colors.onErrorContainer],
-    success: [colors.successContainer, colors.onSuccessContainer],
-  }[tono];
+  const k = coloriAvviso(tono, colors);
   const corpo = (
-    <Surface elevation={0} style={[stili.avviso, { backgroundColor: sfondo }]}>
-      <Icon source={icona} size={20} color={testo} />
+    <Surface
+      elevation={0}
+      style={[
+        stili.avviso,
+        { backgroundColor: k.fondo },
+        k.pieno ? null : { borderWidth: 1, borderColor: colors.outlineVariant, borderLeftWidth: 4, borderLeftColor: k.bordo },
+      ]}
+    >
+      <Icon source={icona} size={20} color={k.icona} />
       <View style={{ flex: 1, gap: spazio.xs }}>
-        {titolo ? <Text variant="titleSmall" style={{ color: testo }}>{titolo}</Text> : null}
-        <Text variant="bodyMedium" style={{ color: testo }}>{children}</Text>
+        {titolo ? <Text variant="titleSmall" style={{ color: k.testo }}>{titolo}</Text> : null}
+        <Text variant="bodyMedium" style={{ color: k.testo }}>{children}</Text>
       </View>
-      {onPress ? <Icon source="chevron-right" size={20} color={testo} /> : null}
+      {onPress ? <Icon source="chevron-right" size={20} color={k.pieno ? k.testo : colors.muted} /> : null}
     </Surface>
   );
   return onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{corpo}</Pressable> : corpo;
+}
+
+// Etichetta di stato: una parola su una banda d'evidenziatore, letta per prima. Lo stato ha sempre la parola,
+// mai solo il colore. Il lettore di schermo legge il testo così com'è, non lettera per lettera.
+export function Stato({ tono, children, maiuscolo = true }: { tono: TonoStato; children: string; maiuscolo?: boolean }) {
+  const { colors } = useAppTheme();
+  const e = colors.evidenziatore[tono];
+  return (
+    <Text
+      variant="labelLarge"
+      accessibilityLabel={children}
+      style={[stili.stato, maiuscolo && stili.statoMaiuscolo, { backgroundColor: e.fondo, color: e.testo }]}
+    >
+      {maiuscolo ? children.toUpperCase() : children}
+    </Text>
+  );
 }
 
 // Stato vuoto: dice cosa manca, non inventa dati.
@@ -94,6 +127,9 @@ export function Vuoto({ testo }: { testo: string }) {
 export const stili = StyleSheet.create({
   schermo: { padding: spazio.l, paddingBottom: spazio.xl * 2, gap: spazio.l },
   sezione: { gap: spazio.s },
+  titoloSezione: { letterSpacing: 0.8 },
   corpo: { padding: spazio.l, gap: spazio.s },
   avviso: { flexDirection: 'row', gap: spazio.m, padding: spazio.m, borderRadius: raggio, alignItems: 'flex-start' },
+  stato: { alignSelf: 'flex-start', fontWeight: 'bold', paddingHorizontal: spazio.xs + 2, borderRadius: 2, overflow: 'hidden' },
+  statoMaiuscolo: { letterSpacing: 0.8 },
 });

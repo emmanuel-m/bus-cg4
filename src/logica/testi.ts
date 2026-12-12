@@ -1,4 +1,5 @@
 // Testi della schermata. Il ritardo si evidenzia; l'anticipo resta neutro (scelta dell'utente).
+import type { TonoStato } from '../components/theme';
 import { Vista } from './stato';
 
 export const SOGLIA_RITARDO_MIN = 5;
@@ -27,6 +28,23 @@ export function titoloRiquadro(v: Vista, nomeFermata: string | null, nomeProssim
     case 'conclusa': return 'Corsa conclusa';
     case 'assente': return 'La corsa non compare nei dati di oggi';
     case 'stato-sconosciuto': return `Stato della corsa: ${v.stato}`;
+  }
+}
+
+// Etichetta di stato in cima al riquadro della corsa (R041): una parola e il suo tono. I dati vecchi vincono su tutto,
+// perché un'etichetta che sembra attuale su dati vecchi rassicurerebbe a torto (R014). prudente: ritorno (R013).
+export function statoDellaVista(v: Vista, vecchio: boolean, prudente = false): { tono: TonoStato; parola: string } {
+  if (vecchio) return { tono: 'neutro', parola: 'Dati vecchi' };
+  switch (v.tipo) {
+    case 'in-viaggio':
+      return rigaRitardo(v.ritardoMin).evidenza ? { tono: 'warning', parola: 'In ritardo' } : { tono: 'success', parola: 'In viaggio' };
+    case 'non-risulta-partito': return { tono: 'warning', parola: prudente ? 'Non visto partire' : 'Non risulta partito' };
+    case 'attesa': return { tono: 'neutro', parola: 'In attesa' };
+    case 'passato': return { tono: 'neutro', parola: 'Già passato' };
+    case 'conclusa': return { tono: 'neutro', parola: 'Conclusa' };
+    case 'nessuna-corsa': return { tono: 'neutro', parola: 'Nessuna corsa' };
+    case 'assente': return { tono: 'warning', parola: 'Non nei dati' };
+    case 'stato-sconosciuto': return { tono: 'neutro', parola: 'Stato sconosciuto' };
   }
 }
 

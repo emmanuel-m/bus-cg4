@@ -59,7 +59,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/components/Linea.tsx` | la linea con tutte le fermate e la stella per scegliere (R012, R018) |
 | `src/components/ErroreBox.tsx` | l'errore spiegato con «Riprova» (R015) |
 | `src/components/theme.ts` | tema Material 3, colori, spaziature e angoli, come il modello di famiglia (R020) |
-| `src/components/ui.tsx` | mattoncini del design system di famiglia: `Schermo`, `Sezione`, `Riquadro`, `Avviso`, `Vuoto` (R020) |
+| `src/components/ui.tsx` | mattoncini del design system di famiglia: `Schermo`, `Sezione`, `Riquadro`, `Avviso`, `Stato`, `Vuoto` (R020, R041) |
+| `src/components/contrasto.ts` | rapporto di contrasto WCAG, usato dal test dei colori del tema (R020) |
 | `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati |
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
 | `src/dati/useCorsa.ts` | hook delle schede: scarica all'avvio, ogni 30 s e a comando, e calcola la vista della corsa data (`orari`) (R016) |

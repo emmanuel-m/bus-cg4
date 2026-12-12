@@ -107,15 +107,15 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione (03/12/2026).
 
 ### R011 Il ritardo si evidenzia, l'anticipo no
-- **Requisito:** da 1 minuto in su si scrive «in ritardo di N min»; da 5 minuti il riquadro diventa d'avviso
-  (arancione, mai rosso). Fra −1 e +1 è «in orario». L'anticipo si scrive in testo neutro, senza colore.
+- **Requisito:** da 1 minuto in su si scrive «in ritardo di N min»; da 5 minuti l'etichetta del riquadro diventa
+  «In ritardo» in ambra, mai rosso (R041; fino alla 1.1.0 era tutto il riquadro arancione). Fra −1 e +1 è «in orario». L'anticipo si scrive in testo neutro, senza colore.
 - **Perché:** scelta dell'utente; il rosso è riservato agli errori.
 - **Scartato:** evidenziare l'anticipo nell'app (rimandato, vedi R025 per la notifica).
 - **Stato:** In funzione (03/12/2026). Evidenza dell'anticipo nell'app: Aperto.
 
 ### R012 La linea con tutte le fermate
 - **Requisito:** sotto il riquadro, le 13 fermate con l'orario; quelle passate segnate, il bus segnato prima della
-  prossima fermata, la fermata scelta con la stella e lo sfondo evidenziato, le fermate soppresse barrate.
+  prossima fermata, la fermata scelta con la stella piena e in grassetto (R020), le fermate soppresse barrate.
 - **Perché:** dà la posizione del bus senza una mappa (R003).
 - **Scartato:** mappa geografica.
 - **Stato:** In funzione (03/12/2026).
@@ -181,12 +181,27 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R020 Aspetto
 - **Requisito:** si segue il design system delle app di famiglia (il `DESIGN.md` del modello `template-app-expo`): React Native Paper
-  (Material 3), font di sistema, blu primario, tema e mattoncini (`ui.tsx`) copiati dal modello; rosso solo per errori
-  veri, ambra per ritardi, dati vecchi e «non visto partire»; spaziature multiple di 4, angoli 12. La riga della
-  fermata scelta usa il colore «secondary container».
-- **Perché:** richiesta dell'utente: coerenza con le altre app di famiglia; contrasto leggibile.
-- **Scartato:** palette verde iniziale.
-- **Stato:** In funzione (03/12/2026). Allineato al modello di famiglia il 12/12/2026.
+  (Material 3), font di sistema, tema e mattoncini (`ui.tsx`) copiati dal modello. Aspetto «Quaderno e penne»: fondo
+  neutro, riquadri bianchi (in scuro grafite) con bordo sottile e senza ombre; il blu penna `#1F3A93` solo per ciò che
+  si tocca; il colore dice lo stato con un'etichetta a evidenziatore (R041); rosso solo per errori veri, ambra per
+  ritardi, dati vecchi e «non visto partire»; spaziature multiple di 4, angoli 12. Le fermate sono una linea del
+  tempo: orari incolonnati a sinistra, tratto pieno per le fermate passate e tratteggiato per quelle da fare, la
+  fermata scelta in grassetto con il pallino più grande e la stella piena, senza fondo colorato.
+- **Perché:** richiesta dell'utente: coerenza con le altre app di famiglia, contrasto leggibile, un aspetto sobrio da
+  strumento di cui fidarsi (niente «blu su blu»).
+- **Scartato:** palette verde iniziale; riquadro della corsa blu pieno e riga della fermata azzurra (fino alla 1.1.0).
+- **Stato:** In funzione (03/12/2026). Allineato al modello di famiglia il 12/12/2026. Aspetto «Quaderno e penne» dal
+  12/12/2026, per la versione dopo la 1.1.0.
+
+### R041 Etichetta di stato in cima al riquadro della corsa
+- **Requisito:** il riquadro della corsa apre con una parola di stato su una banda d'evidenziatore: «In viaggio»
+  (verde), «In ritardo» dalla soglia di R011 in su, «Non risulta partito» (al ritorno «Non visto partire»), «Non nei
+  dati» (ambra), «In attesa», «Già passato», «Conclusa», «Nessuna corsa», «Stato sconosciuto» (grigio). Con dati
+  vecchi l'etichetta è sempre «Dati vecchi» grigia, al posto della riga «ULTIMI DATI (non aggiornati)».
+- **Perché:** l'utente vuole capire lo stato per primo, a colpo d'occhio; la parola c'è sempre, non solo il colore.
+- **Scartato:** pallino colorato accanto alla parola (progetto del 12/12/2026, sostituito dall'evidenziatore);
+  riquadro tutto colorato.
+- **Stato:** In funzione (12/12/2026), per la versione dopo la 1.1.0.
 
 ## Controllo e notifiche
 

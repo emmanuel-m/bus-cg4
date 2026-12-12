@@ -1,11 +1,13 @@
-// Il riquadro grande: dov'è il bus rispetto alla mia fermata.
-import { StyleSheet, View } from 'react-native';
-import { Card, Text } from 'react-native-paper';
+// Il riquadro grande: dov'è il bus rispetto alla mia fermata. In cima l'etichetta di stato (R041), poi titolo e minuti
+// in colore testo normale, i dettagli in grigio.
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
 
 import { Vista } from '../logica/stato';
-import { etaTesto, rigaRitardo, titoloRiquadro } from '../logica/testi';
+import { etaTesto, rigaRitardo, statoDellaVista, titoloRiquadro } from '../logica/testi';
 import { Orari } from '../logica/tipi';
-import { raggio, spazio, useAppTheme } from './theme';
+import { spazio, useAppTheme } from './theme';
+import { Riquadro, Stato } from './ui';
 
 // prudente: titoli del ritorno, dove il tempo reale a volte non vede partire un bus che viaggia.
 type Props = { vista: Vista; orari: Orari; fermata: number | null; vecchio: boolean; prudente?: boolean };
@@ -16,9 +18,7 @@ export function RiquadroCorsa({ vista, orari, fermata, vecchio, prudente = false
   const prossimaIdx = vista.tipo === 'in-viaggio' || vista.tipo === 'passato' ? vista.prossima : null;
   const nomeProssima = prossimaIdx === null ? null : orari.fermate[Math.min(prossimaIdx, orari.fermate.length - 1)].nomeBreve;
   const rit = vista.tipo === 'in-viaggio' || vista.tipo === 'passato' ? rigaRitardo(vista.ritardoMin) : null;
-  const allarme = vista.tipo === 'non-risulta-partito' || (rit?.evidenza && vista.tipo === 'in-viaggio');
-  const sfondo = vecchio ? colors.surfaceVariant : allarme ? colors.warningContainer : colors.primaryContainer;
-  const testo = vecchio ? colors.onSurfaceVariant : allarme ? colors.onWarningContainer : colors.onPrimaryContainer;
+  const stato = statoDellaVista(vista, vecchio, prudente);
 
   const righe: string[] = [];
   if (vista.tipo === 'in-viaggio') {
@@ -41,21 +41,27 @@ export function RiquadroCorsa({ vista, orari, fermata, vecchio, prudente = false
   }
   if (vista.tipo === 'assente') righe.push('Il servizio non ha dati su questa corsa adesso');
 
+  const soppressaMia = fermata !== null && vista.tipo === 'in-viaggio' && Array.isArray(vista.soppresse) && vista.soppresse.includes(fermata);
+  const grande = vista.tipo === 'in-viaggio' && vista.eta !== null;
   return (
-    <Card mode="contained" style={[styles.card, { backgroundColor: sfondo }]}>
-      <Card.Content style={{ gap: spazio.xs }}>
-        {vecchio ? <Text variant="labelLarge" style={{ color: testo }}>ULTIMI DATI (non aggiornati)</Text> : null}
-        <Text variant="headlineSmall" style={{ color: testo }}>{titoloRiquadro(vista, nomeFermata, nomeProssima, prudente)}</Text>
-        <View style={{ gap: 2 }}>
-          {righe.map((r, i) => (
-            <Text key={r} variant={i === 0 && vista.tipo === 'in-viaggio' && vista.eta ? 'headlineMedium' : 'titleMedium'} style={{ color: testo }}>
-              {r}
-            </Text>
-          ))}
-        </View>
-      </Card.Content>
-    </Card>
+    <Riquadro>
+      <Stato tono={stato.tono}>{stato.parola}</Stato>
+      <Text variant="headlineSmall" style={{ color: colors.onSurface }}>{titoloRiquadro(vista, nomeFermata, nomeProssima, prudente)}</Text>
+      <View style={{ gap: spazio.xs }}>
+        {righe.map((r, i) => (
+          <Text
+            key={r}
+            variant={i === 0 && grande ? 'headlineMedium' : 'bodyLarge'}
+            style={{
+              color: soppressaMia && r.startsWith('ATTENZIONE') ? colors.warning : i === 0 && grande ? colors.onSurface : colors.muted,
+              fontWeight: i === 0 && grande ? 'bold' : undefined,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
+            {r}
+          </Text>
+        ))}
+      </View>
+    </Riquadro>
   );
 }
-
-const styles = StyleSheet.create({ card: { borderRadius: raggio } });
