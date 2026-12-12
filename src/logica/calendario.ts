@@ -19,6 +19,11 @@ export function orariScaduti(o: Orari, now: Date): boolean {
 // Data "AAAAMMGG" come giorno di calendario (a mezzogiorno UTC, così il giorno della settimana non scivola).
 const giorno = (d: string) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6), 12));
 
+// Giorno della settimana di una data "AAAAMMGG" (0 = domenica).
+export function giornoSettimana(data: string): number {
+  return giorno(data).getUTCDay();
+}
+
 function etichetta(d: string, oggi: string): string {
   const diff = Math.round((giorno(d).getTime() - giorno(oggi).getTime()) / 86400000);
   if (diff === 0) return 'oggi';

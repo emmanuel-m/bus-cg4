@@ -5,7 +5,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 ## Le tre parti
 
 ```
- GTFS (astral-spa/UDR4) ──scripts/genera-orari.ts──▶ src/logica/orari.json ──▶ incorporato in app e controllo
+ GTFS (astral-spa/UDR4) ──scripts/genera-orari.ts──▶ src/logica/orari.json (andata)
+                                                      src/logica/orari-ritorno.json (ritorno) ──▶ incorporati in app e controllo
 
  servizio del tempo reale (/corse)
    │ ogni 30 s, app aperta                     │ ogni minuto, 06:40 → fine corsa
@@ -31,8 +32,10 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 |---|---|
 | `tipi.ts` | tipi `Fermata` e `Orari` |
 | `orari.json` | fermate, orari e calendario della corsa, generati dal GTFS (R005) |
+| `orari-ritorno.json` | le corse del ritorno dal liceo (stesso tipo `Orari`, una per corsa, in ordine di partenza) |
+| `ritorno.ts` | corse del ritorno: del giorno, per ora di partenza (tolleranza 15 min), per giorno della settimana |
 | `ora.ts` | data e ora sempre nel fuso di Roma: `oraRoma`, `minutiDa`, `hhmmDa` (R008) |
-| `calendario.ts` | se oggi c'è la corsa, la prossima corsa, orari scaduti |
+| `calendario.ts` | se oggi c'è la corsa, la prossima corsa, orari scaduti, giorno della settimana |
 | `tempoReale.ts` | legge e controlla la risposta del tempo reale; `FormatoNonValido` se non torna (R006) |
 | `stato.ts` | `calcolaVista`: che cosa mostrare, dati l'ultimo dato e l'ora (R013) |
 | `testi.ts` | testi della schermata; soglia del ritardo evidenziato (R011) |
@@ -76,7 +79,7 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 
 | Modulo | Che cosa fa |
 |---|---|
-| `genera-orari.ts` | genera `orari.json` dal GTFS (R005) |
+| `genera-orari.ts` | genera `orari.json` e `orari-ritorno.json` dal GTFS (R005) |
 | `preflight-android.sh` | tipi, lint, test e build di prova prima di una build vera (R034) |
 | `copia-ritardi.ps1`, `installa-attivita.ps1` | copia giornaliera del file dei ritardi su Drive (R030) |
 | `requisiti-xlsx.py` | genera `docs/requisiti.xlsx` conservando i commenti |
@@ -100,7 +103,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 Jest (`npm test`). La logica condivisa, il controllo e le decisioni sulle notifiche hanno test unitari che usano
 risposte vere del servizio salvate in `test/fixtures/`. Quelle risposte sono del 3/12, quindi i test leggono gli
 orari congelati di quel giorno (`test/fixtures/orari-20261203.json`, collegati al posto di `orari.json` da
-`moduleNameMapper` in `package.json`); `src/logica/__tests__/orari-in-vigore.test.ts` controlla il file vero. Il controllo si prova
+`moduleNameMapper` in `package.json`; per il ritorno `test/fixtures/orari-ritorno-20261214.json`);
+`src/logica/__tests__/orari-in-vigore.test.ts` controlla i file veri. Il controllo si prova
 senza rete, con dipendenze finte.
 L'hook `useCorsa` e le schermate si verificano a mano sull'emulatore.
 `src/__tests__/documenti.test.ts` controlla i legami fra documenti e codice: questo documento nomina ogni modulo,
@@ -115,4 +119,6 @@ i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requi
 - **Un modulo nuovo**: aggiungerlo a questo documento, altrimenti il test dei documenti fallisce; se nasce da una
   decisione, una voce in `requisiti.md` e poi `python scripts/requisiti-xlsx.py`.
 - **Orari nuovi**: `npx tsx scripts/genera-orari.ts` (con `AAAAMMGG` se il GTFS entra in vigore più avanti); se
-  cambia l'id della corsa, il nuovo in `TRIP` e il vecchio in `ALTRI_TRIP`; poi una build.
+  cambia l'id della corsa, il nuovo in `TRIP` e il vecchio in `ALTRI_TRIP`; poi una build. Le corse del ritorno si
+  trovano da sole (linea `Csgf4`, direzione 1); una fermata nuova senza nome breve è segnalata dallo script e va
+  aggiunta a `NOMI_BREVI`.

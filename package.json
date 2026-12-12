@@ -54,7 +54,8 @@
     "preset": "jest-expo",
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1",
-      "^(\\.\\.?/)+(src/)?(logica/)?orari\\.json$": "<rootDir>/test/fixtures/orari-20261203.json"
+      "^(\\.\\.?/)+(src/)?(logica/)?orari\\.json$": "<rootDir>/test/fixtures/orari-20261203.json",
+      "^(\\.\\.?/)+(src/)?(logica/)?orari-ritorno\\.json$": "<rootDir>/test/fixtures/orari-ritorno-20261214.json"
     },
     "setupFiles": [
       "<rootDir>/jest.setup.js"

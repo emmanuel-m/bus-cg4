@@ -1,0 +1,734 @@
+[
+  {
+    "tripId": "Csgf4_R_SCOL_LU_VE_001",
+    "altriTripId": [],
+    "linea": "Castel Gandolfo 4 ritorno",
+    "fermate": [
+      {
+        "indice": 0,
+        "stopId": "MrnoLS_A-012",
+        "nome": "Via Romana, Lato Liceo Amari Mercuri",
+        "nomeBreve": "Via Romana (Liceo Amari Mercuri)",
+        "orario": "13:10"
+      },
+      {
+        "indice": 1,
+        "stopId": "CmpnS_1-021",
+        "nome": "Liceo V. Volterra",
+        "nomeBreve": "Liceo V. Volterra",
+        "orario": "13:15"
+      },
+      {
+        "indice": 2,
+        "stopId": "LA5-010",
+        "nome": "Via Nettunense, lato mole",
+        "nomeBreve": "Via Nettunense (lato Mole)",
+        "orario": "13:23"
+      },
+      {
+        "indice": 3,
+        "stopId": "LA5-011",
+        "nome": "Via Nettunense, via Amendola andata",
+        "nomeBreve": "Via Nettunense / Via Amendola",
+        "orario": "13:24"
+      },
+      {
+        "indice": 4,
+        "stopId": "Mrno1barr_DA-036",
+        "nome": "Via del Divino Amore, Civ. 6",
+        "nomeBreve": "Via del Divino Amore 6",
+        "orario": "13:26"
+      },
+      {
+        "indice": 5,
+        "stopId": "Mrno1_DA-022_B",
+        "nome": "Via del Divino Amore, Ang. Via Mezzamagna",
+        "nomeBreve": "Divino Amore / Via Mezzamagna",
+        "orario": "13:26"
+      },
+      {
+        "indice": 6,
+        "stopId": "Mrno1barr_DA-038",
+        "nome": "Via del Divino Amore, Lato Distributore",
+        "nomeBreve": "Divino Amore (distributore)",
+        "orario": "13:27"
+      },
+      {
+        "indice": 7,
+        "stopId": "Mrno1_DA-024",
+        "nome": "Via del Divino Amore, Cantine Sociali",
+        "nomeBreve": "Divino Amore (Cantine Sociali)",
+        "orario": "13:28"
+      },
+      {
+        "indice": 8,
+        "stopId": "Mrno1_DA-023",
+        "nome": "Via del Divino Amore, Civ. 193",
+        "nomeBreve": "Via del Divino Amore 193",
+        "orario": "13:29"
+      },
+      {
+        "indice": 9,
+        "stopId": "Mrno1_DA-022",
+        "nome": "Via del Divino Amore, Civ. 163",
+        "nomeBreve": "Via del Divino Amore 163",
+        "orario": "13:30"
+      },
+      {
+        "indice": 10,
+        "stopId": "Mrno1barr_DA-036_B",
+        "nome": "Via del Divino Amore, Civ. 113",
+        "nomeBreve": "Via del Divino Amore 113",
+        "orario": "13:31"
+      },
+      {
+        "indice": 11,
+        "stopId": "LA5-014",
+        "nome": "Via Nettunense, castelluccia andata",
+        "nomeBreve": "Via Nettunense (Castelluccia)",
+        "orario": "13:35"
+      },
+      {
+        "indice": 12,
+        "stopId": "Albn1_sc_m-010",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 77a",
+        "nomeBreve": "Via Colonnelle 77a",
+        "orario": "13:41"
+      },
+      {
+        "indice": 13,
+        "stopId": "LA1-035",
+        "nome": "Via Colonnelle, Albano Laziale (2)",
+        "nomeBreve": "Via Colonnelle (Albano)",
+        "orario": "13:42"
+      },
+      {
+        "indice": 14,
+        "stopId": "Albn3-011",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 15",
+        "nomeBreve": "Via Colonnelle 15",
+        "orario": "13:44"
+      },
+      {
+        "indice": 15,
+        "stopId": "Albn1-004",
+        "nome": "Via Olivella, Albano Laziale - Ospedale S. Giuseppe",
+        "nomeBreve": "Via Olivella (Ospedale)",
+        "orario": "13:47"
+      },
+      {
+        "indice": 16,
+        "stopId": "Albn1-001",
+        "nome": "Piazza Giuseppe Mazzini, Albano Laziale - Capolinea",
+        "nomeBreve": "Piazza Mazzini (Albano)",
+        "orario": "13:50"
+      },
+      {
+        "indice": 17,
+        "stopId": "Csgf3-015",
+        "nome": "Via Giovanni Paolo II altezza poliambulatorio",
+        "nomeBreve": "Via Giovanni Paolo II",
+        "orario": "13:50"
+      },
+      {
+        "indice": 18,
+        "stopId": "LA1-024",
+        "nome": "Largo Giacomo Matteotti, Fontanile",
+        "nomeBreve": "Largo Matteotti (Fontanile)",
+        "orario": "13:55"
+      },
+      {
+        "indice": 19,
+        "stopId": "Csgf1-001",
+        "nome": "Piazzale Sandro Pertini, Capolinea",
+        "nomeBreve": "Piazzale Sandro Pertini (capolinea)",
+        "orario": "13:55"
+      }
+    ],
+    "giorni": [
+      "20261214",
+      "20261215",
+      "20261216",
+      "20261217",
+      "20261218",
+      "20261221",
+      "20261222",
+      "20270107",
+      "20270108",
+      "20270111",
+      "20270112",
+      "20270113",
+      "20270114",
+      "20270115",
+      "20270118",
+      "20270119",
+      "20270120",
+      "20270121",
+      "20270122",
+      "20270125",
+      "20270126",
+      "20270127",
+      "20270128",
+      "20270129",
+      "20270201",
+      "20270202",
+      "20270203",
+      "20270204",
+      "20270205",
+      "20270208",
+      "20270209",
+      "20270210",
+      "20270211",
+      "20270212",
+      "20270215",
+      "20270216",
+      "20270217",
+      "20270218",
+      "20270219",
+      "20270222",
+      "20270223",
+      "20270224",
+      "20270225",
+      "20270226",
+      "20270301",
+      "20270302",
+      "20270303",
+      "20270304",
+      "20270305",
+      "20270308",
+      "20270309",
+      "20270310",
+      "20270311",
+      "20270312",
+      "20270315",
+      "20270316",
+      "20270317",
+      "20270318",
+      "20270319",
+      "20270322",
+      "20270323",
+      "20270324",
+      "20270331",
+      "20270401",
+      "20270402",
+      "20270405",
+      "20270406",
+      "20270407",
+      "20270408",
+      "20270409",
+      "20270412",
+      "20270413",
+      "20270414",
+      "20270415",
+      "20270416",
+      "20270419",
+      "20270420",
+      "20270421",
+      "20270422",
+      "20270423",
+      "20270426",
+      "20270427",
+      "20270428",
+      "20270429",
+      "20270430",
+      "20270503",
+      "20270504",
+      "20270505",
+      "20270506",
+      "20270507",
+      "20270510",
+      "20270511",
+      "20270512",
+      "20270513",
+      "20270514",
+      "20270517",
+      "20270518",
+      "20270519",
+      "20270520",
+      "20270521",
+      "20270524",
+      "20270525",
+      "20270526",
+      "20270527",
+      "20270528",
+      "20270531",
+      "20270601",
+      "20270603",
+      "20270604",
+      "20270607",
+      "20270608"
+    ],
+    "periodo": {
+      "dal": "20261208",
+      "al": "20270608"
+    },
+    "fonte": "astral-spa/UDR4/UdR4-ver20261209-dicembre_dal14122026.zip",
+    "generato": "2026-12-12T11:25:15.680Z"
+  },
+  {
+    "tripId": "Csgf4_R_SCOL_LU_VE_002",
+    "altriTripId": [],
+    "linea": "Castel Gandolfo 4 ritorno",
+    "fermate": [
+      {
+        "indice": 0,
+        "stopId": "MrnoLS_A-012",
+        "nome": "Via Romana, Lato Liceo Amari Mercuri",
+        "nomeBreve": "Via Romana (Liceo Amari Mercuri)",
+        "orario": "14:10"
+      },
+      {
+        "indice": 1,
+        "stopId": "CmpnS_1-021",
+        "nome": "Liceo V. Volterra",
+        "nomeBreve": "Liceo V. Volterra",
+        "orario": "14:16"
+      },
+      {
+        "indice": 2,
+        "stopId": "LA5-010",
+        "nome": "Via Nettunense, lato mole",
+        "nomeBreve": "Via Nettunense (lato Mole)",
+        "orario": "14:24"
+      },
+      {
+        "indice": 3,
+        "stopId": "LA5-011",
+        "nome": "Via Nettunense, via Amendola andata",
+        "nomeBreve": "Via Nettunense / Via Amendola",
+        "orario": "14:26"
+      },
+      {
+        "indice": 4,
+        "stopId": "Mrno1barr_DA-036",
+        "nome": "Via del Divino Amore, Civ. 6",
+        "nomeBreve": "Via del Divino Amore 6",
+        "orario": "14:27"
+      },
+      {
+        "indice": 5,
+        "stopId": "Mrno1_DA-022_B",
+        "nome": "Via del Divino Amore, Ang. Via Mezzamagna",
+        "nomeBreve": "Divino Amore / Via Mezzamagna",
+        "orario": "14:28"
+      },
+      {
+        "indice": 6,
+        "stopId": "Mrno1barr_DA-038",
+        "nome": "Via del Divino Amore, Lato Distributore",
+        "nomeBreve": "Divino Amore (distributore)",
+        "orario": "14:29"
+      },
+      {
+        "indice": 7,
+        "stopId": "Mrno1_DA-024",
+        "nome": "Via del Divino Amore, Cantine Sociali",
+        "nomeBreve": "Divino Amore (Cantine Sociali)",
+        "orario": "14:30"
+      },
+      {
+        "indice": 8,
+        "stopId": "Mrno1_DA-023",
+        "nome": "Via del Divino Amore, Civ. 193",
+        "nomeBreve": "Via del Divino Amore 193",
+        "orario": "14:31"
+      },
+      {
+        "indice": 9,
+        "stopId": "Mrno1_DA-022",
+        "nome": "Via del Divino Amore, Civ. 163",
+        "nomeBreve": "Via del Divino Amore 163",
+        "orario": "14:32"
+      },
+      {
+        "indice": 10,
+        "stopId": "Mrno1barr_DA-036_B",
+        "nome": "Via del Divino Amore, Civ. 113",
+        "nomeBreve": "Via del Divino Amore 113",
+        "orario": "14:33"
+      },
+      {
+        "indice": 11,
+        "stopId": "LA5-014",
+        "nome": "Via Nettunense, castelluccia andata",
+        "nomeBreve": "Via Nettunense (Castelluccia)",
+        "orario": "14:38"
+      },
+      {
+        "indice": 12,
+        "stopId": "Albn1_sc_m-010",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 77a",
+        "nomeBreve": "Via Colonnelle 77a",
+        "orario": "14:45"
+      },
+      {
+        "indice": 13,
+        "stopId": "LA1-035",
+        "nome": "Via Colonnelle, Albano Laziale (2)",
+        "nomeBreve": "Via Colonnelle (Albano)",
+        "orario": "14:46"
+      },
+      {
+        "indice": 14,
+        "stopId": "Albn3-011",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 15",
+        "nomeBreve": "Via Colonnelle 15",
+        "orario": "14:47"
+      },
+      {
+        "indice": 15,
+        "stopId": "Albn1-004",
+        "nome": "Via Olivella, Albano Laziale - Ospedale S. Giuseppe",
+        "nomeBreve": "Via Olivella (Ospedale)",
+        "orario": "14:51"
+      },
+      {
+        "indice": 16,
+        "stopId": "Albn1-001",
+        "nome": "Piazza Giuseppe Mazzini, Albano Laziale - Capolinea",
+        "nomeBreve": "Piazza Mazzini (Albano)",
+        "orario": "14:54"
+      },
+      {
+        "indice": 17,
+        "stopId": "Csgf3-015",
+        "nome": "Via Giovanni Paolo II altezza poliambulatorio",
+        "nomeBreve": "Via Giovanni Paolo II",
+        "orario": "14:55"
+      },
+      {
+        "indice": 18,
+        "stopId": "LA1-024",
+        "nome": "Largo Giacomo Matteotti, Fontanile",
+        "nomeBreve": "Largo Matteotti (Fontanile)",
+        "orario": "15:00"
+      },
+      {
+        "indice": 19,
+        "stopId": "Csgf1-001",
+        "nome": "Piazzale Sandro Pertini, Capolinea",
+        "nomeBreve": "Piazzale Sandro Pertini (capolinea)",
+        "orario": "15:00"
+      }
+    ],
+    "giorni": [
+      "20261214",
+      "20261215",
+      "20261216",
+      "20261217",
+      "20261218",
+      "20261221",
+      "20261222",
+      "20270107",
+      "20270108",
+      "20270111",
+      "20270112",
+      "20270113",
+      "20270114",
+      "20270115",
+      "20270118",
+      "20270119",
+      "20270120",
+      "20270121",
+      "20270122",
+      "20270125",
+      "20270126",
+      "20270127",
+      "20270128",
+      "20270129",
+      "20270201",
+      "20270202",
+      "20270203",
+      "20270204",
+      "20270205",
+      "20270208",
+      "20270209",
+      "20270210",
+      "20270211",
+      "20270212",
+      "20270215",
+      "20270216",
+      "20270217",
+      "20270218",
+      "20270219",
+      "20270222",
+      "20270223",
+      "20270224",
+      "20270225",
+      "20270226",
+      "20270301",
+      "20270302",
+      "20270303",
+      "20270304",
+      "20270305",
+      "20270308",
+      "20270309",
+      "20270310",
+      "20270311",
+      "20270312",
+      "20270315",
+      "20270316",
+      "20270317",
+      "20270318",
+      "20270319",
+      "20270322",
+      "20270323",
+      "20270324",
+      "20270331",
+      "20270401",
+      "20270402",
+      "20270405",
+      "20270406",
+      "20270407",
+      "20270408",
+      "20270409",
+      "20270412",
+      "20270413",
+      "20270414",
+      "20270415",
+      "20270416",
+      "20270419",
+      "20270420",
+      "20270421",
+      "20270422",
+      "20270423",
+      "20270426",
+      "20270427",
+      "20270428",
+      "20270429",
+      "20270430",
+      "20270503",
+      "20270504",
+      "20270505",
+      "20270506",
+      "20270507",
+      "20270510",
+      "20270511",
+      "20270512",
+      "20270513",
+      "20270514",
+      "20270517",
+      "20270518",
+      "20270519",
+      "20270520",
+      "20270521",
+      "20270524",
+      "20270525",
+      "20270526",
+      "20270527",
+      "20270528",
+      "20270531",
+      "20270601",
+      "20270603",
+      "20270604",
+      "20270607",
+      "20270608"
+    ],
+    "periodo": {
+      "dal": "20261208",
+      "al": "20270608"
+    },
+    "fonte": "astral-spa/UDR4/UdR4-ver20261209-dicembre_dal14122026.zip",
+    "generato": "2026-12-12T11:25:15.789Z"
+  },
+  {
+    "tripId": "Csgf4_R_SCOL_LUN_VEN_001",
+    "altriTripId": [],
+    "linea": "Castel Gandolfo 4 ritorno",
+    "fermate": [
+      {
+        "indice": 0,
+        "stopId": "MrnoLS_A-012",
+        "nome": "Via Romana, Lato Liceo Amari Mercuri",
+        "nomeBreve": "Via Romana (Liceo Amari Mercuri)",
+        "orario": "15:35"
+      },
+      {
+        "indice": 1,
+        "stopId": "CmpnS_1-021",
+        "nome": "Liceo V. Volterra",
+        "nomeBreve": "Liceo V. Volterra",
+        "orario": "15:42"
+      },
+      {
+        "indice": 2,
+        "stopId": "LA5-010",
+        "nome": "Via Nettunense, lato mole",
+        "nomeBreve": "Via Nettunense (lato Mole)",
+        "orario": "15:54"
+      },
+      {
+        "indice": 3,
+        "stopId": "LA5-011",
+        "nome": "Via Nettunense, via Amendola andata",
+        "nomeBreve": "Via Nettunense / Via Amendola",
+        "orario": "15:56"
+      },
+      {
+        "indice": 4,
+        "stopId": "Mrno1barr_DA-036",
+        "nome": "Via del Divino Amore, Civ. 6",
+        "nomeBreve": "Via del Divino Amore 6",
+        "orario": "15:58"
+      },
+      {
+        "indice": 5,
+        "stopId": "Mrno1_DA-022_B",
+        "nome": "Via del Divino Amore, Ang. Via Mezzamagna",
+        "nomeBreve": "Divino Amore / Via Mezzamagna",
+        "orario": "15:59"
+      },
+      {
+        "indice": 6,
+        "stopId": "Mrno1barr_DA-038",
+        "nome": "Via del Divino Amore, Lato Distributore",
+        "nomeBreve": "Divino Amore (distributore)",
+        "orario": "16:00"
+      },
+      {
+        "indice": 7,
+        "stopId": "Mrno1_DA-024",
+        "nome": "Via del Divino Amore, Cantine Sociali",
+        "nomeBreve": "Divino Amore (Cantine Sociali)",
+        "orario": "16:01"
+      },
+      {
+        "indice": 8,
+        "stopId": "Mrno1_DA-023",
+        "nome": "Via del Divino Amore, Civ. 193",
+        "nomeBreve": "Via del Divino Amore 193",
+        "orario": "16:02"
+      },
+      {
+        "indice": 9,
+        "stopId": "Mrno1_DA-022",
+        "nome": "Via del Divino Amore, Civ. 163",
+        "nomeBreve": "Via del Divino Amore 163",
+        "orario": "16:04"
+      },
+      {
+        "indice": 10,
+        "stopId": "Mrno1barr_DA-036_B",
+        "nome": "Via del Divino Amore, Civ. 113",
+        "nomeBreve": "Via del Divino Amore 113",
+        "orario": "16:05"
+      },
+      {
+        "indice": 11,
+        "stopId": "LA5-014",
+        "nome": "Via Nettunense, castelluccia andata",
+        "nomeBreve": "Via Nettunense (Castelluccia)",
+        "orario": "16:11"
+      },
+      {
+        "indice": 12,
+        "stopId": "Albn1_sc_m-010",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 77a",
+        "nomeBreve": "Via Colonnelle 77a",
+        "orario": "16:20"
+      },
+      {
+        "indice": 13,
+        "stopId": "LA1-035",
+        "nome": "Via Colonnelle, Albano Laziale (2)",
+        "nomeBreve": "Via Colonnelle (Albano)",
+        "orario": "16:21"
+      },
+      {
+        "indice": 14,
+        "stopId": "Albn3-011",
+        "nome": "Via Colonnelle, Albano Laziale; Civ. 15",
+        "nomeBreve": "Via Colonnelle 15",
+        "orario": "16:24"
+      },
+      {
+        "indice": 15,
+        "stopId": "Albn1-004",
+        "nome": "Via Olivella, Albano Laziale - Ospedale S. Giuseppe",
+        "nomeBreve": "Via Olivella (Ospedale)",
+        "orario": "16:28"
+      },
+      {
+        "indice": 16,
+        "stopId": "Albn1-001",
+        "nome": "Piazza Giuseppe Mazzini, Albano Laziale - Capolinea",
+        "nomeBreve": "Piazza Mazzini (Albano)",
+        "orario": "16:32"
+      },
+      {
+        "indice": 17,
+        "stopId": "Csgf3-015",
+        "nome": "Via Giovanni Paolo II altezza poliambulatorio",
+        "nomeBreve": "Via Giovanni Paolo II",
+        "orario": "16:33"
+      },
+      {
+        "indice": 18,
+        "stopId": "LA1-024",
+        "nome": "Largo Giacomo Matteotti, Fontanile",
+        "nomeBreve": "Largo Matteotti (Fontanile)",
+        "orario": "16:39"
+      },
+      {
+        "indice": 19,
+        "stopId": "Csgf1-001",
+        "nome": "Piazzale Sandro Pertini, Capolinea",
+        "nomeBreve": "Piazzale Sandro Pertini (capolinea)",
+        "orario": "16:40"
+      }
+    ],
+    "giorni": [
+      "20261214",
+      "20261218",
+      "20261221",
+      "20270108",
+      "20270111",
+      "20270115",
+      "20270118",
+      "20270122",
+      "20270125",
+      "20270129",
+      "20270201",
+      "20270205",
+      "20270208",
+      "20270212",
+      "20270215",
+      "20270219",
+      "20270222",
+      "20270226",
+      "20270301",
+      "20270305",
+      "20270308",
+      "20270312",
+      "20270315",
+      "20270319",
+      "20270322",
+      "20270402",
+      "20270405",
+      "20270409",
+      "20270412",
+      "20270416",
+      "20270419",
+      "20270423",
+      "20270426",
+      "20270430",
+      "20270503",
+      "20270507",
+      "20270510",
+      "20270514",
+      "20270517",
+      "20270521",
+      "20270524",
+      "20270528",
+      "20270531",
+      "20270604",
+      "20270607"
+    ],
+    "periodo": {
+      "dal": "20261214",
+      "al": "20270608"
+    },
+    "fonte": "astral-spa/UDR4/UdR4-ver20261209-dicembre_dal14122026.zip",
+    "generato": "2026-12-12T11:25:15.888Z"
+  }
+]
