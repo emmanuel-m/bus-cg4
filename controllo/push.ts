@@ -3,20 +3,33 @@
 import { EventoPush } from '../src/logica/eventi';
 
 export const ARGOMENTO = 'cg4-mattina';
+// Il ritorno ha un argomento suo: le app vecchie, iscritte solo al mattino, non ne ricevono i messaggi.
+export const ARGOMENTO_RITORNO = 'cg4-ritorno';
+
+export type Destinazione = { argomento: string; corsa?: string | null };
 
 export type CredenzialiFcm = { projectId: string; token: () => Promise<string> };
 type FetchFn = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<Response>;
 
-export async function inviaPush(eventi: EventoPush[], data: string, cred: CredenzialiFcm | null, fetchFn: FetchFn = fetch): Promise<void> {
+export async function inviaPush(
+  eventi: EventoPush[],
+  data: string,
+  cred: CredenzialiFcm | null,
+  fetchFn: FetchFn = fetch,
+  dest: Destinazione = { argomento: ARGOMENTO },
+): Promise<void> {
   if (!cred) {
     console.log('FCM_SERVICE_ACCOUNT assente: notifiche non inviate', eventi.map((e) => e.tipo).join(','));
     return;
   }
   const token = await cred.token();
   for (const evento of eventi) {
+    const msg = dest.argomento === ARGOMENTO_RITORNO
+      ? { v: 1, data, ritorno: true, corsa: dest.corsa ?? null, evento }
+      : { v: 1, data, evento };
     const message = {
-      topic: ARGOMENTO,
-      data: { msg: JSON.stringify({ v: 1, data, evento }) },
+      topic: dest.argomento,
+      data: { msg: JSON.stringify(msg) },
       android: { priority: 'HIGH', ttl: '600s' },
       apns: {
         headers: { 'apns-priority': '5', 'apns-push-type': 'background' },
