@@ -61,10 +61,10 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
 | `src/dati/useCorsa.ts` | hook della schermata: scarica all'avvio, ogni 30 s e a comando (R016) |
 | `src/dati/prova.ts` | solo sviluppo: situazioni simulate, sempre etichettate |
-| `src/preferenze.ts`, `src/PreferenzeContext.tsx` | fermata scelta e notifiche accese, salvate sul telefono (R017) |
-| `src/notifiche/iscrizione.ts` | iscrizione all'argomento `cg4-mattina` e permesso (R027) |
+| `src/preferenze.ts`, `src/PreferenzeContext.tsx` | fermata scelta, notifiche accese, fermata e orario settimanale del ritorno, salvati sul telefono (R017) |
+| `src/notifiche/iscrizione.ts` | iscrizione agli argomenti `cg4-mattina` e `cg4-ritorno` e permesso (R027) |
 | `src/notifiche/ricevi.ts` | riceve i messaggi anche ad app chiusa e mostra la notifica |
-| `src/notifiche/decidi.ts` | decide se e che cosa mostrare su questo telefono (R023, R024, R025) |
+| `src/notifiche/decidi.ts` | decide se e che cosa mostrare su questo telefono (R023, R024, R025); al ritorno solo la corsa scelta per oggi |
 | `src/sentry.ts`, `src/sentryFilter.ts` | errori verso Sentry, filtrati per la privacy (R033) |
 
 ### Controllo
@@ -102,7 +102,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
   `log/<data>-ritorno.fine`: lo stesso per il pomeriggio.
 - `ritardi-cg4.csv`: una riga per giorno di scuola (R029). `ritardi-cg4-ritorno.csv`: una riga per corsa del ritorno
   per giorno, con la colonna `corsa` (ora di partenza) e `partito` = `si` | `non_visto` | `sconosciuto`.
-- Sul telefono (AsyncStorage): fermata scelta, notifiche accese, notifiche già mostrate oggi, esito dell'iscrizione.
+- Sul telefono (AsyncStorage): fermata scelta, notifiche accese, fermata e orario settimanale del ritorno, notifiche
+  già mostrate oggi, esito dell'iscrizione.
 
 ## Test
 

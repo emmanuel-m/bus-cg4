@@ -1,4 +1,5 @@
-// Iscrive questo telefono all'argomento delle notifiche (a ogni avvio) e ricorda l'esito per le Impostazioni.
+// Iscrive questo telefono agli argomenti delle notifiche, mattina e ritorno (a ogni avvio), e ricorda l'esito per le
+// Impostazioni: «ok» solo se riescono tutti e due.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getMessaging, subscribeToTopic } from '@react-native-firebase/messaging';
 import * as Notifications from 'expo-notifications';
@@ -7,6 +8,7 @@ import { Sentry } from '../sentry';
 import { preparaCanale } from './ricevi';
 
 export const ARGOMENTO = 'cg4-mattina';
+export const ARGOMENTO_RITORNO = 'cg4-ritorno';
 const CHIAVE = 'iscrizione-notifiche';
 export type EsitoIscrizione = 'ok' | 'errore';
 
@@ -20,6 +22,7 @@ export async function iscrivi(): Promise<EsitoIscrizione> {
   let esito: EsitoIscrizione;
   try {
     await subscribeToTopic(getMessaging(), ARGOMENTO);
+    await subscribeToTopic(getMessaging(), ARGOMENTO_RITORNO);
     esito = 'ok';
   } catch (e) {
     Sentry.captureException(e);
