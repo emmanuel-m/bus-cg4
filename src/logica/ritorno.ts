@@ -1,7 +1,7 @@
 // Corse del ritorno dal liceo (orari-ritorno.json, generato da scripts/genera-orari.ts).
 // L'identità di una corsa è l'ora di partenza dal liceo "HH:MM": l'id GTFS cambia da un GTFS all'altro.
-import { giornoSettimana } from './calendario';
-import { minutiDa } from './ora';
+import { etichetta, giornoSettimana } from './calendario';
+import { minutiDa, oraRoma } from './ora';
 import { Orari } from './tipi';
 import corse from './orari-ritorno.json';
 
@@ -37,4 +37,11 @@ export function corsaPerPartenza(corse: Orari[], hhmm: string, tolleranzaMin = T
 // Partenze che ricorrono almeno una volta in quel giorno della settimana (0 = domenica) nel calendario.
 export function corseNelGiornoDellaSettimana(corse: Orari[], giorno: number): string[] {
   return corse.filter((o) => o.giorni.some((d) => giornoSettimana(d) === giorno)).map(partenzaDi);
+}
+
+// Il giorno da mostrare nella scheda Ritorno: oggi se ha corse (anche dopo l'ultima), altrimenti il prossimo con corse.
+export function giornoRitorno(corse: Orari[], now: Date): { data: string; etichetta: string; corse: Orari[] } | null {
+  const oggi = oraRoma(now).data;
+  const data = corse.flatMap((o) => o.giorni).filter((g) => g >= oggi).sort()[0];
+  return data ? { data, etichetta: etichetta(data, oggi), corse: corseDelGiorno(corse, data) } : null;
 }

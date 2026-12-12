@@ -3,7 +3,7 @@
 import { EventoPush } from '../src/logica/eventi';
 
 export const ARGOMENTO = 'cg4-mattina';
-// Il ritorno ha un argomento suo: le app vecchie, iscritte solo al mattino, non ne ricevono i messaggi.
+// Il ritorno ha un argomento suo: le app vecchie, iscritte solo al mattino, non ne ricevono i messaggi (R039).
 export const ARGOMENTO_RITORNO = 'cg4-ritorno';
 
 export type Destinazione = { argomento: string; corsa?: string | null };

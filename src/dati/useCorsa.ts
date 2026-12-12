@@ -1,7 +1,8 @@
-// Hook della schermata: scarica i dati all'avvio, ogni 30 s con l'app in primo piano e a comando («Aggiorna»).
+// Hook delle schede Andata e Ritorno: scarica i dati all'avvio, ogni 30 s con l'app in primo piano e a comando
+// («Aggiorna»), e calcola la vista della corsa data (orari).
 // Dopo errori consecutivi riprova con pause crescenti; quando torna la rete riprova subito.
 import * as Network from 'expo-network';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import orariJson from '../logica/orari.json';
@@ -14,7 +15,7 @@ import { ErroreDati, Freschezza, freschezza, INTERVALLO_MS, pausaDopoErrori } fr
 import { Prova } from './prova';
 import { ErroreScarico, scaricaCorse } from './scarica';
 
-export const orari = orariJson as Orari;
+export const orariAndata = orariJson as Orari;
 
 async function connesso(): Promise<boolean> {
   try {
@@ -37,15 +38,19 @@ export type StatoCorsa = {
 
 const OROLOGIO_MS = 15000;
 
-export function useCorsa(fermata: number | null, prova: Prova | null = null): StatoCorsa {
+export function useCorsa(orari: Orari, fermata: number | null, prova: Prova | null = null): StatoCorsa {
   const [risposta, setRisposta] = useState<RispostaRT | null>(null);
   const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
   const [errore, setErrore] = useState<ErroreDati | null>(null);
   const [caricando, setCaricando] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  // Ultimo dato «in viaggio» di oggi: serve quando il bus perde il segnale e la corsa torna «in attesa».
-  const [ultimaInViaggio, setUltimaInViaggio] = useState<{ data: string; corsa: CorsaRT } | null>(null);
+  // Ultimo dato «in viaggio» di oggi per ogni corsa: serve quando il bus perde il segnale e la corsa torna «in attesa».
+  const [ultimeInViaggio, setUltimeInViaggio] = useState<{ data: string; corse: Record<string, CorsaRT> }>({ data: '', corse: {} });
   const caricaRef = useRef<() => Promise<void>>(async () => undefined);
+  const orariRef = useRef(orari);
+  useLayoutEffect(() => {
+    orariRef.current = orari;
+  }, [orari]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -59,9 +64,10 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
       setCaricando(true);
       clearTimeout(timer);
       try {
-        const r = await scaricaCorse(orari, { connesso });
-        const c = trovaCorsa(r, idCorsa(orari));
-        if (c?.stato === 'IN_SERVICE') setUltimaInViaggio({ data: oraRoma(new Date()).data, corsa: c });
+        const r = await scaricaCorse(orariRef.current, { connesso });
+        const data = oraRoma(new Date()).data;
+        const inViaggio = Object.fromEntries(r.corse.filter((c) => c.stato === 'IN_SERVICE').map((c) => [c.trip, c]));
+        setUltimeInViaggio((u) => ({ data, corse: { ...(u.data === data ? u.corse : {}), ...inViaggio } }));
         setRisposta(r);
         setUltimoOk(new Date());
         setErrore(null);
@@ -113,20 +119,22 @@ export function useCorsa(fermata: number | null, prova: Prova | null = null): St
     caricaRef.current();
   }, []);
 
-  if (prova) return { ...statoDiProva(prova, fermata), aggiorna };
+  if (prova) return { ...statoDiProva(prova, orari, fermata), aggiorna };
 
   const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
   const oggi = oraRoma(now).data;
   const datiValidi = risposta !== null && !f.diAltroGiorno;
   const corsa = datiValidi ? trovaCorsa(risposta, idCorsa(orari)) : null;
-  const ultima = ultimaInViaggio?.data === oggi ? ultimaInViaggio.corsa : null;
+  const ultima = ultimeInViaggio.data === oggi
+    ? idCorsa(orari).map((id) => ultimeInViaggio.corse[id]).find(Boolean) ?? null
+    : null;
   const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata }) : null;
 
   return { vista, corsa, ultimoOk, errore, freschezza: f, caricando, aggiorna };
 }
 
 // Solo sviluppo: la schermata calcolata da una situazione simulata, con ora finta.
-function statoDiProva(p: Prova, fermata: number | null): Omit<StatoCorsa, 'aggiorna'> {
+function statoDiProva(p: Prova, orari: Orari, fermata: number | null): Omit<StatoCorsa, 'aggiorna'> {
   const now = new Date(p.now);
   if (p.errore) {
     const errore: ErroreDati = { tipo: p.errore, codice: p.errore === 'http' ? 503 : undefined, quando: now };

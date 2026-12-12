@@ -15,11 +15,12 @@ export function etaTesto(eta: string, traMin: number): string {
 }
 
 // Titolo del riquadro grande. nomeFermata = fermata scelta (null se non scelta); nomeProssima = prossima fermata.
-export function titoloRiquadro(v: Vista, nomeFermata: string | null, nomeProssima: string | null): string {
+// prudente: per il ritorno, dove il tempo reale a volte non vede partire un bus che invece viaggia (R036).
+export function titoloRiquadro(v: Vista, nomeFermata: string | null, nomeProssima: string | null, prudente = false): string {
   switch (v.tipo) {
     case 'nessuna-corsa': return "Oggi la corsa non c'è";
     case 'attesa': return `Non ancora partito · parte alle ${v.partenza}`;
-    case 'non-risulta-partito': return 'Non risulta partito';
+    case 'non-risulta-partito': return prudente ? 'Il tempo reale non lo vede partire' : 'Non risulta partito';
     case 'in-viaggio':
       return v.eta && nomeFermata ? `A ${nomeFermata}` : nomeProssima ? `In viaggio verso ${nomeProssima}` : 'In viaggio';
     case 'passato': return v.eta ? `Già passato da ${nomeFermata} (stimato alle ${v.eta})` : `Già passato da ${nomeFermata}`;

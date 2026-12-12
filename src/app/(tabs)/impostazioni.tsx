@@ -1,19 +1,24 @@
-// Impostazioni di questo telefono: la mia fermata, notifiche, informazioni.
+// Impostazioni di questo telefono: la mia fermata, l'orario e la fermata del ritorno, notifiche, informazioni.
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking } from 'react-native';
-import { Button, List, RadioButton, Switch } from 'react-native-paper';
+import { Linking, View } from 'react-native';
+import { Button, List, RadioButton, SegmentedButtons, Switch, Text } from 'react-native-paper';
 
-import { Sezione, Schermo } from '@/components/ui';
-import { orari } from '@/dati/useCorsa';
+import { spazio } from '@/components/theme';
+import { Avviso, Sezione, Schermo } from '@/components/ui';
+import { orariAndata as orari } from '@/dati/useCorsa';
+import { corseNelGiornoDellaSettimana, corseRitorno, stessaCorsa } from '@/logica/ritorno';
 import { EsitoIscrizione, iscrivi, leggiIscrizione } from '@/notifiche/iscrizione';
 import { usePreferenze } from '@/PreferenzeContext';
+import { GIORNI_SCUOLA } from '@/preferenze';
 import { Sentry, SENTRY_DSN } from '@/sentry';
 
+const NOMI_GIORNI = { '1': 'Lunedì', '2': 'Martedì', '3': 'Mercoledì', '4': 'Giovedì', '5': 'Venerdì' } as const;
+
 export default function Impostazioni() {
-  const { fermata, scegliFermata, notifiche, impostaNotifiche } = usePreferenze();
+  const { fermata, scegliFermata, notifiche, impostaNotifiche, fermataRitorno, orarioRitorno, impostaOrarioRitorno } = usePreferenze();
   const [permesso, setPermesso] = useState<string | null>(null);
   const [iscrizione, setIscrizione] = useState<EsitoIscrizione | null>(null);
   const [riprovo, setRiprovo] = useState(false);
@@ -27,7 +32,7 @@ export default function Impostazioni() {
 
   return (
     <Schermo>
-      <Sezione titolo="La mia fermata">
+      <Sezione titolo="La mia fermata all'andata">
       <RadioButton.Group value={fermata === null ? '' : String(fermata)} onValueChange={(v) => scegliFermata(Number(v))}>
         {orari.fermate.map((f) => (
           // Solo il pallino a destra sceglie la fermata: un tocco per scorrere la lista non la cambia.
@@ -40,10 +45,42 @@ export default function Impostazioni() {
       </RadioButton.Group>
       </Sezione>
 
+      <Sezione titolo="Ritorno">
+        {GIORNI_SCUOLA.map((g) => {
+          const partenze = corseNelGiornoDellaSettimana(corseRitorno, Number(g));
+          const scelta = orarioRitorno[g];
+          // Una scelta salvata vale per la partenza attuale più vicina entro 15 minuti (GTFS che sposta di poco l'ora).
+          const attuale = scelta ? partenze.find((p) => stessaCorsa(p, scelta)) : undefined;
+          return (
+            <View key={g} style={{ gap: spazio.xs }}>
+              <Text variant="bodyLarge">{NOMI_GIORNI[g]}</Text>
+              <SegmentedButtons
+                density="small"
+                value={scelta === null ? 'nessuna' : attuale ?? ''}
+                onValueChange={(v) => impostaOrarioRitorno(g, v === 'nessuna' ? null : v)}
+                buttons={[...partenze.map((p) => ({ value: p, label: p })), { value: 'nessuna', label: 'Nessuna' }]}
+              />
+              {scelta && !attuale ? (
+                <Avviso icona="calendar-alert-outline" tono="warning">
+                  {`L'orario del ritorno di ${NOMI_GIORNI[g].toLowerCase()} (${scelta}) non c'è più: sceglilo di nuovo`}
+                </Avviso>
+              ) : null}
+            </View>
+          );
+        })}
+        <List.Item
+          title="Fermata del ritorno"
+          description={fermataRitorno === null
+            ? 'Non scelta: toccala con la stella nella scheda Ritorno'
+            : `${corseRitorno[0].fermate[fermataRitorno].nomeBreve} (si cambia con la stella nella scheda Ritorno)`}
+          descriptionNumberOfLines={3}
+        />
+      </Sezione>
+
       <Sezione titolo="Notifiche">
       <List.Item
         title="Avvisi del bus su questo telefono"
-        description="Partito, non risulta partito, in ritardo, sta arrivando"
+        description="Andata e ritorno: partito, non risulta partito, in ritardo, sta arrivando"
         right={() => <Switch value={notifiche} onValueChange={impostaNotifiche} />}
       />
       {permesso !== null && permesso !== 'granted' ? (

@@ -1,4 +1,4 @@
-import { etaTesto, rigaRitardo } from '../testi';
+import { etaTesto, rigaRitardo, titoloRiquadro } from '../testi';
 
 test('il ritardo si evidenzia da 5 minuti', () => {
   expect(rigaRitardo(4)).toEqual({ testo: 'in ritardo di 4 min', evidenza: false });
@@ -20,4 +20,9 @@ test('orario stimato con minuti mancanti', () => {
 
 test('ritardo sconosciuto: mai «in orario»', () => {
   expect(rigaRitardo(null)).toEqual({ testo: 'ritardo non disponibile', evidenza: false });
+});
+
+test('titolo prudente del ritorno quando il tempo reale non vede partire il bus', () => {
+  expect(titoloRiquadro({ tipo: 'non-risulta-partito', dalle: '14:10' }, null, null, true)).toBe('Il tempo reale non lo vede partire');
+  expect(titoloRiquadro({ tipo: 'non-risulta-partito', dalle: '14:10' }, null, null)).toBe('Non risulta partito');
 });

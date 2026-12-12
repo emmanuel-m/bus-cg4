@@ -5,6 +5,7 @@ import {
   corseDelGiorno,
   corseNelGiornoDellaSettimana,
   corseRitorno,
+  giornoRitorno,
   partenzaDi,
   stessaCorsa,
 } from '../ritorno';
@@ -40,4 +41,15 @@ test('stessaCorsa: entro 15 minuti', () => {
 test('giornoSettimana', () => {
   expect(giornoSettimana('20261214')).toBe(1);
   expect(giornoSettimana('20261213')).toBe(0);
+});
+
+test('giornoRitorno: oggi se ci sono corse, anche dopo l\'ultima; altrimenti il prossimo giorno con corse', () => {
+  const g = giornoRitorno(corseRitorno, new Date('2026-12-15T16:00:00+01:00'));
+  expect(g).toMatchObject({ data: '20261215', etichetta: 'oggi' });
+  expect(g!.corse.map(partenzaDi)).toEqual(['13:10', '14:10']);
+  const sab = giornoRitorno(corseRitorno, new Date('2026-12-12T10:00:00+01:00'));
+  expect(sab).toMatchObject({ data: '20261214', etichetta: 'lunedì 14 dicembre' });
+  expect(sab!.corse.map(partenzaDi)).toEqual(['13:10', '14:10', '15:35']);
+  expect(giornoRitorno(corseRitorno, new Date('2026-12-18T20:00:00+01:00'))?.data).toBe('20261218');
+  expect(giornoRitorno(corseRitorno, new Date('2027-07-01T10:00:00+02:00'))).toBeNull();
 });

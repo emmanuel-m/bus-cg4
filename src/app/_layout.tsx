@@ -16,7 +16,7 @@ function RootLayout() {
   const tema = scuro ? temaScuro : temaChiaro;
   const nav = scuro ? DarkTheme : DefaultTheme;
   useEffect(() => {
-    // A ogni avvio: permesso notifiche (solo la prima volta chiede) e iscrizione all'argomento
+    // A ogni avvio: permesso notifiche (solo la prima volta chiede) e iscrizione agli argomenti
     chiediPermesso().catch(() => {}).finally(() => iscrivi());
   }, []);
   return (
@@ -27,8 +27,7 @@ function RootLayout() {
         <PreferenzeProvider>
           <StatusBar style="auto" />
           <Stack screenOptions={{ headerShadowVisible: false }}>
-            <Stack.Screen name="index" options={{ title: 'CG4 · corsa delle 07:10' }} />
-            <Stack.Screen name="impostazioni" options={{ title: 'Impostazioni' }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           </Stack>
         </PreferenzeProvider>
       </ThemeProvider>

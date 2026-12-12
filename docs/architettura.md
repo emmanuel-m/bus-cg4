@@ -50,9 +50,11 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 |---|---|
 | `index.ts` | avvio: Sentry per primo, poi il gestore dei messaggi in background, poi le schermate |
 | `src/app/_layout.tsx` | tema, preferenze, navigazione, schermata d'errore con «Riparti»; a ogni avvio permesso e iscrizione alle notifiche |
-| `src/app/index.tsx` | schermata principale: riquadro, stato dei dati, linea |
-| `src/app/impostazioni.tsx` | fermata, notifiche, stato dell'iscrizione, versione, fonte dei dati |
-| `src/components/RiquadroCorsa.tsx` | il riquadro grande della fermata scelta (R010) |
+| `src/app/(tabs)/_layout.tsx` | barra in basso: Andata, Ritorno, Impostazioni (R019) |
+| `src/app/(tabs)/index.tsx` | scheda Andata: riquadro, stato dei dati, linea |
+| `src/app/(tabs)/ritorno.tsx` | scheda Ritorno: selettore delle corse del giorno (di sola vista), riquadro con i titoli prudenti, linea con la fermata del ritorno (R036, R040) |
+| `src/app/(tabs)/impostazioni.tsx` | fermata dell'andata, orario settimanale e fermata del ritorno, notifiche, stato dell'iscrizione, versione, fonte dei dati (R037) |
+| `src/components/RiquadroCorsa.tsx` | il riquadro grande della fermata scelta (R010); `prudente` per il ritorno |
 | `src/components/BarraDati.tsx` | ora dei dati e dell'ultimo segnale, con gli avvisi (R014) |
 | `src/components/Linea.tsx` | la linea con tutte le fermate e la stella per scegliere (R012, R018) |
 | `src/components/ErroreBox.tsx` | l'errore spiegato con «Riprova» (R015) |
@@ -60,8 +62,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/components/ui.tsx` | mattoncini del design system di famiglia: `Schermo`, `Sezione`, `Riquadro`, `Avviso`, `Vuoto` (R020) |
 | `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati |
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
-| `src/dati/useCorsa.ts` | hook della schermata: scarica all'avvio, ogni 30 s e a comando (R016) |
-| `src/dati/prova.ts` | solo sviluppo: situazioni simulate, sempre etichettate |
+| `src/dati/useCorsa.ts` | hook delle schede: scarica all'avvio, ogni 30 s e a comando, e calcola la vista della corsa data (`orari`) (R016) |
+| `src/dati/prova.ts` | solo sviluppo: situazioni simulate dell'andata (`PROVE`) e del ritorno (`PROVE_RITORNO`), sempre etichettate |
 | `src/preferenze.ts`, `src/PreferenzeContext.tsx` | fermata scelta, notifiche accese, fermata e orario settimanale del ritorno, salvati sul telefono (R017) |
 | `src/notifiche/iscrizione.ts` | iscrizione agli argomenti `cg4-mattina` e `cg4-ritorno` e permesso (R027) |
 | `src/notifiche/ricevi.ts` | riceve i messaggi anche ad app chiusa e mostra la notifica |
@@ -123,7 +125,8 @@ i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requi
 - **Una regola nuova** (soglia, stato, evento): in `src/logica`, con il test; poi, se serve, il testo in `testi.ts` o
   in `decidi.ts`. Se cambia il formato dei messaggi push, alzare `VERSIONE_MESSAGGIO` in `decidi.ts`: i telefoni
   con l'app vecchia ignorano i messaggi nuovi invece di leggerli male.
-- **Una schermata**: un file in `src/app` (Expo Router); i componenti in `src/components`.
+- **Una schermata**: un file in `src/app/(tabs)` se è una scheda della barra in basso, altrimenti in `src/app` (Expo
+  Router); i componenti in `src/components`, fatti con i mattoncini di `ui.tsx`.
 - **Un modulo nuovo**: aggiungerlo a questo documento, altrimenti il test dei documenti fallisce; se nasce da una
   decisione, una voce in `requisiti.md` e poi `python scripts/requisiti-xlsx.py`.
 - **Orari nuovi**: `npx tsx scripts/genera-orari.ts` (con `AAAAMMGG` se il GTFS entra in vigore più avanti); se

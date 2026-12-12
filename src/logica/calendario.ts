@@ -24,7 +24,7 @@ export function giornoSettimana(data: string): number {
   return giorno(data).getUTCDay();
 }
 
-function etichetta(d: string, oggi: string): string {
+export function etichetta(d: string, oggi: string): string {
   const diff = Math.round((giorno(d).getTime() - giorno(oggi).getTime()) / 86400000);
   if (diff === 0) return 'oggi';
   if (diff === 1) return 'domani';

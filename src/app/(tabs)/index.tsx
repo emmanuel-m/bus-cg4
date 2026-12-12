@@ -1,5 +1,5 @@
-// Schermata principale: riquadro della mia fermata, stato dei dati, linea con tutte le fermate.
-import { router, Stack } from 'expo-router';
+// Scheda Andata: riquadro della mia fermata, stato dei dati, linea con tutte le fermate.
+import { Tabs } from 'expo-router/js-tabs';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Chip, IconButton, Menu, Text } from 'react-native-paper';
@@ -11,7 +11,7 @@ import { RiquadroCorsa } from '@/components/RiquadroCorsa';
 import { useAppTheme } from '@/components/theme';
 import { Avviso, Schermo } from '@/components/ui';
 import { Prova, PROVE } from '@/dati/prova';
-import { orari, useCorsa } from '@/dati/useCorsa';
+import { orariAndata as orari, useCorsa } from '@/dati/useCorsa';
 import { orariScaduti } from '@/logica/calendario';
 import { usePreferenze } from '@/PreferenzeContext';
 
@@ -20,12 +20,12 @@ export default function Home() {
   const { fermata, scegliFermata, caricate } = usePreferenze();
   const [prova, setProva] = useState<Prova | null>(null);
   const [menuProve, setMenuProve] = useState(false);
-  const s = useCorsa(fermata, prova);
+  const s = useCorsa(orari, fermata, prova);
   const vecchio = s.errore !== null && s.vista !== null;
 
   return (
     <>
-      <Stack.Screen
+      <Tabs.Screen
         options={{
           headerRight: () => (
             <View style={{ flexDirection: 'row' }}>
@@ -38,7 +38,6 @@ export default function Home() {
                   ))}
                 </Menu>
               ) : null}
-              <IconButton icon="cog-outline" accessibilityLabel="Impostazioni" onPress={() => router.push('/impostazioni')} />
             </View>
           ),
         }}
