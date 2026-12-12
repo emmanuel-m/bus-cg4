@@ -65,7 +65,7 @@ function testoDi(m: MessaggioPush, fermata: number | null, o: Orari | null, v: V
         return {
           chiave: 'non-partito',
           titolo: `Ritorno: il tempo reale non vede partire il bus delle ${partenza}`,
-          testo: 'Può viaggiare senza segnale: sentite vostra figlia',
+          testo: 'Può viaggiare senza segnale: chiedete a chi è sul bus',
         };
       }
       return { chiave: 'non-partito', titolo: `Il bus non risulta partito (${e.alle})`, testo: `La corsa delle ${partenza} risulta ancora in attesa` };

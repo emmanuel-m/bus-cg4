@@ -102,7 +102,7 @@ describe('ritorno', () => {
   test('non visto partire: testo prudente', () => {
     const n = decidi(rit({ tipo: 'non-partito', alle: '14:15' }), ctxR());
     expect(n?.titolo).toBe('Ritorno: il tempo reale non vede partire il bus delle 14:10');
-    expect(n?.testo).toBe('Può viaggiare senza segnale: sentite vostra figlia');
+    expect(n?.testo).toBe('Può viaggiare senza segnale: chiedete a chi è sul bus');
   });
 
   test('nessuna corsa scelta per oggi: niente, neanche il servizio giù', () => {

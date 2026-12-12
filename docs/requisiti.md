@@ -335,14 +335,14 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Requisito:** per la corsa del ritorno scelta per oggi il telefono mostra «Ritorno: partito dal liceo alle
   {hh:mm}, {scarto}» (con l'orario stimato alla fermata del ritorno), «Ritorno: bus in ritardo di N min», «Ritorno:
   il bus sta arrivando» e il «servizio giù». Se 5 minuti dopo la partenza programmata la corsa non risulta in
-  viaggio: «Ritorno: il tempo reale non vede partire il bus delle {partenza}» / «Può viaggiare senza segnale: sentite
-  vostra figlia». Nella scheda Ritorno lo stesso caso si intitola «Il tempo reale non lo vede partire».
-- **Perché:** al ritorno conta sapere presto se il bus non passa, per andarla a prendere; ma il tempo reale a volte
+  viaggio: «Ritorno: il tempo reale non vede partire il bus delle {partenza}» / «Può viaggiare senza segnale: chiedete a
+  chi è sul bus». Nella scheda Ritorno lo stesso caso si intitola «Il tempo reale non lo vede partire».
+- **Perché:** al ritorno conta sapere presto se il bus non passa, per andare a prendere chi doveva salire; ma il tempo reale a volte
   non vede partire il bus (il 7 e l'11/12 la corsa del mattino è rimasta «in attesa»), quindi l'avviso non afferma
   che il bus non è partito.
 - **Scartato:** testo deciso «il bus non è partito» (finché non si sa quanto spesso il tempo reale sbaglia); avvisi
-  per le corse che la figlia non prende.
-- **Stato:** Deciso (12/12/2026). Si rivede il testo dopo qualche «non visto partire» verificato con la figlia.
+  per le corse che non si prendono.
+- **Stato:** Deciso (12/12/2026). Si rivede il testo dopo qualche «non visto partire» verificato con chi era sul bus.
 
 ### R037 Orario settimanale del ritorno
 - **Requisito:** nelle Impostazioni, per ogni giorno da lunedì a venerdì, la corsa del ritorno (le partenze di quel
@@ -350,7 +350,7 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   con l'ora di partenza dal liceo; il telefono riconosce come sua la corsa di un messaggio entro 15 minuti dall'ora
   scelta. Se una scelta salvata non c'è più fra le partenze, l'app lo dice. Senza scelta per oggi, nessuna notifica
   del ritorno.
-- **Perché:** la figlia torna a ore diverse nei vari giorni; si imposta una volta. L'id GTFS cambia fra un GTFS e
+- **Perché:** l'uscita da scuola cambia nei vari giorni; si imposta una volta. L'id GTFS cambia fra un GTFS e
   l'altro (è successo il 14/12), l'ora di partenza no, o di poco.
 - **Scartato:** «oggi torno alle…» per il singolo giorno (idea per dopo).
 - **Stato:** Deciso (12/12/2026).
@@ -361,7 +361,7 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   o, al più tardi, 60 minuti dopo l'arrivo programmato. Log `log/<data>-ritorno.jsonl` e `.fine`; a fine giro una
   riga per corsa in `ritardi-cg4-ritorno.csv` (colonna `corsa` dopo la data, `partito` = `si` | `non_visto` |
   `sconosciuto`), copiato in Drive come quello del mattino. Il file del mattino non cambia.
-- **Perché:** l'utente vuole statistiche su tutte le corse del ritorno, anche quelle che la figlia non prende; un
+- **Perché:** l'utente vuole statistiche su tutte le corse del ritorno, anche quelle che non si prendono; un
   solo avvio in più da sorvegliare.
 - **Scartato:** un avvio per corsa (tre job in più); un solo controllo dalle 06:30 alle 16:45 (oltre le 6 ore di
   GitHub).
