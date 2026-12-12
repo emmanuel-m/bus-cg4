@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { Button, List, RadioButton, SegmentedButtons, Switch, Text } from 'react-native-paper';
+import { Button, Chip, List, RadioButton, Switch, Text } from 'react-native-paper';
 
 import { spazio } from '@/components/theme';
 import { Avviso, Sezione, Schermo } from '@/components/ui';
@@ -39,6 +39,7 @@ export default function Impostazioni() {
           <List.Item
             key={f.stopId}
             title={`${f.orario}  ${f.nomeBreve}`}
+            titleNumberOfLines={2}
             right={() => <RadioButton value={String(f.indice)} />}
           />
         ))}
@@ -54,12 +55,24 @@ export default function Impostazioni() {
           return (
             <View key={g} style={{ gap: spazio.xs }}>
               <Text variant="bodyLarge">{NOMI_GIORNI[g]}</Text>
-              <SegmentedButtons
-                density="small"
-                value={scelta === null ? 'nessuna' : attuale ?? ''}
-                onValueChange={(v) => impostaOrarioRitorno(g, v === 'nessuna' ? null : v)}
-                buttons={[...partenze.map((p) => ({ value: p, label: p })), { value: 'nessuna', label: 'Nessuna' }]}
-              />
+              {/* Chip che vanno a capo: con il testo grande del telefono quattro pulsanti affiancati si tagliano. */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spazio.s }}>
+                {[...partenze, null].map((p) => {
+                  const scelto = p === null ? scelta === null : p === attuale;
+                  return (
+                    <Chip
+                      key={p ?? 'nessuna'}
+                      mode="outlined"
+                      selected={scelto}
+                      showSelectedOverlay
+                      onPress={() => impostaOrarioRitorno(g, p)}
+                      accessibilityLabel={`${NOMI_GIORNI[g]}: ${p ?? 'nessuna corsa'}`}
+                    >
+                      {p ?? 'Nessuna'}
+                    </Chip>
+                  );
+                })}
+              </View>
               {scelta && !attuale ? (
                 <Avviso icona="calendar-alert-outline" tono="warning">
                   {`L'orario del ritorno di ${NOMI_GIORNI[g].toLowerCase()} (${scelta}) non c'è più: sceglilo di nuovo`}
@@ -80,12 +93,16 @@ export default function Impostazioni() {
       <Sezione titolo="Notifiche">
       <List.Item
         title="Avvisi del bus su questo telefono"
+        titleNumberOfLines={2}
+        descriptionNumberOfLines={3}
         description="Andata e ritorno: partito, non risulta partito, in ritardo, sta arrivando"
         right={() => <Switch value={notifiche} onValueChange={impostaNotifiche} />}
       />
       {permesso !== null && permesso !== 'granted' ? (
         <List.Item
           title="Le notifiche sono disattivate nel telefono"
+          titleNumberOfLines={2}
+          descriptionNumberOfLines={3}
           description="Senza il permesso gli avvisi non arrivano"
           right={() => <Button onPress={() => Linking.openSettings()}>Apri impostazioni</Button>}
         />
@@ -93,6 +110,7 @@ export default function Impostazioni() {
       {iscrizione === 'errore' ? (
         <List.Item
           title="Iscrizione non riuscita"
+          descriptionNumberOfLines={3}
           description="Il telefono non è collegato agli avvisi: serve internet e i servizi Google"
           right={() => (
             <Button
