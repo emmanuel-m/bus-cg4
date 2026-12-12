@@ -1,8 +1,11 @@
-# Controllo della corsa CG4 del mattino: una lettura al minuto dalle 06:40 a fine corsa (al massimo 09:30),
-# notifiche push e file dei ritardi. Due orari UTC per coprire ora solare e legale: l'avvio che cade un'ora
-# prima (05:35) esce subito; quello che cade un'ora dopo (07:35) parte da main aggiornato, trova .fine ed esce.
-# L'avvio principale è esterno (cron-job.org, 06:30 Roma lun-ven, workflow_dispatch con prova=false), perché il cron
-# di GitHub può saltare: questi orari restano di riserva.
+# Controllo della linea CG4, in due fasce.
+# - Mattina: una lettura al minuto dalle 06:40 a fine corsa (al massimo 09:30), notifiche push e ritardi-cg4.csv.
+# - Ritorno (pomeriggio): tutte le corse del ritorno del giorno, dalle 13:00 a quando sono tutte chiuse;
+#   notifiche sull'argomento cg4-ritorno e ritardi-cg4-ritorno.csv.
+# Due orari UTC per fascia, per coprire ora solare e legale: l'avvio che cade un'ora prima esce subito; quello che
+# cade un'ora dopo parte da main aggiornato, trova .fine ed esce. Gli avvii principali sono esterni (cron-job.org,
+# 06:30 e 13:00 Roma lun-ven, workflow_dispatch con prova=false e la fascia), perché il cron di GitHub può saltare:
+# questi orari restano di riserva.
 name: Controllo CG4
 
 on:
@@ -10,12 +13,19 @@ on:
     - cron: '35 5 * * 1-5' # 06:35 ora solare
     - cron: '35 4 * * 1-5' # 06:35 ora legale
     - cron: '0 12 1 * *' # il primo del mese: commit di «sono vivo», così GitHub non spegne il cron d'estate
+    - cron: '0 12 * * 1-5' # ritorno, 13:00 ora solare
+    - cron: '0 11 * * 1-5' # ritorno, 13:00 ora legale
   workflow_dispatch:
     inputs:
       prova:
         description: 'Solo 3 letture, a qualunque ora, senza notifiche'
         type: boolean
         default: true
+      fascia:
+        description: 'Mattina (andata) o ritorno (pomeriggio)'
+        type: choice
+        options: [mattina, ritorno]
+        default: mattina
 
 concurrency:
   group: controllo
@@ -27,7 +37,7 @@ permissions:
 jobs:
   controllo:
     runs-on: ubuntu-latest
-    timeout-minutes: 220
+    timeout-minutes: 340 # il ritorno può partire alle 12:30 (cron di riserva in ritardo) e finire alle 17:40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,11 +53,15 @@ jobs:
         run: |
           git config user.name "controllo-bus"
           git config user.email "controllo-bus@users.noreply.github.com"
-          if [ "${{ github.event.schedule }}" = "0 12 1 * *" ]; then
+          SCHEDULE="${{ github.event.schedule }}"
+          FASCIA=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.fascia }}" = "ritorno" ]; then FASCIA="--ritorno"; fi
+          if [ "$SCHEDULE" = "0 12 * * 1-5" ] || [ "$SCHEDULE" = "0 11 * * 1-5" ]; then FASCIA="--ritorno"; fi
+          if [ "$SCHEDULE" = "0 12 1 * *" ]; then
             date -u +%Y-%m-%dT%H:%M:%SZ > log/ultimo-mese.txt
             git add log/ultimo-mese.txt && git commit -q -m "Controllo attivo" && git push -q
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.prova }}" = "true" ]; then
-            npx tsx controllo/main.ts --prova
+            npx tsx controllo/main.ts --prova $FASCIA
           else
-            npx tsx controllo/main.ts
+            npx tsx controllo/main.ts $FASCIA
           fi

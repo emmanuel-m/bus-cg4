@@ -37,14 +37,14 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione su Android (03/12/2026); iOS Aperto.
 
 ### R003 Che cosa l'app non fa
-- **Requisito:** niente ritorno, niente «esci di casa entro…», niente storico o statistiche nell'app, niente widget,
-  niente mappa geografica, niente altre linee, niente account o profili.
-- **Perché:** il ritorno non è una corsa da seguire: le corse CG4 del pomeriggio vanno verso le scuole, come quella
-  del mattino (registrazione del 03/12/2026). Lo storico serve solo a chi lo analizza e sta nel file dei ritardi. La
-  mappa geografica è impossibile senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre
-  cose sono state scartate dall'utente.
+- **Requisito:** niente «esci di casa entro…», niente storico o statistiche nell'app, niente widget, niente mappa
+  geografica, niente altre linee, niente account o profili. Il ritorno c'è (R036–R040).
+- **Perché:** lo storico serve solo a chi lo analizza e sta nei file dei ritardi. La mappa geografica è impossibile
+  senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre cose sono state scartate
+  dall'utente. Il ritorno era escluso finché le corse CG4 del pomeriggio andavano verso le scuole (registrazione del
+  03/12/2026); dal GTFS del 14/12/2026 ci sono tre corse dal liceo.
 - **Scartato:** —
-- **Stato:** Deciso (03/12/2026). La scheda Ritorno resta un'idea per dopo, se cambia il servizio.
+- **Stato:** Deciso (03/12/2026). Cambiato il 12/12/2026: il ritorno entra.
 
 ### R004 Nessun account, nessun server nostro, nessun dato dei telefoni
 - **Requisito:** l'app non chiede di registrarsi; non c'è un server del progetto; nessun dato dei telefoni (fermata,
@@ -171,19 +171,22 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   resta il ripiego se gli sbagli continuano); pressione lunga (poco scopribile).
 - **Stato:** In funzione dalla versione 1.0.1 (04/12/2026).
 
-### R019 Una sola schermata più le Impostazioni
-- **Requisito:** una schermata principale e le Impostazioni (fermata, notifiche, stato dell'iscrizione, versione,
-  fonte dei dati). Niente barra di navigazione in basso.
-- **Perché:** la barra servirà quando ci sarà una seconda scheda (ritorno).
-- **Scartato:** barra in basso con Andata, Ritorno e Impostazioni (rimandata con la scheda Ritorno).
-- **Stato:** In funzione (03/12/2026).
+### R019 Barra in basso: Andata, Ritorno, Impostazioni
+- **Requisito:** tre schede nella barra in basso: Andata (la corsa del mattino), Ritorno (le corse dal liceo) e
+  Impostazioni (fermata dell'andata, orario e fermata del ritorno, notifiche, stato dell'iscrizione, versione,
+  fonte dei dati).
+- **Perché:** con il ritorno ci sono due corse da guardare; la barra era prevista per questo.
+- **Scartato:** una sola schermata con l'ingranaggio per le Impostazioni (fino alla 1.0.2).
+- **Stato:** In funzione (03/12/2026). Barra in basso dal 12/12/2026 (versione 1.1.0).
 
 ### R020 Aspetto
-- **Requisito:** React Native Paper (Material 3), font di sistema, colori presi dal design system dell'app registro
-  (blu primario). La riga della fermata scelta usa il colore «secondary container».
-- **Perché:** richiesta dell'utente: coerenza con l'altra app di famiglia; contrasto leggibile.
+- **Requisito:** si segue il design system delle app di famiglia (il `DESIGN.md` del modello `template-app-expo`): React Native Paper
+  (Material 3), font di sistema, blu primario, tema e mattoncini (`ui.tsx`) copiati dal modello; rosso solo per errori
+  veri, ambra per ritardi, dati vecchi e «non visto partire»; spaziature multiple di 4, angoli 12. La riga della
+  fermata scelta usa il colore «secondary container».
+- **Perché:** richiesta dell'utente: coerenza con le altre app di famiglia; contrasto leggibile.
 - **Scartato:** palette verde iniziale.
-- **Stato:** In funzione (03/12/2026).
+- **Stato:** In funzione (03/12/2026). Allineato al modello di famiglia il 12/12/2026.
 
 ## Controllo e notifiche
 
@@ -325,3 +328,57 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione (04/12/2026). Pubblicazione su Google Play per chiunque usi la linea: Aperta. Prima servono
   il permesso di chi gestisce il servizio del tempo reale o un accesso ufficiale, un nome e una grafica che non
   sembrino ufficiali, un'informativa privacy.
+
+## Ritorno
+
+### R036 Notifiche del ritorno
+- **Requisito:** per la corsa del ritorno scelta per oggi il telefono mostra «Ritorno: partito dal liceo alle
+  {hh:mm}, {scarto}» (con l'orario stimato alla fermata del ritorno), «Ritorno: bus in ritardo di N min», «Ritorno:
+  il bus sta arrivando» e il «servizio giù». Se 5 minuti dopo la partenza programmata la corsa non risulta in
+  viaggio: «Ritorno: il tempo reale non vede partire il bus delle {partenza}» / «Può viaggiare senza segnale: sentite
+  vostra figlia». Nella scheda Ritorno lo stesso caso si intitola «Il tempo reale non lo vede partire».
+- **Perché:** al ritorno conta sapere presto se il bus non passa, per andarla a prendere; ma il tempo reale a volte
+  non vede partire il bus (il 7 e l'11/12 la corsa del mattino è rimasta «in attesa»), quindi l'avviso non afferma
+  che il bus non è partito.
+- **Scartato:** testo deciso «il bus non è partito» (finché non si sa quanto spesso il tempo reale sbaglia); avvisi
+  per le corse che la figlia non prende.
+- **Stato:** Deciso (12/12/2026). Si rivede il testo dopo qualche «non visto partire» verificato con la figlia.
+
+### R037 Orario settimanale del ritorno
+- **Requisito:** nelle Impostazioni, per ogni giorno da lunedì a venerdì, la corsa del ritorno (le partenze di quel
+  giorno della settimana nel calendario, la 15:35 solo lunedì e venerdì) oppure «nessuna». Una corsa si identifica
+  con l'ora di partenza dal liceo; il telefono riconosce come sua la corsa di un messaggio entro 15 minuti dall'ora
+  scelta. Se una scelta salvata non c'è più fra le partenze, l'app lo dice. Senza scelta per oggi, nessuna notifica
+  del ritorno.
+- **Perché:** la figlia torna a ore diverse nei vari giorni; si imposta una volta. L'id GTFS cambia fra un GTFS e
+  l'altro (è successo il 14/12), l'ora di partenza no, o di poco.
+- **Scartato:** «oggi torno alle…» per il singolo giorno (idea per dopo).
+- **Stato:** Deciso (12/12/2026).
+
+### R038 Controllo del pomeriggio e file dei ritardi del ritorno
+- **Requisito:** un secondo avvio del controllo alle 13:00 (cron-job.org, fascia `ritorno`) segue in un solo giro
+  tutte le corse del ritorno del giorno: ciascuna da 10 minuti prima della partenza finché si chiude come la mattina
+  o, al più tardi, 60 minuti dopo l'arrivo programmato. Log `log/<data>-ritorno.jsonl` e `.fine`; a fine giro una
+  riga per corsa in `ritardi-cg4-ritorno.csv` (colonna `corsa` dopo la data, `partito` = `si` | `non_visto` |
+  `sconosciuto`), copiato in Drive come quello del mattino. Il file del mattino non cambia.
+- **Perché:** l'utente vuole statistiche su tutte le corse del ritorno, anche quelle che la figlia non prende; un
+  solo avvio in più da sorvegliare.
+- **Scartato:** un avvio per corsa (tre job in più); un solo controllo dalle 06:30 alle 16:45 (oltre le 6 ore di
+  GitHub).
+- **Stato:** Deciso (12/12/2026).
+
+### R039 Argomento delle notifiche del ritorno separato
+- **Requisito:** i messaggi del ritorno vanno all'argomento FCM `cg4-ritorno` con
+  `{ v: 1, data, ritorno: true, corsa, evento }`; quelli del mattino restano su `cg4-mattina` con lo stesso formato.
+  L'app si iscrive a entrambi; «Notifiche attive» vale per tutti e due.
+- **Perché:** i telefoni con l'app vecchia, iscritti solo a `cg4-mattina`, leggerebbero i messaggi del ritorno come
+  eventi del mattino; con un argomento separato non li ricevono e continuano a ricevere quelli del mattino.
+- **Scartato:** alzare la versione dei messaggi (le app vecchie smetterebbero di ricevere anche il mattino).
+- **Stato:** Deciso (12/12/2026).
+
+### R040 Fermata del ritorno separata
+- **Requisito:** la fermata del ritorno si sceglie a parte, con la stella nella scheda Ritorno, ed è salvata solo
+  sul telefono come quella del mattino (R023).
+- **Perché:** le fermate del ritorno sono diverse da quelle dell'andata (spesso l'altro lato della strada).
+- **Scartato:** ricavarla da quella del mattino.
+- **Stato:** Deciso (12/12/2026).

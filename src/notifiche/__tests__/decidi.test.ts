@@ -1,5 +1,5 @@
 import { EventoPush } from '../../logica/eventi';
-import { decidi } from '../decidi';
+import { decidi, leggiMessaggio } from '../decidi';
 
 const msg = (evento: EventoPush, data = '20261203') => ({ v: 1, data, evento });
 const ctx = (x: Partial<Parameters<typeof decidi>[1]> = {}) => ({
@@ -73,4 +73,74 @@ test('partito: confronto con orario del capolinea (07:10)', () => {
   expect(titolo('07:09')).toBe('Partito dal capolinea alle 07:09, 1 min in anticipo');
   expect(titolo('07:10')).toBe('Partito dal capolinea alle 07:10, in orario');
   expect(titolo('07:13')).toBe('Partito dal capolinea alle 07:13, 3 min in ritardo');
+});
+
+describe('ritorno', () => {
+  // martedì 15/12/2026; orari del ritorno congelati del 14/12 (vedi package.json)
+  const rit = (evento: EventoPush, corsa: string | null = '14:10', data = '20261215') => ({ v: 1, data, ritorno: true as const, corsa, evento });
+  const ctxR = (x: Partial<Parameters<typeof decidi>[1]> = {}) =>
+    ctx({ oggi: '20261215', fermataRitorno: 15, orarioRitorno: { '2': '14:10' }, ...x });
+
+  test('partito dal liceo, con l\'orario stimato alla fermata del ritorno', () => {
+    expect(decidi(rit({ tipo: 'partito', alle: '14:11', ritardoSec: 60 }), ctxR())).toEqual({
+      id: '20261215:ritorno:14:10:partito',
+      titolo: 'Ritorno: partito dal liceo alle 14:11, 1 min in ritardo',
+      testo: 'A Via Olivella (Ospedale) verso le 14:52',
+    });
+  });
+
+  test('una corsa che oggi non prende: niente', () => {
+    expect(decidi(rit({ tipo: 'partito', alle: '13:11', ritardoSec: 60 }, '13:10'), ctxR())).toBeNull();
+    expect(decidi(rit({ tipo: 'non-partito', alle: '13:15' }, '13:10'), ctxR())).toBeNull();
+  });
+
+  test('orario spostato da un GTFS nuovo: riconosciuta entro 15 minuti', () => {
+    expect(decidi(rit({ tipo: 'partito', alle: '14:21', ritardoSec: 60 }, '14:20'), ctxR())).not.toBeNull();
+    expect(decidi(rit({ tipo: 'partito', alle: '14:31', ritardoSec: 60 }, '14:30'), ctxR())).toBeNull();
+  });
+
+  test('non visto partire: testo prudente', () => {
+    const n = decidi(rit({ tipo: 'non-partito', alle: '14:15' }), ctxR());
+    expect(n?.titolo).toBe('Ritorno: il tempo reale non vede partire il bus delle 14:10');
+    expect(n?.testo).toBe('Può viaggiare senza segnale: sentite vostra figlia');
+  });
+
+  test('nessuna corsa scelta per oggi: niente, neanche il servizio giù', () => {
+    for (const orarioRitorno of [{}, { '2': null }, { '1': '14:10' }]) {
+      expect(decidi(rit({ tipo: 'partito', alle: '14:11', ritardoSec: 0 }), ctxR({ orarioRitorno }))).toBeNull();
+      expect(decidi(rit({ tipo: 'servizio-giu', daMin: 10 }, null), ctxR({ orarioRitorno }))).toBeNull();
+    }
+    expect(decidi(rit({ tipo: 'partito', alle: '14:11', ritardoSec: 0 }), ctxR({ orarioRitorno: undefined }))).toBeNull();
+  });
+
+  test('servizio giù del ritorno: mostrato se oggi c\'è una corsa scelta', () => {
+    expect(decidi(rit({ tipo: 'servizio-giu', daMin: 10 }, null), ctxR())?.titolo).toBe(
+      'Ritorno: il servizio del tempo reale non risponde da 10 min',
+    );
+  });
+
+  test('ritardo e sta arrivando rispetto alla fermata del ritorno', () => {
+    expect(decidi(rit({ tipo: 'ritardo', ritardoSec: 600, prossima: 5 }), ctxR())?.titolo).toBe('Ritorno: bus in ritardo di 10 min');
+    expect(decidi(rit({ tipo: 'ritardo', ritardoSec: 600, prossima: 5 }), ctxR({ fermataRitorno: null }))).toBeNull();
+    const e: EventoPush = { tipo: 'posizione', prossima: 14, ritardoSec: 0 };
+    const n = decidi(rit(e), ctxR());
+    expect(n?.titolo).toBe('Ritorno: il bus sta arrivando');
+    expect(decidi(rit(e), ctxR({ giaMostrate: [n!.id] }))).toBeNull();
+  });
+
+  test('partito senza fermata del ritorno: invito a sceglierla', () => {
+    expect(decidi(rit({ tipo: 'partito', alle: '14:11', ritardoSec: 0 }), ctxR({ fermataRitorno: null }))?.testo).toBe(
+      'Scegli la tua fermata del ritorno nell\'app per sapere quando arriva',
+    );
+  });
+
+  test('un messaggio del mattino resta del mattino anche con un orario del ritorno', () => {
+    const n = decidi(msg({ tipo: 'partito', alle: '07:04', ritardoSec: -300 }), ctx({ orarioRitorno: { '4': '14:10' }, fermataRitorno: 3 }));
+    expect(n?.id).toBe('20261203:partito');
+    expect(n?.titolo).toBe('Partito dal capolinea alle 07:04, 6 min in anticipo');
+  });
+
+  test('leggiMessaggio conserva ritorno e corsa', () => {
+    expect(leggiMessaggio({ msg: JSON.stringify(rit({ tipo: 'non-partito', alle: '14:15' })) })).toMatchObject({ ritorno: true, corsa: '14:10' });
+  });
 });

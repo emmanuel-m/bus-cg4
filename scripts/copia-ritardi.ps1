@@ -1,4 +1,4 @@
-# Copia il file dei ritardi dal repo (aggiornato ogni mattina da GitHub Actions) nella cartella Drive.
+# Copia i file dei ritardi dal repo (aggiornati ogni giorno da GitHub Actions) nella cartella Drive.
 # Lo lancia ogni giorno l'attività pianificata «Bus CG4 - copia ritardi» (scripts/installa-attivita.ps1).
 $ErrorActionPreference = 'Continue'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -15,6 +15,11 @@ try {
   New-Item -ItemType Directory -Force $dest | Out-Null
   Copy-Item (Join-Path $repo 'ritardi-cg4.csv') (Join-Path $dest 'ritardi-cg4.csv') -Force -ErrorAction Stop
   Scrivi "copiato in $dest\ritardi-cg4.csv"
+  $ritorno = Join-Path $repo 'ritardi-cg4-ritorno.csv'
+  if (Test-Path $ritorno) {
+    Copy-Item $ritorno (Join-Path $dest 'ritardi-cg4-ritorno.csv') -Force -ErrorAction Stop
+    Scrivi "copiato in $dest\ritardi-cg4-ritorno.csv"
+  }
 } catch {
   Scrivi "copia fallita: $_"
   exit 1

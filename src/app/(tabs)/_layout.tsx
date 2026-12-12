@@ -1,0 +1,38 @@
+// Barra in basso: Andata, Ritorno, Impostazioni (R019).
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Tabs } from 'expo-router/js-tabs';
+import { ComponentProps } from 'react';
+import { ColorValue } from 'react-native';
+
+import { useAppTheme } from '@/components/theme';
+import { orariAndata } from '@/dati/useCorsa';
+
+type NomeIcona = ComponentProps<typeof MaterialCommunityIcons>['name'];
+const icona = (name: NomeIcona) =>
+  function IconaScheda({ color, size }: { color: ColorValue; size: number }) {
+    // Le icone vogliono una stringa; i colori della barra vengono dal tema, che sono stringhe.
+    return <MaterialCommunityIcons name={name} color={String(color)} size={size} />;
+  };
+
+export default function LayoutSchede() {
+  const { colors } = useAppTheme();
+  return (
+    <Tabs
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.onSurface,
+        tabBarStyle: { backgroundColor: colors.elevation.level2, borderTopWidth: 0 },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.onSurfaceVariant,
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{ title: `CG4 · andata delle ${orariAndata.fermate[0].orario}`, tabBarLabel: 'Andata', tabBarIcon: icona('bus-school') }}
+      />
+      <Tabs.Screen name="ritorno" options={{ title: 'CG4 · ritorno', tabBarLabel: 'Ritorno', tabBarIcon: icona('home-import-outline') }} />
+      <Tabs.Screen name="impostazioni" options={{ title: 'Impostazioni', tabBarIcon: icona('cog-outline') }} />
+    </Tabs>
+  );
+}

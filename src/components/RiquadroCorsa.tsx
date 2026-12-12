@@ -5,11 +5,12 @@ import { Card, Text } from 'react-native-paper';
 import { Vista } from '../logica/stato';
 import { etaTesto, rigaRitardo, titoloRiquadro } from '../logica/testi';
 import { Orari } from '../logica/tipi';
-import { spazio, useAppTheme } from './theme';
+import { raggio, spazio, useAppTheme } from './theme';
 
-type Props = { vista: Vista; orari: Orari; fermata: number | null; vecchio: boolean };
+// prudente: titoli del ritorno, dove il tempo reale a volte non vede partire un bus che viaggia.
+type Props = { vista: Vista; orari: Orari; fermata: number | null; vecchio: boolean; prudente?: boolean };
 
-export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
+export function RiquadroCorsa({ vista, orari, fermata, vecchio, prudente = false }: Props) {
   const { colors } = useAppTheme();
   const nomeFermata = fermata === null ? null : orari.fermate[fermata].nomeBreve;
   const prossimaIdx = vista.tipo === 'in-viaggio' || vista.tipo === 'passato' ? vista.prossima : null;
@@ -44,7 +45,7 @@ export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
     <Card mode="contained" style={[styles.card, { backgroundColor: sfondo }]}>
       <Card.Content style={{ gap: spazio.xs }}>
         {vecchio ? <Text variant="labelLarge" style={{ color: testo }}>ULTIMI DATI (non aggiornati)</Text> : null}
-        <Text variant="headlineSmall" style={{ color: testo }}>{titoloRiquadro(vista, nomeFermata, nomeProssima)}</Text>
+        <Text variant="headlineSmall" style={{ color: testo }}>{titoloRiquadro(vista, nomeFermata, nomeProssima, prudente)}</Text>
         <View style={{ gap: 2 }}>
           {righe.map((r, i) => (
             <Text key={r} variant={i === 0 && vista.tipo === 'in-viaggio' && vista.eta ? 'headlineMedium' : 'titleMedium'} style={{ color: testo }}>
@@ -57,4 +58,4 @@ export function Riquadro({ vista, orari, fermata, vecchio }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ card: { marginBottom: spazio.m } });
+const styles = StyleSheet.create({ card: { borderRadius: raggio } });

@@ -1,5 +1,6 @@
 import { Foto } from '../eventi';
 import orariJson from '../orari.json';
+import orariRitornoJson from '../orari-ritorno.json';
 import { aggiornaCsv, formattaRiga, intestazioneCsv, rigaGiornaliera } from '../riepilogo';
 import { CorsaRT } from '../tempoReale';
 import { Orari } from '../tipi';
@@ -59,4 +60,40 @@ test('aggiornare due volte lo stesso giorno lascia una sola riga, in ordine di d
   expect(righe).toHaveLength(3);
   expect(righe[1].startsWith('2026-12-02')).toBe(true);
   expect(righe[2].startsWith('2026-12-03')).toBe(true);
+});
+
+describe('più corse al giorno (ritorno)', () => {
+  const orariRitorno = (orariRitornoJson as Orari[])[1];
+  const oraR = (hhmm: string) => new Date(`2026-12-14T${hhmm}:00+01:00`).toISOString();
+  const corsaR = (x: Partial<CorsaRT>): CorsaRT => corsa({ trip: orariRitorno.tripId, ...x });
+
+  test('nessuna foto in viaggio: partito non_visto, senza nota sull\'ora di inizio', () => {
+    const foto: Foto[] = [
+      { ora: oraR('14:00'), esito: 'ok', corsa: corsaR({ stato: 'PENDING', prossima: null }) },
+      { ora: oraR('14:15'), esito: 'ok', corsa: corsaR({ stato: 'PENDING', prossima: null }) },
+    ];
+    const r = rigaGiornaliera(foto, orariRitorno, '20261214', { corsa: '14:10', senzaPartenza: 'non_visto' });
+    expect(r).toMatchObject({ corsa: '14:10', partito: 'non_visto' });
+    expect(r.ritardiFermate).toHaveLength(20);
+    expect(r.note).not.toContain('controllo iniziato');
+  });
+
+  test('una riga per corsa, colonna corsa dopo data; riscrivere una corsa lascia l\'altra', () => {
+    const foto: Foto[] = [{ ora: oraR('13:12'), esito: 'ok', corsa: corsaR({ prossima: 1, ritardoSec: 60 }) }];
+    const r1310 = rigaGiornaliera(foto, orariRitorno, '20261214', { corsa: '13:10', senzaPartenza: 'non_visto' });
+    const r1410 = rigaGiornaliera([], orariRitorno, '20261214', { corsa: '14:10', senzaPartenza: 'non_visto' });
+    let csv = aggiornaCsv('', [r1410, r1310], orariRitorno);
+    const righe = csv.trim().split('\n');
+    expect(righe[0].startsWith('data;corsa;corsa_nel_calendario;partito;')).toBe(true);
+    expect(righe[0]).toContain(';ritardo_fermata_19;');
+    expect(righe).toHaveLength(3);
+    expect(righe[1].startsWith('2026-12-14;13:10;si;si;13:12;')).toBe(true);
+    expect(righe[2].startsWith('2026-12-14;14:10;si;sconosciuto;')).toBe(true);
+
+    csv = aggiornaCsv(csv, { ...r1410, partito: 'non_visto' }, orariRitorno);
+    const dopo = csv.trim().split('\n');
+    expect(dopo).toHaveLength(3);
+    expect(dopo[1]).toBe(righe[1]);
+    expect(dopo[2].startsWith('2026-12-14;14:10;si;non_visto;')).toBe(true);
+  });
 });
