@@ -195,9 +195,11 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R041 Etichetta di stato in cima al riquadro della corsa
 - **Requisito:** il riquadro della corsa apre con una parola di stato su una banda d'evidenziatore: «In viaggio»
-  (verde), «In ritardo» dalla soglia di R011 in su, «Non risulta partito» (al ritorno «Non visto partire»), «Non nei
+  (verde), «Segnale perso» / «Posizione incerta» quando il segnale del bus manca o è vecchio (R013), «In ritardo»
+  dalla soglia di R011 in su, «Non risulta partito» (al ritorno «Non visto partire»), «Non nei
   dati» (ambra), «In attesa», «Già passato», «Conclusa», «Nessuna corsa», «Stato sconosciuto» (grigio). Con dati
-  vecchi l'etichetta è sempre «Dati vecchi» grigia, al posto della riga «ULTIMI DATI (non aggiornati)».
+  vecchi (dopo un errore o con l'avviso di freschezza di R014) l'etichetta è sempre «Dati vecchi» grigia, al posto
+  della riga «ULTIMI DATI (non aggiornati)».
 - **Perché:** l'utente vuole capire lo stato per primo, a colpo d'occhio; la parola c'è sempre, non solo il colore.
 - **Scartato:** pallino colorato accanto alla parola (progetto del 12/12/2026, sostituito dall'evidenziatore);
   riquadro tutto colorato.

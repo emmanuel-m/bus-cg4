@@ -2,16 +2,22 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Tabs } from 'expo-router/js-tabs';
 import { ComponentProps } from 'react';
-import { ColorValue } from 'react-native';
+import { ColorValue, View } from 'react-native';
 
 import { useAppTheme } from '@/components/theme';
 import { orariAndata } from '@/dati/useCorsa';
 
 type NomeIcona = ComponentProps<typeof MaterialCommunityIcons>['name'];
+// La scheda attiva ha anche una sottolineatura blu penna, non solo il colore (Material 3, design system).
 const icona = (name: NomeIcona) =>
-  function IconaScheda({ color, size }: { color: ColorValue; size: number }) {
+  function IconaScheda({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
     // Le icone vogliono una stringa; i colori della barra vengono dal tema, che sono stringhe.
-    return <MaterialCommunityIcons name={name} color={String(color)} size={size} />;
+    return (
+      <View style={{ alignItems: 'center' }}>
+        <MaterialCommunityIcons name={name} color={String(color)} size={size} />
+        <View style={{ width: 24, height: 3, borderRadius: 2, marginTop: 2, backgroundColor: focused ? String(color) : 'transparent' }} />
+      </View>
+    );
   };
 
 export default function LayoutSchede() {

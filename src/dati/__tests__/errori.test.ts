@@ -1,4 +1,4 @@
-import { freschezza, messaggioErrore, pausaDopoErrori } from '../errori';
+import { datiVecchi, freschezza, messaggioErrore, pausaDopoErrori } from '../errori';
 
 const now = new Date('2026-12-03T07:00:00+01:00');
 const prima = (sec: number) => new Date(now.getTime() - sec * 1000);
@@ -34,4 +34,22 @@ test('messaggi in italiano semplice', () => {
   expect(messaggioErrore({ tipo: 'http', codice: 503, quando: now }).titolo).toBe(
     'Il servizio del tempo reale non è disponibile (errore 503)',
   );
+});
+
+describe('datiVecchi (etichetta «Dati vecchi» del riquadro, R014/R041)', () => {
+  const fr = (avviso: string | null) => ({ vecchiMin: 0, avviso, diAltroGiorno: false, orologioSbagliato: false });
+  const err = { tipo: 'offline' as const, quando: new Date('2026-12-15T06:30:00Z') };
+
+  test('dati vecchi senza errore (avviso di freschezza): vecchi', () => {
+    expect(datiVecchi(null, fr('Dati di 3 min fa'), true)).toBe(true);
+  });
+  test('errore con dati precedenti: vecchi', () => {
+    expect(datiVecchi(err, fr(null), true)).toBe(true);
+  });
+  test('dati freschi senza errore: non vecchi', () => {
+    expect(datiVecchi(null, fr(null), true)).toBe(false);
+  });
+  test('senza vista non c\'è niente da marcare', () => {
+    expect(datiVecchi(err, fr('Dati di 3 min fa'), false)).toBe(false);
+  });
 });

@@ -1,4 +1,4 @@
-// Le fermate della corsa come linea del tempo (R012, R020): orari incolonnati a sinistra, tratto pieno per il percorso
+// Le fermate della corsa come linea del tempo (R012, R020): orari incolonnati a sinistra (il tratto fa da filetto), tratto pieno per il percorso
 // fatto e tratteggiato per quello da fare, il bus segnato sul tratto, la mia fermata col pallino più grande e la stella.
 // Si sceglie solo toccando la stella a destra, così un tocco per scorrere la lista non cambia la fermata.
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -29,7 +29,7 @@ function Pezzo({ tratto }: { tratto: Tratto }) {
   if (tratto === 'pieno') return <View style={stiliLinea.pezzo}><View style={[stiliLinea.pieno, { backgroundColor: colors.muted }]} /></View>;
   return (
     <View style={[stiliLinea.pezzo, stiliLinea.tratti]}>
-      {[0, 1, 2].map((k) => <View key={k} style={[stiliLinea.trattino, { backgroundColor: colors.primary }]} />)}
+      {[0, 1, 2].map((k) => <View key={k} style={[stiliLinea.trattino, { backgroundColor: colors.onSurfaceVariant }]} />)}
     </View>
   );
 }
@@ -41,7 +41,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
   const ultima = orari.fermate.length - 1;
   const tratto = (i: number): Tratto => (i < 0 ? 'nessuno' : trattoFermata(i, prossima, ultima));
   const { fontScale } = useWindowDimensions();
-  const margine = { borderRightColor: colors.outlineVariant, minWidth: larghezzaOrario(fontScale) };
+  const margine = { minWidth: larghezzaOrario(fontScale) };
   return (
     <View>
       {orari.fermate.map((f) => {
@@ -62,7 +62,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
               </View>
             ) : null}
             <View style={stiliLinea.riga}>
-              <Text variant="bodyMedium" style={[stiliLinea.orario, margine, stiliLinea.cifre, { color: colors.muted }]}>
+              <Text variant="bodyMedium" style={[stiliLinea.orario, margine, stiliLinea.cifre, { color: mia ? colors.onSurface : colors.muted }, mia && stiliLinea.mia]}>
                 {f.orario}
               </Text>
               <View style={stiliLinea.colonna}>
@@ -70,7 +70,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
                 <View
                   style={{
                     width: pallino, height: pallino, borderRadius: pallino / 2,
-                    backgroundColor: passata ? colors.muted : colors.primary,
+                    backgroundColor: mia ? colors.onSurface : passata ? colors.outline : colors.onSurfaceVariant,
                   }}
                 />
                 <Pezzo tratto={tratto(f.indice)} />
@@ -101,7 +101,7 @@ export function Linea({ orari, vista, fermata, onScegli }: Props) {
 
 export const stiliLinea = StyleSheet.create({
   riga: { flexDirection: 'row', alignItems: 'stretch', minHeight: 48 },
-  orario: { minWidth: 52, paddingRight: spazio.s, textAlign: 'right', textAlignVertical: 'center', borderRightWidth: 1 },
+  orario: { minWidth: 52, paddingRight: spazio.s, textAlign: 'right', textAlignVertical: 'center' },
   cifre: { fontVariant: ['tabular-nums'] },
   colonna: { width: 24, alignItems: 'center' },
   pezzo: { flex: 1, alignItems: 'center' },

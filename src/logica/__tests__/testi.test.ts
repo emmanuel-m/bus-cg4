@@ -44,6 +44,11 @@ describe('statoDellaVista (etichetta in cima al riquadro, R041)', () => {
     expect(statoDellaVista(viaggio(2, null), false)).toEqual({ tono: 'success', parola: 'In viaggio' });
   });
 
+  test('segnale perso o vecchio: ambra, mai verde (R013)', () => {
+    expect(statoDellaVista({ ...viaggio(0), segnalePerso: true } as Vista, false)).toEqual({ tono: 'warning', parola: 'Segnale perso' });
+    expect(statoDellaVista({ ...viaggio(9), segnaleVecchioMin: 7 } as Vista, false)).toEqual({ tono: 'warning', parola: 'Posizione incerta' });
+  });
+
   test('in viaggio dalla soglia in su: ambra «In ritardo»', () => {
     expect(statoDellaVista(viaggio(SOGLIA_RITARDO_MIN), false)).toEqual({ tono: 'warning', parola: 'In ritardo' });
   });

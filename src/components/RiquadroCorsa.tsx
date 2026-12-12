@@ -51,7 +51,7 @@ export function RiquadroCorsa({ vista, orari, fermata, vecchio, prudente = false
         {righe.map((r, i) => (
           <Text
             key={r}
-            variant={i === 0 && grande ? 'headlineMedium' : 'bodyLarge'}
+            variant={i === 0 && grande ? 'displaySmall' : 'bodyLarge'}
             style={{
               color: soppressaMia && r.startsWith('ATTENZIONE') ? colors.warning : i === 0 && grande ? colors.onSurface : colors.muted,
               fontWeight: i === 0 && grande ? 'bold' : undefined,

@@ -58,3 +58,9 @@ export function freschezza(ultimoOk: Date | null, aggiornatoProxy: string | null
     orologioSbagliato: proxyMin !== null && proxyMin < -3,
   };
 }
+
+// L'etichetta del riquadro dice «Dati vecchi» sia dopo un errore sia quando i dati, pur senza errore, sono vecchi
+// (lo stesso caso in cui BarraDati mostra l'avviso di freschezza): mai un'etichetta che sembri attuale (R014, R041).
+export function datiVecchi(errore: ErroreDati | null, f: Freschezza, haVista: boolean): boolean {
+  return haVista && (errore !== null || f.avviso !== null);
+}

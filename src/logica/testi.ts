@@ -37,6 +37,9 @@ export function statoDellaVista(v: Vista, vecchio: boolean, prudente = false): {
   if (vecchio) return { tono: 'neutro', parola: 'Dati vecchi' };
   switch (v.tipo) {
     case 'in-viaggio':
+      // Posizione incerta prima del ritardo: il verde direbbe «va tutto bene» proprio quando non lo si sa (R013).
+      if (v.segnalePerso) return { tono: 'warning', parola: 'Segnale perso' };
+      if (v.segnaleVecchioMin) return { tono: 'warning', parola: 'Posizione incerta' };
       return rigaRitardo(v.ritardoMin).evidenza ? { tono: 'warning', parola: 'In ritardo' } : { tono: 'success', parola: 'In viaggio' };
     case 'non-risulta-partito': return { tono: 'warning', parola: prudente ? 'Non visto partire' : 'Non risulta partito' };
     case 'attesa': return { tono: 'neutro', parola: 'In attesa' };

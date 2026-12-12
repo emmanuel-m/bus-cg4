@@ -61,17 +61,17 @@ export function Riquadro({ children, onPress }: { children: ReactNode; onPress?:
   );
 }
 
-// Colori di un avviso: fondo neutro, bordo a sinistra e icona del tono, testo normale.
+// Colori di un avviso: fondo neutro con bordo sottile, il tono sull'icona e sulla banda d'evidenziatore del titolo.
 // L'errore vero resta un riquadro rosso pieno.
 export function coloriAvviso(tono: Tono, colors: AppTheme['colors']) {
   if (tono === 'error') {
-    return { fondo: colors.errorContainer, bordo: colors.errorContainer, icona: colors.onErrorContainer, testo: colors.onErrorContainer, pieno: true };
+    return { fondo: colors.errorContainer, icona: colors.onErrorContainer, banda: null, testo: colors.onErrorContainer, pieno: true };
   }
-  const accento = { info: colors.primary, warning: colors.warning, success: colors.success }[tono];
-  return { fondo: colors.surface, bordo: accento, icona: accento, testo: colors.onSurface, pieno: false };
+  const icona = { info: colors.primary, warning: colors.warning, success: colors.success }[tono];
+  return { fondo: colors.surface, icona, banda: tono as TonoStato, testo: colors.onSurface, pieno: false };
 }
 
-// Avviso con icona: neutro con il bordo colorato del tono (tabella in DESIGN.md).
+// Avviso con icona: neutro con bordo sottile; il titolo, se c'è, è una banda d'evidenziatore del tono (DESIGN.md).
 // error solo per errori veri; ciò che chiede attenzione è warning.
 export function Avviso({ icona, tono, titolo, children, onPress }: {
   icona: NomeIcona;
@@ -85,15 +85,14 @@ export function Avviso({ icona, tono, titolo, children, onPress }: {
   const corpo = (
     <Surface
       elevation={0}
-      style={[
-        stili.avviso,
-        { backgroundColor: k.fondo },
-        k.pieno ? null : { borderWidth: 1, borderColor: colors.outlineVariant, borderLeftWidth: 4, borderLeftColor: k.bordo },
-      ]}
+      style={[stili.avviso, { backgroundColor: k.fondo }, k.pieno ? null : { borderWidth: 1, borderColor: colors.outlineVariant }]}
     >
       <Icon source={icona} size={20} color={k.icona} />
       <View style={{ flex: 1, gap: spazio.xs }}>
-        {titolo ? <Text variant="titleSmall" style={{ color: k.testo }}>{titolo}</Text> : null}
+        {titolo ? (
+          k.banda ? <Stato tono={k.banda} maiuscolo={false}>{titolo}</Stato>
+            : <Text variant="titleSmall" style={{ color: k.testo }}>{titolo}</Text>
+        ) : null}
         <Text variant="bodyMedium" style={{ color: k.testo }}>{children}</Text>
       </View>
       {onPress ? <Icon source="chevron-right" size={20} color={k.pieno ? k.testo : colors.muted} /> : null}

@@ -12,6 +12,7 @@ import { Linea } from '@/components/Linea';
 import { RiquadroCorsa } from '@/components/RiquadroCorsa';
 import { useAppTheme } from '@/components/theme';
 import { Avviso, Schermo, Vuoto } from '@/components/ui';
+import { datiVecchi } from '@/dati/errori';
 import { Prova, PROVE_RITORNO } from '@/dati/prova';
 import { useCorsa } from '@/dati/useCorsa';
 import { giornoSettimana, orariScaduti } from '@/logica/calendario';
@@ -41,6 +42,7 @@ export default function Ritorno() {
   const s = useCorsa(orari, fermataRitorno, prova);
   const avviso = avvisoOrarioRitorno(sceltaOggi);
   const vecchio = s.errore !== null && s.vista !== null;
+  const etichettaVecchia = datiVecchi(s.errore, s.freschezza, s.vista !== null);
 
   return (
     <>
@@ -106,10 +108,10 @@ export default function Ritorno() {
           </Avviso>
         ) : null}
 
-        {s.vista ? <RiquadroCorsa vista={s.vista} orari={orari} fermata={fermataRitorno} vecchio={vecchio} prudente /> : null}
+        {s.vista ? <RiquadroCorsa vista={s.vista} orari={orari} fermata={fermataRitorno} vecchio={etichettaVecchia} prudente /> : null}
         {!s.vista && !s.errore ? <Text variant="bodyLarge">Sto scaricando i dati…</Text> : null}
 
-        <Button mode="outlined" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={styles.aggiorna}>
+        <Button mode="outlined" icon="refresh" onPress={s.aggiorna} loading={s.caricando} disabled={s.caricando} style={[styles.aggiorna, { borderColor: colors.primary }]}>
           Aggiorna
         </Button>
 
