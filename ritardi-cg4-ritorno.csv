@@ -1,0 +1,4 @@
+﻿data;corsa;corsa_nel_calendario;partito;partenza_osservata;anticipo_partenza_min;ritardo_partenza_min;ritardo_fermata_0;ritardo_fermata_1;ritardo_fermata_2;ritardo_fermata_3;ritardo_fermata_4;ritardo_fermata_5;ritardo_fermata_6;ritardo_fermata_7;ritardo_fermata_8;ritardo_fermata_9;ritardo_fermata_10;ritardo_fermata_11;ritardo_fermata_12;ritardo_fermata_13;ritardo_fermata_14;ritardo_fermata_15;ritardo_fermata_16;ritardo_fermata_17;ritardo_fermata_18;ritardo_fermata_19;ritardo_max_min;anticipo_max_min;foto_riuscite;note
+2026-12-14;13:10;si;si;13:20;-10,0;-1,8;;;0,3;0,3;1,1;0,5;;0,6;0,2;;;-0,5;-2,6;-1,4;-2,3;-3,8;-4,8;-4,9;-6,4;;1,1;6,6;49;ritardi alle fermate stimati con letture ogni minuto
+2026-12-14;14:10;si;si;14:12;-2,0;-1,9;;-3,1;0,0;;;;;;;;;;;;;;;;;;0,0;3,1;63;segnale perso durante il viaggio, ritardi alle fermate stimati con letture ogni minuto
+2026-12-14;15:35;si;non_visto;;;;;;;;;;;;;;;;;;;;;;;;;;130;ritardi alle fermate stimati con letture ogni minuto
