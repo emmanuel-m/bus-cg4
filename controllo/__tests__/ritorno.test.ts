@@ -150,3 +150,46 @@ test('la riga del CSV non conta la lettura che chiude la finestra', async () => 
   const fotoRiuscite = riga1310[riga1310.length - 2];
   expect(fotoRiuscite).toBe('115');
 });
+
+// Risposte originali del servizio (solo le voci della CG4), salvate quando cambia lo stato di una corsa CG4.
+const grezze = (f: ReturnType<typeof finto>, p = 'log/20261215-ritorno-grezzo.jsonl') =>
+  (f.file[p] ?? '').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as { ora: string; risposta: { aggiornato: string; corse: { trip: string; stato: string }[] } });
+const altraLinea = { trip: 'Albn1_SCOL_LU_SA_002', linea: 'UdR4Schiaffini_Albn1', stato: 'IN_SERVICE', targa: 'XX000XX' };
+
+test('salva la risposta originale, solo CG4, a ogni cambio di stato di una corsa', async () => {
+  const f = finto('2026-12-15T13:00:00+01:00', (h) => {
+    const r = normale(h) as { aggiornato: string; corse: unknown[] };
+    return { ...r, corse: [altraLinea, ...r.corse] };
+  });
+  await eseguiRitorno(f.dip);
+  const g = grezze(f);
+  // 13:00 tutte in attesa, 13:11 la 13:10 parte, 14:00 sparisce, 14:12 parte la 14:10, 15:05 sparisce
+  expect(g.map((x) => new Date(x.ora).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })))
+    .toEqual(['13:00', '13:11', '14:00', '14:12', '15:05']);
+  expect(g.every((x) => x.risposta.corse.every((c) => c.trip.startsWith('Csgf4')))).toBe(true);
+  expect(g[0].risposta.aggiornato).toBe('2026-12-15T12:00:00Z');
+  expect(g[1].risposta.corse.find((c) => c.trip === T1310)!.stato).toBe('IN_SERVICE');
+  expect(f.commit.at(-1)).toBe('Ritardi CG4 ritorno 20261215: fine corse');
+});
+
+test('le letture non riuscite non si salvano; alla ripartenza non ripete lo stato già salvato', async () => {
+  const scena: Scena = (h) => (h >= '13:20' && h < '13:25' ? new Error('giù') : normale(h));
+  const f = finto('2026-12-15T13:00:00+01:00', scena);
+  await eseguiRitorno(f.dip);
+  expect(grezze(f)).toHaveLength(5);
+  const log = f.file['log/20261215-ritorno.jsonl'];
+  const prima = (l: string) => l && new Date(JSON.parse(l).ora) < new Date('2026-12-15T13:30:00+01:00');
+  const grezzo = f.file['log/20261215-ritorno-grezzo.jsonl'].split('\n').filter(prima).join('\n') + '\n';
+  const g = finto('2026-12-15T13:30:00+01:00', normale, {
+    'log/20261215-ritorno.jsonl': log.split('\n').filter(prima).join('\n') + '\n',
+    'log/20261215-ritorno-grezzo.jsonl': grezzo,
+  });
+  await eseguiRitorno(g.dip);
+  expect(grezze(g)).toHaveLength(5);
+});
+
+test('prova: salva anche le tre risposte originali', async () => {
+  const f = finto('2026-12-12T10:00:00+01:00', normale);
+  await eseguiRitorno(f.dip, { prova: true });
+  expect(grezze(f, 'log/prova-ritorno-grezzo.jsonl')).toHaveLength(3);
+});

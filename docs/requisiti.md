@@ -399,3 +399,14 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Perché:** le fermate del ritorno sono diverse da quelle dell'andata (spesso l'altro lato della strada).
 - **Scartato:** ricavarla da quella del mattino.
 - **Stato:** Deciso (12/12/2026).
+
+### R042 Risposte originali del tempo reale nel log del ritorno
+- **Requisito:** il controllo del pomeriggio, oltre al riassunto di ogni lettura, salva la risposta originale del
+  servizio in `log/<data>-ritorno-grezzo.jsonl` ogni volta che cambia lo stato di una corsa della CG4 (compare,
+  passa da in attesa a in viaggio o indietro, sparisce): una riga `{ ora, risposta }` con le sole voci della CG4.
+  La prova scrive le sue tre in `log/prova-ritorno-grezzo.jsonl`.
+- **Perché:** il 14/12 la 13:10 è risultata in viaggio solo dopo 10 minuti e la 15:35 mai: per capire questi casi
+  e scrivere i test sul formato vero servono le risposte così come arrivano, raccolte da GitHub senza un PC acceso.
+- **Scartato:** salvare tutte le letture (centinaia di righe al giorno); salvare le altre linee (repo pubblico);
+  una lettura a mano alle 13 dal PC.
+- **Stato:** In funzione (14/12/2026).

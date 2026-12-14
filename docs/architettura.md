@@ -104,6 +104,8 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 - `log/<data>.jsonl`: una lettura per riga; `log/<data>.fine`: il controllo di quel giorno è finito.
 - `log/<data>-ritorno.jsonl` (per lettura, le corse del ritorno trovate, per ora di partenza) e
   `log/<data>-ritorno.fine`: lo stesso per il pomeriggio.
+- `log/<data>-ritorno-grezzo.jsonl`: le risposte originali del tempo reale, ridotte alla CG4, quando cambia lo stato
+  di una corsa (R042).
 - `ritardi-cg4.csv`: una riga per giorno di scuola (R029). `ritardi-cg4-ritorno.csv`: una riga per corsa del ritorno
   per giorno, con la colonna `corsa` (ora di partenza) e `partito` = `si` | `non_visto` | `sconosciuto`.
 - Sul telefono (AsyncStorage): fermata scelta, notifiche accese, fermata e orario settimanale del ritorno, notifiche

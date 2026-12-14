@@ -8,7 +8,7 @@ const leggi = (p: string) => readFileSync(join(RADICE, p), 'utf8');
 
 // File fuori dal repo o esclusi da git, o creati dal controllo al primo giro, che i documenti possono nominare.
 const ESTERNI = new Set(['LEZIONI-APP-ANDROID.md', 'DESIGN.md', 'google-services.json', 'fcm-service-account.json',
-  'ritardi-cg4-ritorno.csv']);
+  'ritardi-cg4-ritorno.csv', 'prova-ritorno-grezzo.jsonl']); // i log di prova nascono alla prima prova su GitHub
 
 function file(cartella: string): string[] {
   return readdirSync(join(RADICE, cartella), { withFileTypes: true }).flatMap((e) => {

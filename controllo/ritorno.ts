@@ -2,6 +2,8 @@
 // manda le notifiche di ciascuna con la sua ora di partenza e scrive una riga per corsa in ritardi-cg4-ritorno.csv.
 // Ogni corsa si guarda da 10 minuti prima della partenza finché si chiude come la mattina (sparita dopo il
 // viaggio) o, al più tardi, 60 minuti dopo l'arrivo programmato. Le dipendenze sono quelle di controllo.ts.
+// Quando cambia lo stato di una corsa della CG4 salva anche la risposta originale del servizio, ridotta alle voci della
+// CG4, in log/<data>-ritorno-grezzo.jsonl (R042): servono per i test e per capire i casi strani.
 import { EventoPush, ERRORI_SERVIZIO_GIU, Foto, statoIniziale, StatoControllo, valutaFoto } from '../src/logica/eventi';
 import { minutiDa, oraRoma } from '../src/logica/ora';
 import { aggiornaCsv, rigaGiornaliera } from '../src/logica/riepilogo';
@@ -23,6 +25,20 @@ export type DipendenzeRitorno = Omit<Dipendenze, 'invia'> & {
 // Una riga del log per lettura: le corse del ritorno di oggi trovate nel tempo reale, per ora di partenza.
 export type FotoRitorno = { ora: string; esito: 'ok' | 'errore'; errore?: string; corse: Record<string, CorsaRT | null> };
 
+// Le voci della risposta originale che riguardano la CG4 (stesso prefisso degli id delle corse); null se illeggibile.
+const PREFISSO_CG4 = corseRitorno[0].tripId.split('_')[0] + '_';
+type Grezza = { ora: string; risposta: Record<string, unknown> & { corse: unknown[] } };
+function soloCg4(json: unknown): Grezza['risposta'] | null {
+  if (typeof json !== 'object' || json === null || !Array.isArray((json as { corse?: unknown }).corse)) return null;
+  const corse = ((json as { corse: unknown[] }).corse).filter(
+    (c) => typeof (c as { trip?: unknown })?.trip === 'string' && (c as { trip: string }).trip.startsWith(PREFISSO_CG4),
+  );
+  return { ...(json as Record<string, unknown>), corse };
+}
+// Che cosa conta come «cambio»: quali corse CG4 ci sono e in che stato.
+const firma = (r: Grezza['risposta']): string =>
+  r.corse.map((c) => `${(c as { trip: string }).trip}:${String((c as { stato?: unknown }).stato)}`).sort().join('|');
+
 type Seguita = {
   orari: Orari;
   partenza: string;
@@ -33,13 +49,18 @@ type Seguita = {
   ultimaValutata: string | null; // ISO dell'ultima lettura valutata per questa corsa (fine della sua riga nel CSV)
 };
 
-async function fotografa(dip: DipendenzeRitorno, corse: Orari[]): Promise<FotoRitorno> {
+async function fotografa(dip: DipendenzeRitorno, corse: Orari[]): Promise<{ foto: FotoRitorno; grezza: Grezza | null }> {
   const ora = dip.ora().toISOString();
   try {
-    const r = leggiRisposta(await dip.scarica(), corse[0]);
-    return { ora, esito: 'ok', corse: Object.fromEntries(corse.map((o) => [partenzaDi(o), trovaCorsa(r, idCorsa(o))])) };
+    const json = await dip.scarica();
+    const r = leggiRisposta(json, corse[0]);
+    const risposta = soloCg4(json);
+    return {
+      foto: { ora, esito: 'ok', corse: Object.fromEntries(corse.map((o) => [partenzaDi(o), trovaCorsa(r, idCorsa(o))])) },
+      grezza: risposta && { ora, risposta },
+    };
   } catch (e) {
-    return { ora, esito: 'errore', errore: e instanceof Error ? e.message : String(e), corse: {} };
+    return { foto: { ora, esito: 'errore', errore: e instanceof Error ? e.message : String(e), corse: {} }, grezza: null };
   }
 }
 
@@ -51,15 +72,20 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
   const oggi = oraRoma(dip.ora()).data;
   const fileLog = opz.prova ? 'log/prova-ritorno.jsonl' : `log/${oggi}-ritorno.jsonl`;
   const fileFine = `log/${oggi}-ritorno.fine`;
+  const fileGrezzo = opz.prova ? 'log/prova-ritorno-grezzo.jsonl' : `log/${oggi}-ritorno-grezzo.jsonl`;
   const corse = corseDelGiorno(corseRitorno, oggi);
 
   if (opz.prova) {
     let testo = (await dip.leggi(fileLog)) ?? '';
+    let grezzo = (await dip.leggi(fileGrezzo)) ?? '';
     for (let i = 0; i < 3; i++) {
       if (i) await dip.dormi(PAUSA_MS);
-      testo += JSON.stringify(await fotografa(dip, corse.length ? corse : corseRitorno)) + '\n';
+      const { foto, grezza } = await fotografa(dip, corse.length ? corse : corseRitorno);
+      testo += JSON.stringify(foto) + '\n';
+      if (grezza) grezzo += JSON.stringify(grezza) + '\n';
     }
     await dip.salva(fileLog, testo);
+    await dip.salva(fileGrezzo, grezzo);
     await dip.commit('Controllo di prova (ritorno)');
     return 'finito';
   }
@@ -123,16 +149,24 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
   let testo = (await dip.leggi(fileLog)) ?? '';
   const foto: FotoRitorno[] = testo.split('\n').filter(Boolean).map((l) => JSON.parse(l) as FotoRitorno);
   for (const f of foto) valuta(f);
+  let grezzo = (await dip.leggi(fileGrezzo)) ?? '';
+  const ultimaGrezza = grezzo.trim().split('\n').filter(Boolean).at(-1);
+  let ultimaFirma = ultimaGrezza ? firma((JSON.parse(ultimaGrezza) as Grezza).risposta) : null;
 
   let nuove = 0;
   for (;;) {
     chiudiScadute(dip.ora().toISOString());
     if (tutteChiuse()) break;
-    const f = await fotografa(dip, corse);
+    const { foto: f, grezza } = await fotografa(dip, corse);
     const gruppi = valuta(f);
     foto.push(f);
     testo += JSON.stringify(f) + '\n';
     await dip.salva(fileLog, testo);
+    if (grezza && firma(grezza.risposta) !== ultimaFirma) {
+      ultimaFirma = firma(grezza.risposta);
+      grezzo += JSON.stringify(grezza) + '\n';
+      await dip.salva(fileGrezzo, grezzo);
+    }
     for (const g of gruppi) {
       try {
         await dip.invia(g.eventi, g.corsa);
