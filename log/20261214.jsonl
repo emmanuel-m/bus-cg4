@@ -18,3 +18,13 @@
 {"ora":"2026-12-14T05:58:21.138Z","esito":"ok","corsa":null}
 {"ora":"2026-12-14T05:59:23.484Z","esito":"ok","corsa":null}
 {"ora":"2026-12-14T06:00:26.784Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:01:30.082Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:02:33.782Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:03:36.986Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:04:39.322Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:05:42.145Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:06:44.360Z","esito":"ok","corsa":null}
+{"ora":"2026-12-14T06:07:47.174Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}
+{"ora":"2026-12-14T06:08:49.710Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}
+{"ora":"2026-12-14T06:09:53.667Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}
+{"ora":"2026-12-14T06:10:55.946Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-144,"prossima":3,"percentuale":5,"segnale":"2026-12-14T06:10:29.926Z","soppresse":[],"targa":"HF094GW"}}
