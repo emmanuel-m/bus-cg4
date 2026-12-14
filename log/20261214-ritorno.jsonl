@@ -58,3 +58,13 @@
 {"ora":"2026-12-14T13:00:42.582Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
 {"ora":"2026-12-14T13:01:44.304Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
 {"ora":"2026-12-14T13:02:46.272Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-14T13:03:50.535Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-14T13:04:52.439Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-14T13:05:54.265Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-14T13:06:56.061Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-14T13:07:58.140Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-14T13:08:59.916Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-14T13:10:01.639Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-14T13:11:03.851Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-14T13:12:05.543Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-112,"prossima":1,"percentuale":6,"segnale":"2026-12-14T13:11:59Z","soppresse":[],"targa":"HF301GW"},"15:35":null}}
+{"ora":"2026-12-14T13:13:07.904Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-185,"prossima":1,"percentuale":10,"segnale":"2026-12-14T13:12:44Z","soppresse":[],"targa":"HF301GW"},"15:35":null}}
