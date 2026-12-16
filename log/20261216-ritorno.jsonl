@@ -58,3 +58,13 @@
 {"ora":"2026-12-16T13:01:59.305Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
 {"ora":"2026-12-16T13:03:01.916Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
 {"ora":"2026-12-16T13:04:03.708Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
+{"ora":"2026-12-16T13:05:06.874Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
+{"ora":"2026-12-16T13:06:08.699Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
+{"ora":"2026-12-16T13:07:10.538Z","esito":"ok","corse":{"13:10":null,"14:10":null}}
+{"ora":"2026-12-16T13:08:13.908Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:09:15.625Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:10:17.504Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:11:19.220Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:12:22.050Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:13:26.347Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
+{"ora":"2026-12-16T13:14:28.173Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null}}}
