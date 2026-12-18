@@ -198,3 +198,9 @@
 {"ora":"2026-12-18T15:27:17.694Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-239,"prossima":15,"percentuale":12,"segnale":"2026-12-18T15:23:43Z","soppresse":[],"targa":"FZ419DT"}}}
 {"ora":"2026-12-18T15:28:19.740Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-258,"prossima":17,"percentuale":19,"segnale":"2026-12-18T15:28:09Z","soppresse":[],"targa":"FZ419DT"}}}
 {"ora":"2026-12-18T15:29:22.149Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-305,"prossima":18,"percentuale":22,"segnale":"2026-12-18T15:28:54Z","soppresse":[],"targa":"FZ419DT"}}}
+{"ora":"2026-12-18T15:30:25.899Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-392,"prossima":18,"percentuale":26,"segnale":"2026-12-18T15:30:24Z","soppresse":[],"targa":"FZ419DT"}}}
+{"ora":"2026-12-18T15:31:28.178Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-365,"prossima":18,"percentuale":27,"segnale":"2026-12-18T15:31:09Z","soppresse":[],"targa":"FZ419DT"}}}
+{"ora":"2026-12-18T15:32:30.441Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":{"trip":"Csgf4_R_SCOL_LUN_VEN_001","stato":"IN_SERVICE","ritardoSec":-365,"prossima":18,"percentuale":27,"segnale":"2026-12-18T15:31:09Z","soppresse":[],"targa":"FZ419DT"}}}
+{"ora":"2026-12-18T15:33:32.846Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T15:34:35.235Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T15:35:37.512Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
