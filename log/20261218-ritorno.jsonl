@@ -58,3 +58,13 @@
 {"ora":"2026-12-18T13:01:14.212Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
 {"ora":"2026-12-18T13:02:16.573Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
 {"ora":"2026-12-18T13:03:19.005Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T13:04:22.679Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T13:05:25.068Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T13:06:27.491Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T13:07:29.765Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T13:08:32.059Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-18T13:09:34.407Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-18T13:10:36.639Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-18T13:11:40.123Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-18T13:12:42.422Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
+{"ora":"2026-12-18T13:13:45.102Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"15:35":null}}
