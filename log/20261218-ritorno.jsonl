@@ -108,3 +108,13 @@
 {"ora":"2026-12-18T13:53:28.002Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-72,"prossima":17,"percentuale":89,"segnale":"2026-12-18T13:53:15Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
 {"ora":"2026-12-18T13:54:30.784Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-67,"prossima":18,"percentuale":91,"segnale":"2026-12-18T13:54:00Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
 {"ora":"2026-12-18T13:55:33.447Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-182,"prossima":18,"percentuale":97,"segnale":"2026-12-18T13:55:30Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
+{"ora":"2026-12-18T13:56:37.373Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-140,"prossima":18,"percentuale":97,"segnale":"2026-12-18T13:56:15Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
+{"ora":"2026-12-18T13:57:39.572Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-127,"prossima":18,"percentuale":98,"segnale":"2026-12-18T13:57:00Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
+{"ora":"2026-12-18T13:58:42.268Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-135,"prossima":18,"percentuale":100,"segnale":"2026-12-18T13:57:45Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
+{"ora":"2026-12-18T13:59:44.431Z","esito":"ok","corse":{"13:10":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"IN_SERVICE","ritardoSec":-135,"prossima":18,"percentuale":100,"segnale":"2026-12-18T13:57:45Z","soppresse":[],"targa":"HF219GW"},"15:35":null}}
+{"ora":"2026-12-18T14:00:47.027Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T14:01:49.368Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T14:02:51.661Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T14:03:54.045Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T14:04:56.165Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
+{"ora":"2026-12-18T14:05:58.590Z","esito":"ok","corse":{"13:10":null,"14:10":null,"15:35":null}}
