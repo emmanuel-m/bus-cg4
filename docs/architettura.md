@@ -10,7 +10,7 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 
  servizio del tempo reale (/corse)
    │ ogni 30 s, app aperta                     │ ogni minuto: 06:40 → fine corsa (mattina)
-   │                                           │              13:00 → fine delle corse del ritorno (pomeriggio)
+   │                                           │              12:45 → fine delle corse del ritorno (pomeriggio)
    ▼                                           ▼
  APP (telefono)                              CONTROLLO (GitHub Actions)
  schermata + Impostazioni                    letture → log/<data>.jsonl, ritardi-cg4.csv

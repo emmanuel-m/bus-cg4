@@ -1,10 +1,10 @@
 # Controllo della linea CG4, in due fasce.
 # - Mattina: una lettura al minuto dalle 06:40 a fine corsa (al massimo 09:30), notifiche push e ritardi-cg4.csv.
-# - Ritorno (pomeriggio): tutte le corse del ritorno del giorno, dalle 13:00 a quando sono tutte chiuse;
+# - Ritorno (pomeriggio): tutte le corse del ritorno del giorno, dalle 12:45 a quando sono tutte chiuse;
 #   notifiche sull'argomento cg4-ritorno e ritardi-cg4-ritorno.csv.
 # Due orari UTC per fascia, per coprire ora solare e legale: l'avvio che cade un'ora prima esce subito; quello che
 # cade un'ora dopo parte da main aggiornato, trova .fine ed esce. Gli avvii principali sono esterni (cron-job.org,
-# 06:30 e 13:00 Roma lun-ven, workflow_dispatch con prova=false e la fascia), perché il cron di GitHub può saltare:
+# 06:30 e 12:45 Roma lun-ven, workflow_dispatch con prova=false e la fascia), perché il cron di GitHub può saltare:
 # questi orari restano di riserva.
 name: Controllo CG4
 
@@ -13,8 +13,8 @@ on:
     - cron: '35 5 * * 1-5' # 06:35 ora solare
     - cron: '35 4 * * 1-5' # 06:35 ora legale
     - cron: '0 12 1 * *' # il primo del mese: commit di «sono vivo», così GitHub non spegne il cron d'estate
-    - cron: '0 12 * * 1-5' # ritorno, 13:00 ora solare
-    - cron: '0 11 * * 1-5' # ritorno, 13:00 ora legale
+    - cron: '45 11 * * 1-5' # ritorno, 12:45 ora solare (prima corsa alle 13:00 dal 21/12/2026)
+    - cron: '45 10 * * 1-5' # ritorno, 12:45 ora legale
   workflow_dispatch:
     inputs:
       prova:
@@ -56,7 +56,7 @@ jobs:
           SCHEDULE="${{ github.event.schedule }}"
           FASCIA=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.fascia }}" = "ritorno" ]; then FASCIA="--ritorno"; fi
-          if [ "$SCHEDULE" = "0 12 * * 1-5" ] || [ "$SCHEDULE" = "0 11 * * 1-5" ]; then FASCIA="--ritorno"; fi
+          if [ "$SCHEDULE" = "45 11 * * 1-5" ] || [ "$SCHEDULE" = "45 10 * * 1-5" ]; then FASCIA="--ritorno"; fi
           if [ "$SCHEDULE" = "0 12 1 * *" ]; then
             date -u +%Y-%m-%dT%H:%M:%SZ > log/ultimo-mese.txt
             git add log/ultimo-mese.txt && git commit -q -m "Controllo attivo" && git push -q

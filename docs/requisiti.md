@@ -42,7 +42,7 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Perché:** lo storico serve solo a chi lo analizza e sta nei file dei ritardi. La mappa geografica è impossibile
   senza coordinate GPS nel tempo reale e richiederebbe una chiave Google. Le altre cose sono state scartate
   dall'utente. Il ritorno era escluso finché le corse CG4 del pomeriggio andavano verso le scuole (registrazione del
-  03/12/2026); dal GTFS del 14/12/2026 ci sono tre corse dal liceo.
+  03/12/2026); dal GTFS del 14/12/2026 ci sono tre corse dal liceo, quattro dal 21/12/2026.
 - **Scartato:** —
 - **Stato:** Deciso (03/12/2026). Cambiato il 12/12/2026: il ritorno entra.
 
@@ -65,7 +65,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   (arrivo al liceo 08:00 invece di 08:15): `orari.json` ha l'id in vigore in `tripId` e quelli dei GTFS precedenti
   in `altriTripId`, perché il tempo reale potrebbe usarli ancora; la corsa si cerca prima con l'id in vigore. Lo
   script accetta una data (`genera-orari.ts AAAAMMGG`) per preparare gli orari prima che entrino in vigore. Gli
-  orari attuali valgono fino all'08/06/2027.
+  orari attuali valgono fino all'08/06/2027. Dal 21/12/2026 (GTFS «orario13dic correzioni», caricato il 18/12) la
+  mattina non cambia; il ritorno ha la prima corsa alle 13:00 invece che alle 13:10 e una corsa in più alle 14:40.
 
 ### R006 Tempo reale dal servizio non ufficiale, con controllo della forma
 - **Requisito:** il tempo reale si legge da `https://udr-realtime.antonini1971.workers.dev/corse`. Ogni risposta si
@@ -373,7 +374,7 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** Deciso (12/12/2026).
 
 ### R038 Controllo del pomeriggio e file dei ritardi del ritorno
-- **Requisito:** un secondo avvio del controllo alle 13:00 (cron-job.org, fascia `ritorno`) segue in un solo giro
+- **Requisito:** un secondo avvio del controllo alle 12:45 (cron-job.org, fascia `ritorno`; alle 13:00 fino al 18/12/2026) segue in un solo giro
   tutte le corse del ritorno del giorno: ciascuna da 10 minuti prima della partenza finché si chiude come la mattina
   o, al più tardi, 60 minuti dopo l'arrivo programmato. Log `log/<data>-ritorno.jsonl` e `.fine`; a fine giro una
   riga per corsa in `ritardi-cg4-ritorno.csv` (colonna `corsa` dopo la data, `partito` = `si` | `non_visto` |
