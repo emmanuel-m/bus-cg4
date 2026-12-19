@@ -7,6 +7,7 @@
 import { EventoPush, ERRORI_SERVIZIO_GIU, Foto, statoIniziale, StatoControllo, valutaFoto } from '../src/logica/eventi';
 import { minutiDa, oraRoma } from '../src/logica/ora';
 import { aggiornaCsv, rigaGiornaliera } from '../src/logica/riepilogo';
+import { MINUTI_NON_PARTITO_RITORNO } from '../src/logica/stato';
 import { corseDelGiorno, corseRitorno, partenzaDi } from '../src/logica/ritorno';
 import { CorsaRT, idCorsa, leggiRisposta, trovaCorsa } from '../src/logica/tempoReale';
 import { Orari } from '../src/logica/tipi';
@@ -129,7 +130,7 @@ export async function eseguiRitorno(dip: DipendenzeRitorno, opz: { prova?: boole
         s.chiusaAlle = f.ora;
         continue;
       }
-      const r = valutaFoto(s.stato, fotoDi(f, s.partenza), s.orari);
+      const r = valutaFoto(s.stato, fotoDi(f, s.partenza), s.orari, MINUTI_NON_PARTITO_RITORNO);
       s.stato = r.stato;
       s.ultimaValutata = f.ora;
       const eventi = r.eventi.filter((e) => e.tipo !== 'servizio-giu');

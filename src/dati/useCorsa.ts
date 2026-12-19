@@ -38,7 +38,10 @@ export type StatoCorsa = {
 
 const OROLOGIO_MS = 15000;
 
-export function useCorsa(orari: Orari, fermata: number | null, prova: Prova | null = null): StatoCorsa {
+// minutiNonPartito: dopo quanti minuti dalla partenza una corsa ancora in attesa «non risulta partita» (ritorno: 15).
+export function useCorsa(
+  orari: Orari, fermata: number | null, prova: Prova | null = null, minutiNonPartito?: number,
+): StatoCorsa {
   const [risposta, setRisposta] = useState<RispostaRT | null>(null);
   const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
   const [errore, setErrore] = useState<ErroreDati | null>(null);
@@ -119,7 +122,7 @@ export function useCorsa(orari: Orari, fermata: number | null, prova: Prova | nu
     caricaRef.current();
   }, []);
 
-  if (prova) return { ...statoDiProva(prova, orari, fermata), aggiorna };
+  if (prova) return { ...statoDiProva(prova, orari, fermata, minutiNonPartito), aggiorna };
 
   const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
   const oggi = oraRoma(now).data;
@@ -128,13 +131,13 @@ export function useCorsa(orari: Orari, fermata: number | null, prova: Prova | nu
   const ultima = ultimeInViaggio.data === oggi
     ? idCorsa(orari).map((id) => ultimeInViaggio.corse[id]).find(Boolean) ?? null
     : null;
-  const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata }) : null;
+  const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata, minutiNonPartito }) : null;
 
   return { vista, corsa, ultimoOk, errore, freschezza: f, caricando, aggiorna };
 }
 
 // Solo sviluppo: la schermata calcolata da una situazione simulata, con ora finta.
-function statoDiProva(p: Prova, orari: Orari, fermata: number | null): Omit<StatoCorsa, 'aggiorna'> {
+function statoDiProva(p: Prova, orari: Orari, fermata: number | null, minutiNonPartito?: number): Omit<StatoCorsa, 'aggiorna'> {
   const now = new Date(p.now);
   if (p.errore) {
     const errore: ErroreDati = { tipo: p.errore, codice: p.errore === 'http' ? 503 : undefined, quando: now };
@@ -142,6 +145,6 @@ function statoDiProva(p: Prova, orari: Orari, fermata: number | null): Omit<Stat
   }
   const r = leggiRisposta(p.json, orari);
   const corsa = trovaCorsa(r, idCorsa(orari));
-  const vista = calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: null }, now, fermata });
+  const vista = calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: null }, now, fermata, minutiNonPartito });
   return { vista, corsa, ultimoOk: now, errore: null, freschezza: freschezza(now, r.aggiornato, now), caricando: false };
 }

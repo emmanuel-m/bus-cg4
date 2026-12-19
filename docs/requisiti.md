@@ -123,8 +123,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R013 Stati distinti, mai «in orario» senza dati
 - **Requisito:** la schermata distingue con un testo chiaro, non solo con il colore: oggi la corsa non c'è (con la
-  prossima corsa); non ancora partito; non risulta partito (ancora in attesa 5 minuti dopo la partenza programmata);
-  in viaggio; segnale vecchio oltre 5 minuti; già passato dalla fermata scelta; corsa conclusa; la corsa non compare
+  prossima corsa); non ancora partito; non risulta partito (ancora in attesa 5 minuti dopo la partenza programmata, 15 per il
+  ritorno, R036); in viaggio; segnale vecchio oltre 5 minuti; già passato dalla fermata scelta; corsa conclusa; la corsa non compare
   nei dati; stato sconosciuto. «Non risulta partito» si dice solo se il servizio dà la corsa in attesa; se la corsa
   manca si dice che non compare.
 - **Perché:** il guasto peggiore sarebbe rassicurare quando non ci sono dati.
@@ -352,15 +352,19 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 ### R036 Notifiche del ritorno
 - **Requisito:** per la corsa del ritorno scelta per oggi il telefono mostra «Ritorno: partito dal liceo alle
   {hh:mm}, {scarto}» (con l'orario stimato alla fermata del ritorno), «Ritorno: bus in ritardo di N min», «Ritorno:
-  il bus sta arrivando» e il «servizio giù». Se 5 minuti dopo la partenza programmata la corsa non risulta in
+  il bus sta arrivando» e il «servizio giù». Se 15 minuti dopo la partenza programmata la corsa non risulta in
   viaggio: «Ritorno: il tempo reale non vede partire il bus delle {partenza}» / «Può viaggiare senza segnale: chiedete a
   chi è sul bus». Nella scheda Ritorno lo stesso caso si intitola «Il tempo reale non lo vede partire».
 - **Perché:** al ritorno conta sapere presto se il bus non passa, per andare a prendere chi doveva salire; ma il tempo reale a volte
   non vede partire il bus (il 7 e l'11/12 la corsa del mattino è rimasta «in attesa»), quindi l'avviso non afferma
-  che il bus non è partito.
+  che il bus non è partito. I 15 minuti (invece dei 5 dell'andata) vengono dai giri dal 14 al 18/12: il tempo reale
+  ha mostrato in viaggio le corse dal liceo solo 7–13 minuti dopo la partenza, già oltre la fermata 2 e in anticipo;
+  con 5 minuti l'avviso sarebbe stato falso 8 volte su 8.
 - **Scartato:** testo deciso «il bus non è partito» (finché non si sa quanto spesso il tempo reale sbaglia); avvisi
-  per le corse che non si prendono.
-- **Stato:** Deciso (12/12/2026). Si rivede il testo dopo qualche «non visto partire» verificato con chi era sul bus.
+  per le corse che non si prendono; soglia di 5 minuti (falsi allarmi quasi ogni giorno) o di 12 (falso il 16/12);
+  togliere l'avviso (nei giorni in cui il tempo reale non mostra nulla è l'unico segnale).
+- **Stato:** Deciso (12/12/2026), soglia a 15 minuti il 19/12/2026. Si rivede il testo dopo qualche «non visto
+  partire» verificato con chi era sul bus.
 
 ### R037 Orario settimanale del ritorno
 - **Requisito:** nelle Impostazioni, per ogni giorno da lunedì a venerdì, la corsa del ritorno (le partenze di quel

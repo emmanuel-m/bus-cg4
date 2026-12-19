@@ -17,6 +17,7 @@ import { Prova, PROVE_RITORNO } from '@/dati/prova';
 import { useCorsa } from '@/dati/useCorsa';
 import { giornoSettimana, orariScaduti } from '@/logica/calendario';
 import { corseRitorno, giornoRitorno, partenzaDi, stessaCorsa } from '@/logica/ritorno';
+import { MINUTI_NON_PARTITO_RITORNO } from '@/logica/stato';
 import { avvisoOrarioRitorno } from '@/logica/testi';
 import { usePreferenze } from '@/PreferenzeContext';
 import { GiornoScuola } from '@/preferenze';
@@ -39,7 +40,7 @@ export default function Ritorno() {
   const setSelezionata = (partenza: string) => setToccata({ per: iniziale, partenza });
   const orari = corse.find((o) => partenzaDi(o) === selezionata) ?? corse[0] ?? corseRitorno[0];
 
-  const s = useCorsa(orari, fermataRitorno, prova);
+  const s = useCorsa(orari, fermataRitorno, prova, MINUTI_NON_PARTITO_RITORNO);
   const avviso = avvisoOrarioRitorno(sceltaOggi);
   const vecchio = s.errore !== null && s.vista !== null;
   const etichettaVecchia = datiVecchi(s.errore, s.freschezza, s.vista !== null);

@@ -5,6 +5,8 @@ import { CorsaRT } from './tempoReale';
 import { Orari } from './tipi';
 
 export const MINUTI_NON_PARTITO = 5; // dopo la partenza programmata + 5 min, ancora in attesa = non risulta partito
+// Ritorno: dal 14 al 18/12 il tempo reale ha mostrato in viaggio le corse dal liceo 7–13 min dopo la partenza (R036).
+export const MINUTI_NON_PARTITO_RITORNO = 15;
 export const MINUTI_SEGNALE_VECCHIO = 5;
 const MINUTI_DOPO_ARRIVO = 30; // corsa mai vista e assente oltre l'arrivo + 30 min = conclusa
 
@@ -35,6 +37,7 @@ export type InputVista = {
   vistaOggi: VistaOggi;
   now: Date;
   fermata: number | null;
+  minutiNonPartito?: number; // default MINUTI_NON_PARTITO; il ritorno usa MINUTI_NON_PARTITO_RITORNO
 };
 
 const ritardoMin = (sec: number | null) => (sec === null ? null : Math.round(sec / 60));
@@ -75,7 +78,7 @@ export function calcolaVista(a: InputVista): Vista {
   if (corsa?.stato === 'IN_SERVICE') return inViaggio(corsa, a, false);
   if (corsa?.stato === 'PENDING') {
     if (ultima) return inViaggio(ultima, a, true);
-    return minuti < minutiDa(partenza) + MINUTI_NON_PARTITO
+    return minuti < minutiDa(partenza) + (a.minutiNonPartito ?? MINUTI_NON_PARTITO)
       ? { tipo: 'attesa', partenza }
       : { tipo: 'non-risulta-partito', dalle: partenza };
   }

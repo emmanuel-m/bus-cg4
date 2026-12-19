@@ -70,16 +70,29 @@ test('lunedì: tre corse, tre righe', async () => {
   expect(f.tipi('15:35')).toContain('partito');
 });
 
-test('13:10 sempre in attesa: un solo «non partito» alle 13:15, riga non_visto, chiusa alle 14:55', async () => {
+test('13:10 sempre in attesa: un solo «non partito» alle 13:25 (15 min, R036), riga non_visto, chiusa alle 14:55', async () => {
   const scena: Scena = (h) => (h < '14:00' ? risp(attesa(T1310), attesa(T1410)) : normale(h));
   const f = finto('2026-12-15T13:00:00+01:00', scena);
   expect(await eseguiRitorno(f.dip)).toBe('finito');
   expect(f.tipi('13:10')).toEqual(['non-partito']);
   const np = f.inviati.find((i) => i.corsa === '13:10')!.eventi[0];
-  expect(np).toEqual({ tipo: 'non-partito', alle: '13:15' });
+  expect(np).toEqual({ tipo: 'non-partito', alle: '13:25' });
   expect(righeCsv(f)[1].startsWith('2026-12-15;13:10;si;non_visto;;')).toBe(true);
   // la finestra della 13:10 finisce all'arrivo (13:55) + 60: il giro non finisce prima delle 14:55
   expect(f.adesso().getTime()).toBeGreaterThanOrEqual(new Date('2026-12-15T14:55:00+01:00').getTime());
+});
+
+test('13:10 vista in viaggio solo alle 13:23 (come dal 14 al 18/12): niente «non partito»', async () => {
+  const scena: Scena = (h) => {
+    const c: unknown[] = [];
+    if (h < '13:23') c.push(attesa(T1310)); else if (h < '14:00') c.push(corsa(T1310, { prossima: 3, ritardo: -200 }));
+    if (h < '14:12') c.push(attesa(T1410)); else if (h < '15:05') c.push(corsa(T1410, { prossima: 8 }));
+    return risp(...c);
+  };
+  const f = finto('2026-12-15T13:00:00+01:00', scena);
+  expect(await eseguiRitorno(f.dip)).toBe('finito');
+  expect(f.tipi('13:10')).not.toContain('non-partito');
+  expect(f.tipi('13:10')).toContain('partito');
 });
 
 test('13:10 in forte ritardo mentre parte la 14:10: eventi separati per corsa', async () => {

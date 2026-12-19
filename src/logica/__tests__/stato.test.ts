@@ -1,5 +1,5 @@
 import orariJson from '../orari.json';
-import { calcolaVista } from '../stato';
+import { calcolaVista, MINUTI_NON_PARTITO_RITORNO } from '../stato';
 import { CorsaRT } from '../tempoReale';
 import { Orari } from '../tipi';
 
@@ -25,6 +25,14 @@ test('alle 07:16 ancora in attesa: non risulta partito', () => {
   expect(vista(roma('07:16'), corsa({ stato: 'PENDING', prossima: null }))).toEqual({
     tipo: 'non-risulta-partito', dalle: '07:10',
   });
+});
+
+test('con la soglia del ritorno (15 min): alle 07:24 ancora in attesa, alle 07:25 non risulta partito', () => {
+  const p = corsa({ stato: 'PENDING', prossima: null });
+  const v = (hhmm: string) =>
+    calcolaVista({ orari, corsa: p, vistaOggi: { ultimaInViaggio: null }, now: roma(hhmm), fermata: 9, minutiNonPartito: MINUTI_NON_PARTITO_RITORNO });
+  expect(v('07:24')).toEqual({ tipo: 'attesa', partenza: '07:10' });
+  expect(v('07:25')).toEqual({ tipo: 'non-risulta-partito', dalle: '07:10' });
 });
 
 test('in viaggio prima delle 07:10 con 5 minuti di anticipo: orario stimato alla fermata scelta', () => {

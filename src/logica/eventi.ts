@@ -35,7 +35,9 @@ export function statoIniziale(data: string): StatoControllo {
     erroriConsecutivi: 0, servizioGiuInviato: false, assentiConsecutivi: 0, conclusa: false };
 }
 
-export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: StatoControllo; eventi: EventoPush[] } {
+export function valutaFoto(
+  s: StatoControllo, f: Foto, orari: Orari, minutiNonPartito = MINUTI_NON_PARTITO,
+): { stato: StatoControllo; eventi: EventoPush[] } {
   const stato = { ...s };
   const eventi: EventoPush[] = [];
 
@@ -75,7 +77,7 @@ export function valutaFoto(s: StatoControllo, f: Foto, orari: Orari): { stato: S
     if (stato.assentiConsecutivi >= ASSENZE_PER_CONCLUDERE) stato.conclusa = true;
     return { stato, eventi };
   }
-  if (!stato.nonPartitoInviato && minuti >= minutiDa(orari.fermate[0].orario) + MINUTI_NON_PARTITO) {
+  if (!stato.nonPartitoInviato && minuti >= minutiDa(orari.fermate[0].orario) + minutiNonPartito) {
     stato.nonPartitoInviato = true;
     eventi.push({ tipo: 'non-partito', alle: hhmm });
   }
