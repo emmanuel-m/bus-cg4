@@ -11,3 +11,7 @@
 2026-12-18;13:10;si;si;13:18;-8,0;-2,5;;;-2,3;-2,0;-1,5;;-1,9;-2,3;-2,6;;-2,9;-1,9;-2,5;-1,5;;-4,1;-4,6;;-4,1;;0,0;6,3;51;ritardi alle fermate stimati con letture ogni minuto
 2026-12-18;14:10;si;si;14:17;-7,0;-4,5;;;-1,9;-1,2;0,0;-0,2;;-0,7;-0,8;;-1,4;0,3;0,2;;1,2;-0,7;-1,7;-1,2;-2,2;;1,5;4,7;61;ritardi alle fermate stimati con letture ogni minuto
 2026-12-18;15:35;si;si;16:24;-49,0;-4,0;;;;;;;;;;;;;;;;-4,0;;-4,3;-6,1;;0,0;6,5;68;ritardi alle fermate stimati con letture ogni minuto
+2026-12-21;13:00;si;si;13:19;-19,0;8,3;;;9,0;10,1;10,3;;10,0;9,7;;8,9;7,2;6,4;4,8;;3,6;2,4;1,6;;-0,8;;10,5;0,8;68;ritardi alle fermate stimati con letture ogni minuto
+2026-12-21;14:10;si;si;14:17;-7,0;4,2;;4,2;4,6;2,6;3,7;3,4;;3,2;2,8;;;0,3;0,3;;0,3;-1,8;-2,1;-2,1;-3,9;;4,6;3,9;58;segnale perso durante il viaggio, ritardi alle fermate stimati con letture ogni minuto
+2026-12-21;14:40;si;si;14:56;-16,0;2,7;;;4,6;5,2;5,3;;4,3;4,2;;3,8;;5,3;8,8;;9,1;7,0;6,5;;5,7;;9,1;0,0;70;ritardi alle fermate stimati con letture ogni minuto
+2026-12-21;15:35;si;non_visto;;;;;;;;;;;;;;;;;;;;;;;;;;132;ritardi alle fermate stimati con letture ogni minuto
