@@ -58,3 +58,13 @@
 {"ora":"2026-12-21T12:49:00.292Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":60,"prossima":16,"percentuale":84,"segnale":"2026-12-21T12:48:46Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
 {"ora":"2026-12-21T12:50:01.801Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":95,"prossima":16,"percentuale":85,"segnale":"2026-12-21T12:49:31Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
 {"ora":"2026-12-21T12:51:03.333Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":47,"prossima":18,"percentuale":89,"segnale":"2026-12-21T12:51:01Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:52:06.649Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-37,"prossima":18,"percentuale":92,"segnale":"2026-12-21T12:51:46Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:53:08.153Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-47,"prossima":18,"percentuale":93,"segnale":"2026-12-21T12:52:31Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:54:09.641Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-46,"prossima":18,"percentuale":96,"segnale":"2026-12-21T12:54:01Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:55:11.220Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-46,"prossima":18,"percentuale":96,"segnale":"2026-12-21T12:54:01Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:56:12.840Z","esito":"ok","corse":{"13:00":{"trip":"Csgf4_R_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-46,"prossima":18,"percentuale":96,"segnale":"2026-12-21T12:54:01Z","soppresse":[],"targa":"HF094GW"},"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:57:15.029Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:58:16.525Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T12:59:18.306Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T13:00:19.846Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null,"15:35":null}}
+{"ora":"2026-12-21T13:01:21.384Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null,"15:35":null}}
