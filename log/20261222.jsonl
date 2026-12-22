@@ -68,3 +68,6 @@
 {"ora":"2026-12-22T06:51:14.521Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-210,"prossima":12,"percentuale":89,"segnale":"2026-12-22T06:50:56Z","soppresse":[],"targa":"HF094GW"}}
 {"ora":"2026-12-22T06:52:16.984Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-250,"prossima":12,"percentuale":91,"segnale":"2026-12-22T06:51:41Z","soppresse":[],"targa":"HF094GW"}}
 {"ora":"2026-12-22T06:53:19.897Z","esito":"ok","corsa":{"trip":"Csgf4_A_SCOL_LU_VE_001","stato":"IN_SERVICE","ritardoSec":-284,"prossima":12,"percentuale":96,"segnale":"2026-12-22T06:53:11Z","soppresse":[],"targa":"HF094GW"}}
+{"ora":"2026-12-22T06:54:23.760Z","esito":"ok","corsa":null}
+{"ora":"2026-12-22T06:55:27.205Z","esito":"ok","corsa":null}
+{"ora":"2026-12-22T06:56:29.690Z","esito":"ok","corsa":null}
