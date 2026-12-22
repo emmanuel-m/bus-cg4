@@ -68,3 +68,13 @@
 {"ora":"2026-12-22T13:00:23.633Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
 {"ora":"2026-12-22T13:01:25.904Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
 {"ora":"2026-12-22T13:02:28.496Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:03:32.792Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:04:35.314Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:05:37.964Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:06:40.181Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:07:42.592Z","esito":"ok","corse":{"13:00":null,"14:10":null,"14:40":null}}
+{"ora":"2026-12-22T13:08:45.382Z","esito":"ok","corse":{"13:00":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"14:40":null}}
+{"ora":"2026-12-22T13:09:47.777Z","esito":"ok","corse":{"13:00":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"14:40":null}}
+{"ora":"2026-12-22T13:10:50.480Z","esito":"ok","corse":{"13:00":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"14:40":null}}
+{"ora":"2026-12-22T13:11:53.281Z","esito":"ok","corse":{"13:00":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"14:40":null}}
+{"ora":"2026-12-22T13:12:57.196Z","esito":"ok","corse":{"13:00":null,"14:10":{"trip":"Csgf4_R_SCOL_LU_VE_002","stato":"PENDING","ritardoSec":0,"prossima":null,"percentuale":null,"segnale":null,"soppresse":[],"targa":null},"14:40":null}}
