@@ -56,8 +56,8 @@ test('martedì: segue la 13:10 e la 14:10, una riga per corsa, non aspetta la 15
   expect(f.file['ritardi-cg4-ritorno.csv'].startsWith('﻿data;corsa;')).toBe(true);
   const righe = righeCsv(f);
   expect(righe).toHaveLength(3);
-  expect(righe[1].startsWith('2026-12-15;13:10;si;si;13:11;')).toBe(true);
-  expect(righe[2].startsWith('2026-12-15;14:10;si;si;14:12;')).toBe(true);
+  expect(righe[1].startsWith('2026-12-15;13:10;si;si;;;')).toBe(true);
+  expect(righe[2].startsWith('2026-12-15;14:10;si;si;;;')).toBe(true);
   expect(f.file['log/20261215-ritorno.fine']).toBeDefined();
   expect(f.commit.at(-1)).toBe('Ritardi CG4 ritorno 20261215: fine corse');
   // finisce poco dopo la chiusura della 14:10 (3 letture senza la corsa dalle 15:05), molto prima della 15:35
@@ -111,7 +111,7 @@ test('13:10 in forte ritardo mentre parte la 14:10: eventi separati per corsa', 
   const p1410 = f.inviati.find((i) => i.corsa === '14:10')!.eventi[0];
   expect(p1410).toMatchObject({ tipo: 'partito', alle: '14:12', ritardoSec: 0 });
   const righe = righeCsv(f);
-  expect(righe[1]).toContain('2026-12-15;13:10;si;si;13:11;');
+  expect(righe[1]).toContain('2026-12-15;13:10;si;si;;;');
   expect(righe[2]).toContain('2026-12-15;14:10;si;si;14:12;');
 });
 
@@ -218,7 +218,8 @@ test('risposte vere del ritorno: «partito» quando la corsa compare in viaggio,
   expect(f.tipi('13:10')[0]).toBe('partito');
   expect(f.tipi('13:10')).not.toContain('non-partito');
   const riga = righeCsv(f)[1];
-  expect(riga.startsWith('2026-12-22;13:10;si;si;13:14;')).toBe(true);
+  expect(riga.startsWith('2026-12-22;13:10;si;si;;;')).toBe(true);
+  expect(riga).toContain('visto in viaggio alle 13:14 verso la fermata');
   const salvate = grezze(f, 'log/20261222-ritorno-grezzo.jsonl');
   expect(salvate[0].risposta).toEqual(fixtureAttesa);
   expect(salvate[1].risposta).toEqual(fixtureInViaggio);
