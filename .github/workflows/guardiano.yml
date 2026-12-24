@@ -3,9 +3,9 @@
 # - Se è fermo lo rilancia, aspetta 10 minuti e riguarda; se è ancora fermo avvisa i telefoni.
 # - Quando ha dovuto intervenire il job finisce in errore apposta: così GitHub manda la mail.
 # - Nei giorni senza corse, e fuori dalla finestra, esce subito.
-# Avvii principali da cron-job.org (06:50 e 12:55 Roma, lun-ven); i cron qui sotto, uno per l'ora solare e uno per
-# quella legale, sono la riserva: l'avvio che cade un'ora prima è fuori finestra, quello un'ora dopo trova il
-# controllo in corso o finito.
+# Avvii veri da cron-job.org (06:50 e 12:55 Roma, lun-ven). I cron qui sotto, uno per l'ora solare e uno per quella
+# legale, sono una riserva debole: a dicembre 2026 GitHub li ha fatti partire con ore di ritardo. L'avvio che cade
+# un'ora prima è fuori finestra, quello un'ora dopo trova il controllo in corso o finito.
 name: Guardiano del controllo
 
 on:

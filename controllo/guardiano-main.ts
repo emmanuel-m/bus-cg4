@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 import { oraRoma } from '../src/logica/ora';
-import { eseguiGuardiano, Fascia } from './guardiano';
+import { eseguiGuardiano, Fascia, giroVivo } from './guardiano';
 import { ARGOMENTO, ARGOMENTO_RITORNO, credenzialiDaJson, inviaPush } from './push';
 
 const REPO = process.env.GITHUB_REPOSITORY ?? 'emmanuel-m/bus-cg4';
@@ -20,18 +20,6 @@ function gh(...args: string[]): string {
   }
 }
 
-// Solo per le letture: un singhiozzo di GitHub non deve fermare il guardiano.
-async function leggiGh<T>(lettura: () => T): Promise<T> {
-  for (let i = 0; ; i++) {
-    try {
-      return lettura();
-    } catch (e) {
-      if (i === 2) throw e;
-      await dormi(5000);
-    }
-  }
-}
-
 async function main() {
   const prova = process.argv.includes('--prova');
   const fascia: Fascia = process.argv.includes('--ritorno') ? 'ritorno' : 'mattina';
@@ -39,18 +27,18 @@ async function main() {
     {
       ora: () => new Date(),
       dormi,
-      leggi: (percorso) => leggiGh(() => {
+      leggi: async (percorso) => {
         try {
           return gh('api', `repos/${REPO}/contents/${percorso}?ref=main`, '-H', 'Accept: application/vnd.github.raw+json');
         } catch (e) {
           if (e instanceof Error && e.message.includes('HTTP 404')) return null;
           throw e;
         }
-      }),
-      inCorso: () => leggiGh(() => {
-        const giri = gh('run', 'list', '-R', REPO, '--workflow', 'controllo.yml', '--status', 'in_progress', '--limit', '5', '--json', 'databaseId');
-        return (JSON.parse(giri) as unknown[]).length > 0;
-      }),
+      },
+      inCorso: async (f) => {
+        const giri = gh('run', 'list', '-R', REPO, '--workflow', 'controllo.yml', '--status', 'in_progress', '--limit', '5', '--json', 'displayTitle');
+        return giroVivo((JSON.parse(giri) as { displayTitle: string }[]).map((g) => g.displayTitle), f);
+      },
       rilancia: async (f) => {
         gh('workflow', 'run', 'controllo.yml', '-R', REPO, '--ref', 'main', '-f', 'prova=false', '-f', `fascia=${f}`);
       },

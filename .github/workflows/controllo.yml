@@ -7,6 +7,8 @@
 # 06:30 e 12:45 Roma lun-ven, workflow_dispatch con prova=false e la fascia), perché il cron di GitHub può saltare:
 # questi orari restano di riserva.
 name: Controllo CG4
+# Il guardiano (controllo/guardiano.ts) riconosce i giri da questo nome: fascia, e «(prova)» per le prove.
+run-name: Controllo CG4 ${{ github.event.schedule == '0 12 1 * *' && 'mensile' || (inputs.fascia == 'ritorno' || github.event.schedule == '45 11 * * 1-5' || github.event.schedule == '45 10 * * 1-5') && 'ritorno' || 'mattina' }}${{ inputs.prova && ' (prova)' || '' }}
 
 on:
   schedule:

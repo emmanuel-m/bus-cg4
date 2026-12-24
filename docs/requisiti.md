@@ -299,8 +299,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R026 Avviso unico se il servizio non risponde
 - **Requisito:** se il controllo non riesce a leggere il tempo reale per 10 minuti di fila, manda una sola notifica:
-  le notifiche di oggi potrebbero mancare. Se il controllo stesso non parte o si ferma lo rilancia il guardiano
-  (R044), e solo se il rilancio non riesce i telefoni ricevono questo stesso avviso.
+  le notifiche di oggi potrebbero mancare. Se il controllo stesso è fermo quando il guardiano guarda, questo lo
+  rilancia (R044), e solo se il rilancio non riesce i telefoni ricevono questo stesso avviso.
 - **Perché:** il silenzio non deve sembrare «tutto bene».
 - **Scartato:** —
 - **Stato:** In funzione (03/12/2026). Decisione cambiata il 24/12/2026: prima, se il controllo non partiva, nessuna
@@ -312,7 +312,13 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   della fascia è in corso o ha già finito. Se è fermo lo rilancia, aspetta 10 minuti e riguarda. Ogni volta che ha
   dovuto rilanciarlo il job finisce in errore, così GitHub manda la mail. Solo se dopo l'attesa il controllo è ancora
   fermo, i telefoni ricevono una volta l'avviso di R026. Nei giorni senza corse e fuori dalla finestra (mattina
-  06:45–09:30; ritorno da 40 minuti prima della prima partenza a 60 dopo l'ultimo arrivo) esce senza fare nulla.
+  06:45–09:30; ritorno dalle 12:50 a 60 minuti dopo l'ultimo arrivo) esce senza fare nulla. Contano solo i giri veri
+  della stessa fascia, riconosciuti dal nome (`run-name` di `controllo.yml`). Se GitHub non risponde alle letture il
+  controllo si considera fermo.
+- **Limiti:** guarda una volta per fascia: un controllo che cade più tardi non viene rilanciato, e se cade dopo un
+  rilancio non arriva una seconda mail. Guardiano e controllo dipendono tutti e due da cron-job.org e dalla chiave
+  GitHub che usa: se il sito è fermo o la chiave è scaduta mancano entrambi, perché i cron di GitHub a dicembre 2026
+  sono partiti con ore di ritardo.
 - **Perché:** se il controllo non parte o cade a metà, sul telefono c'è solo silenzio, che sembra «tutto bene»; le
   mail di cron-job.org e di GitHub possono essere lette troppo tardi. Il rilancio alle 06:50 fa ancora in tempo.
 - **Scartato:** avvisare i telefoni a ogni intervento (allarme anche quando il rilancio risolve); solo la mail (chi

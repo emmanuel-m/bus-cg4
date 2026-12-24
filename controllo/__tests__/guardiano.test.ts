@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { EventoPush } from '../../src/logica/eventi';
 // Nei test gli orari sono quelli congelati in test/fixtures: il 22/12 il ritorno ha corse alle 13:10 e 14:10.
-import { DipGuardiano, eseguiGuardiano, Fascia } from '../guardiano';
+import { DipGuardiano, eseguiGuardiano, Fascia, giroVivo } from '../guardiano';
 
 // Orologio finto: «dormi» lo fa avanzare. inCorso risponde con i valori dati, uno per chiamata (l'ultimo si ripete).
 function finto(inizio: string, opz: { file?: Record<string, string>; inCorso?: boolean[]; rilanciaErr?: Error; inviaErr?: Error } = {}) {
@@ -115,7 +118,8 @@ describe('guardiano del controllo', () => {
     const m = finto(ALLE('22', '05:50'), { inCorso: [false, false], rilanciaErr: new Error('HTTP 403') });
     const r = await eseguiGuardiano(m.dip, 'mattina');
     expect(r.esito).toBe('fermo');
-    expect(m.passatiMin()).toBe(10);
+    expect(m.rilanci).toHaveLength(3); // ritenta: un errore passeggero di GitHub non deve costare la mattina
+    expect(Math.floor(m.passatiMin())).toBe(10);
     expect(m.inviati).toHaveLength(1);
     expect(r.righe.join('\n')).toContain('HTTP 403');
   });
@@ -133,6 +137,45 @@ describe('guardiano del controllo', () => {
     expect(r.righe.join('\n')).toContain('FCM 500');
   });
 
+  test('un errore passeggero nel rilancio: ritenta e basta', async () => {
+    const m = finto(ALLE('22', '05:50'), { inCorso: [false, true] });
+    let n = 0;
+    m.dip.rilancia = async () => { if (++n === 1) throw new Error('HTTP 502'); };
+    const r = await eseguiGuardiano(m.dip, 'mattina');
+    expect(n).toBe(2);
+    expect(r.righe.join('\n')).not.toContain('502');
+  });
+
+  test('GitHub non risponde alle letture: rilancia lo stesso e avvisa', async () => {
+    const m = finto(ALLE('22', '05:50'));
+    m.dip.leggi = async () => { throw new Error('HTTP 503 file'); };
+    m.dip.inCorso = async () => { throw new Error('HTTP 503 giri'); };
+    const r = await eseguiGuardiano(m.dip, 'mattina');
+    expect(r.esito).toBe('fermo');
+    expect(m.rilanci).toEqual(['mattina']);
+    expect(m.inviati).toHaveLength(1);
+    expect(r.righe.join('\n')).toContain('HTTP 503 giri');
+  });
+
+  test('guarda i giri della sua fascia', async () => {
+    const chieste: Fascia[] = [];
+    const m = finto(ALLE('22', '11:55'));
+    m.dip.inCorso = async (f) => { chieste.push(f); return true; };
+    await eseguiGuardiano(m.dip, 'ritorno');
+    expect(chieste).toEqual(['ritorno']);
+  });
+
+  test("dopo l'attesa la finestra è chiusa: nessun avviso ai telefoni, non serve più", async () => {
+    const m = finto(ALLE('22', '08:25'), { inCorso: [false, false] }); // 09:25 a Roma, poi 09:35
+    expect((await eseguiGuardiano(m.dip, 'mattina')).esito).toBe('fermo');
+    expect(m.inviati).toEqual([]);
+  });
+
+  test("ritorno prima dell'avvio previsto del controllo (12:45): fuori finestra", async () => {
+    const r = finto(ALLE('22', '11:40')); // 12:40 a Roma
+    expect((await eseguiGuardiano(r.dip, 'ritorno')).esito).toBe('fuori-finestra');
+  });
+
   test('prova in un giorno senza corse, controllo fermo: dice che cosa farebbe e non fa nulla', async () => {
     const m = finto(ALLE('24', '09:00'));
     const r = await eseguiGuardiano(m.dip, 'mattina', { prova: true });
@@ -146,5 +189,21 @@ describe('guardiano del controllo', () => {
   test('prova con il controllo in corso: lo dice', async () => {
     const m = finto(ALLE('24', '09:00'), { inCorso: [true] });
     expect((await eseguiGuardiano(m.dip, 'ritorno', { prova: true })).esito).toBe('in-corso');
+  });
+});
+
+describe('giroVivo', () => {
+  test("conta solo i giri veri della fascia: non l'altra fascia, non le prove, non il commit mensile", () => {
+    expect(giroVivo(['Controllo CG4 ritorno'], 'ritorno')).toBe(true);
+    expect(giroVivo(['Controllo CG4 mattina'], 'ritorno')).toBe(false);
+    expect(giroVivo(['Controllo CG4 ritorno (prova)', 'Controllo CG4 mensile'], 'ritorno')).toBe(false);
+    expect(giroVivo([], 'mattina')).toBe(false);
+  });
+
+  test('controllo.yml dà ai giri i nomi che il guardiano cerca', () => {
+    const yml = readFileSync(join(__dirname, '..', '..', '.github', 'workflows', 'controllo.yml'), 'utf8');
+    const nome = /^run-name: (.*)$/m.exec(yml)?.[1] ?? '';
+    expect(nome).toMatch(/^Controllo CG4 \$\{\{/);
+    for (const parte of ["'mattina'", "'ritorno'", "'mensile'", "' (prova)'", '45 11 * * 1-5', '45 10 * * 1-5']) expect(nome).toContain(parte);
   });
 });
