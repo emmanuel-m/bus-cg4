@@ -245,7 +245,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Requisito:** l'avvio principale è esterno: cron-job.org alle 06:30 ora di Roma, lunedì–venerdì, con una chiamata
   `workflow_dispatch` all'API di GitHub. I cron di GitHub (06:35 ora solare e legale) restano di riserva. Un solo
   controllo al giorno: chi parte dopo trova il segno di fine (`log/<data>.fine`) o aspetta per `concurrency`. Il
-  primo del mese un commit «Controllo attivo» impedisce che GitHub spenga i cron d'estate.
+  primo del mese un commit «Controllo attivo» impedisce che GitHub spenga i cron d'estate. Che il controllo sia
+  davvero partito lo guarda il guardiano (R044).
 - **Perché:** il 04/12/2026 il cron di GitHub non è partito affatto, e GitHub dichiara che può saltare.
 - **Scartato:** solo cron di GitHub; avvio dal PC di casa (che può essere spento).
 - **Stato:** In funzione (04/12/2026), provato con un giro di prova; primo giro vero da verificare il 07/12/2026. La
@@ -298,11 +299,27 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R026 Avviso unico se il servizio non risponde
 - **Requisito:** se il controllo non riesce a leggere il tempo reale per 10 minuti di fila, manda una sola notifica:
-  le notifiche di oggi potrebbero mancare. Se il controllo stesso non parte, nessuna notifica: l'app lo rende
-  evidente con l'ora dei dati (R014).
+  le notifiche di oggi potrebbero mancare. Se il controllo stesso non parte o si ferma lo rilancia il guardiano
+  (R044), e solo se il rilancio non riesce i telefoni ricevono questo stesso avviso.
 - **Perché:** il silenzio non deve sembrare «tutto bene».
 - **Scartato:** —
-- **Stato:** In funzione (03/12/2026).
+- **Stato:** In funzione (03/12/2026). Decisione cambiata il 24/12/2026: prima, se il controllo non partiva, nessuna
+  notifica (l'app lo rendeva evidente solo con l'ora dei dati, R014).
+
+### R044 Guardiano del controllo
+- **Requisito:** nei giorni con corse, alle 06:50 (mattina) e alle 12:55 (ritorno), un'Action
+  (`.github/workflows/guardiano.yml`, avviata da cron-job.org con i cron di GitHub di riserva) guarda se il controllo
+  della fascia è in corso o ha già finito. Se è fermo lo rilancia, aspetta 10 minuti e riguarda. Ogni volta che ha
+  dovuto rilanciarlo il job finisce in errore, così GitHub manda la mail. Solo se dopo l'attesa il controllo è ancora
+  fermo, i telefoni ricevono una volta l'avviso di R026. Nei giorni senza corse e fuori dalla finestra (mattina
+  06:45–09:30; ritorno da 40 minuti prima della prima partenza a 60 dopo l'ultimo arrivo) esce senza fare nulla.
+- **Perché:** se il controllo non parte o cade a metà, sul telefono c'è solo silenzio, che sembra «tutto bene»; le
+  mail di cron-job.org e di GitHub possono essere lette troppo tardi. Il rilancio alle 06:50 fa ancora in tempo.
+- **Scartato:** avvisare i telefoni a ogni intervento (allarme anche quando il rilancio risolve); solo la mail (chi
+  aspetta il bus non saprebbe nulla); un sorvegliante su un altro servizio (un conto e una chiave in più per un caso
+  raro: se è GitHub a essere fermo, è fermo anche il guardiano).
+- **Stato:** Deciso (24/12/2026). L'avviso riusa il messaggio «servizio giù», l'unico adatto che le app installate
+  conoscono: il titolo parla del tempo reale, non del controllo. Un testo apposta richiede una build dell'app.
 
 ### R027 Le notifiche sul telefono
 - **Requisito:** canale Android «Bus» con suono; un interruttore in Impostazioni per spegnerle su quel telefono; se il

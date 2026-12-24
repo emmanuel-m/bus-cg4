@@ -1,0 +1,63 @@
+# Guardiano del controllo (R044): 20 minuti dopo l'avvio della mattina e 10 dopo quello del ritorno guarda se il
+# controllo (controllo.yml) è in corso o ha già finito.
+# - Se è fermo lo rilancia, aspetta 10 minuti e riguarda; se è ancora fermo avvisa i telefoni.
+# - Quando ha dovuto intervenire il job finisce in errore apposta: così GitHub manda la mail.
+# - Nei giorni senza corse, e fuori dalla finestra, esce subito.
+# Avvii principali da cron-job.org (06:50 e 12:55 Roma, lun-ven); i cron qui sotto, uno per l'ora solare e uno per
+# quella legale, sono la riserva: l'avvio che cade un'ora prima è fuori finestra, quello un'ora dopo trova il
+# controllo in corso o finito.
+name: Guardiano del controllo
+
+on:
+  schedule:
+    - cron: '50 5 * * 1-5' # mattina, 06:50 ora solare
+    - cron: '50 4 * * 1-5' # mattina, 06:50 ora legale
+    - cron: '55 11 * * 1-5' # ritorno, 12:55 ora solare
+    - cron: '55 10 * * 1-5' # ritorno, 12:55 ora legale
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: 'A secco: dice che cosa farebbe, non rilancia e non avvisa'
+        type: boolean
+        default: true
+      fascia:
+        description: 'Mattina (andata) o ritorno (pomeriggio)'
+        type: choice
+        options: [mattina, ritorno]
+        default: mattina
+
+# Un guardiano alla volta: il secondo trova il controllo già rilanciato dal primo.
+concurrency:
+  group: guardiano
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # per rilanciare controllo.yml
+
+jobs:
+  guardiano:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.10.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Guardiano
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          EVENTO: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          FASCIA: ${{ inputs.fascia }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          OPZIONI=()
+          if [ "$FASCIA" = "ritorno" ] || [ "$SCHEDULE" = "55 11 * * 1-5" ] || [ "$SCHEDULE" = "55 10 * * 1-5" ]; then OPZIONI+=(--ritorno); fi
+          if [ "$EVENTO" = "workflow_dispatch" ] && [ "$PROVA" = "true" ]; then OPZIONI+=(--prova); fi
+          npx tsx controllo/guardiano-main.ts "${OPZIONI[@]}"

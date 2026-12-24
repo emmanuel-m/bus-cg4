@@ -35,7 +35,7 @@
 |---|---|
 | App (Expo, React Native Paper) | `src/app` (schermate), `src/components`, `src/dati` (scarico dei dati) |
 | Logica condivisa fra app e controllo | `src/logica` (orari, stato della corsa, eventi, testi), `src/notifiche` |
-| Controllo e notifiche | `controllo/`, avviato da `.github/workflows/controllo.yml` |
+| Controllo e notifiche | `controllo/`, avviato da `.github/workflows/controllo.yml` e sorvegliato da `.github/workflows/guardiano.yml` |
 | Attrezzi | `scripts/` (orari dal GTFS, controlli prima della build, copia dei ritardi) |
 
 ## Mappa dei documenti

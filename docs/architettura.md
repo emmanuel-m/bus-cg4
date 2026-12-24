@@ -25,6 +25,7 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 2. **Logica condivisa** (`src/logica`): funzioni pure, senza rete né file, usate sia dall'app sia dal controllo.
 3. **Controllo** (`controllo/`, `.github/workflows/controllo.yml`): gira su GitHub Actions ogni giorno di scuola,
    la mattina per l'andata e il pomeriggio per tutte le corse del ritorno, avviato da cron-job.org (R022).
+   Un guardiano (`.github/workflows/guardiano.yml`) lo rilancia se è fermo (R044).
 
 ## Moduli
 
@@ -78,9 +79,12 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | Modulo | Che cosa fa |
 |---|---|
 | `.github/workflows/controllo.yml` | avvii, fascia (`mattina`/`ritorno`), `concurrency`, segreto FCM, commit mensile (R021, R022) |
+| `.github/workflows/guardiano.yml` | guardiano del controllo: avvii alle 06:50 e alle 12:55, permesso di rilanciare `controllo.yml` (R044) |
 | `controllo/main.ts` | collega il controllo a rete, file e git; `--ritorno` per il pomeriggio |
 | `controllo/controllo.ts` | `eseguiControllo`: il ciclo della mattina, con le dipendenze iniettate per i test |
 | `controllo/ritorno.ts` | `eseguiRitorno`: il giro del pomeriggio, una finestra e uno stato per corsa del ritorno, un solo «servizio giù» per giro |
+| `controllo/guardiano.ts` | `eseguiGuardiano`: decide se il controllo è vivo, da rilanciare o da segnalare, con le dipendenze iniettate per i test |
+| `controllo/guardiano-main.ts` | collega il guardiano a GitHub (`gh`) e alle notifiche; errore d'uscita quando è intervenuto |
 | `controllo/push.ts` | manda un messaggio FCM per evento, all'argomento del mattino o del ritorno (R023, R032) |
 | `controllo/prova-push.ts` | manda un evento finto a tutti i telefoni iscritti, per le prove |
 | `.github/workflows/orari.yml` | sentinella degli orari: ogni notte rigenera gli orari dal GTFS in vigore, li controlla, li mette in `main` e apre una issue; preavviso per i GTFS in arrivo (R043) |
