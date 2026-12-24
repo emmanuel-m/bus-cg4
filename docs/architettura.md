@@ -118,7 +118,8 @@ risposte vere del servizio salvate in `test/fixtures/`. Quelle risposte sono del
 orari congelati di quel giorno (`test/fixtures/orari-20261203.json`, collegati al posto di `orari.json` da
 `moduleNameMapper` in `package.json`; per il ritorno `test/fixtures/orari-ritorno-20261214.json`);
 `src/logica/__tests__/orari-in-vigore.test.ts` controlla i file veri. Il controllo si prova
-senza rete, con dipendenze finte.
+senza rete, con dipendenze finte. Per il ritorno ci sono due risposte vere del 22/12 (`corse-ritorno-attesa.json`,
+`corse-ritorno-in-viaggio.json`), prese dal log delle risposte originali (R042).
 L'hook `useCorsa` e le schermate si verificano a mano sull'emulatore.
 `src/__tests__/documenti.test.ts` controlla i legami fra documenti e codice: questo documento nomina ogni modulo,
 i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requisiti.md`.

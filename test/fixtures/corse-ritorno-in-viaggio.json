@@ -1,0 +1,118 @@
+{
+ "aggiornato": "2026-12-22T12:14:28.316Z",
+ "corse": [
+  {
+   "trip": "Csgf4_R_SCOL_LU_VE_001",
+   "linea": "UdR4Schiaffini_Csgf4",
+   "stato": "IN_SERVICE",
+   "ritardo": 452,
+   "prossima": 2,
+   "percentuale": 11,
+   "segnale": "2026-12-22T12:14:05Z",
+   "fermate": [
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null
+    ]
+   ],
+   "soppresse": [],
+   "targa": "GF791EW"
+  }
+ ]
+}

@@ -1,4 +1,6 @@
 // Giro del pomeriggio: tutte le corse del ritorno del giorno (orari congelati del 14/12, vedi package.json).
+import fixtureAttesa from '../../test/fixtures/corse-ritorno-attesa.json';
+import fixtureInViaggio from '../../test/fixtures/corse-ritorno-in-viaggio.json';
 import { EventoPush } from '../../src/logica/eventi';
 import { DipendenzeRitorno, eseguiRitorno } from '../ritorno';
 
@@ -205,4 +207,19 @@ test('prova: salva anche le tre risposte originali', async () => {
   const f = finto('2026-12-12T10:00:00+01:00', normale);
   await eseguiRitorno(f.dip, { prova: true });
   expect(grezze(f, 'log/prova-ritorno-grezzo.jsonl')).toHaveLength(3);
+});
+
+// Risposte vere del tempo reale, salvate dal controllo il 22/12/2026 (R042) e tenute in test/fixtures: la prima corsa
+// in attesa alle 12:57 e in viaggio alle 13:14, già oltre la fermata 2 e senza orari alle fermate.
+test('risposte vere del ritorno: «partito» quando la corsa compare in viaggio, nessun «non visto partire»', async () => {
+  const f = finto('2026-12-22T12:57:00+01:00', (h) => (h < '13:14' ? fixtureAttesa : h < '14:00' ? fixtureInViaggio : risp()));
+  expect(await eseguiRitorno(f.dip)).toBe('finito');
+  // La stessa risposta ripetuta per 45 minuti fa nascere anche «ritardo» e «posizione»: qui conta solo la partenza.
+  expect(f.tipi('13:10')[0]).toBe('partito');
+  expect(f.tipi('13:10')).not.toContain('non-partito');
+  const riga = righeCsv(f)[1];
+  expect(riga.startsWith('2026-12-22;13:10;si;si;13:14;')).toBe(true);
+  const salvate = grezze(f, 'log/20261222-ritorno-grezzo.jsonl');
+  expect(salvate[0].risposta).toEqual(fixtureAttesa);
+  expect(salvate[1].risposta).toEqual(fixtureInViaggio);
 });
