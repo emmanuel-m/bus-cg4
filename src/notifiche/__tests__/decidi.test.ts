@@ -75,6 +75,58 @@ test('partito: confronto con orario del capolinea (07:10)', () => {
   expect(titolo('07:13')).toBe('Partito dal capolinea alle 07:13, 3 min in ritardo');
 });
 
+describe('partito visto già oltre le prime fermate (prossima ≥ 2): «Bus in viaggio»', () => {
+  // senza secondo argomento la prossima fermata è la 3; 'assente' = messaggio del controllo di prima della 1.3.0
+  const visto = (ritardoSec: number | null, prossima: number | null | 'assente' = 3): EventoPush =>
+    ({ tipo: 'partito', alle: '07:12', ritardoSec, ...(prossima === 'assente' ? {} : { prossima }) });
+
+  test('scarto dal ritardo dichiarato, non dall\'ora di osservazione', () => {
+    expect(decidi(msg(visto(-279)), ctx())).toEqual({
+      id: '20261203:partito',
+      titolo: 'Bus in viaggio, 5 min in anticipo',
+      testo: 'Visto alle 07:12 verso Via Riccardo Lombardi (Cecchina). A Via Nettunense (La Nave) verso le 07:48.',
+    });
+    expect(decidi(msg(visto(120)), ctx())?.titolo).toBe('Bus in viaggio, 2 min in ritardo');
+    expect(decidi(msg(visto(20)), ctx())?.titolo).toBe('Bus in viaggio, in orario');
+  });
+
+  test('senza ritardo noto: niente scarto e niente orario stimato', () => {
+    expect(decidi(msg(visto(null)), ctx())).toMatchObject({
+      titolo: 'Bus in viaggio',
+      testo: 'Visto alle 07:12 verso Via Riccardo Lombardi (Cecchina). A Via Nettunense (La Nave): orario stimato non disponibile.',
+    });
+  });
+
+  test('fermata scelta già superata', () => {
+    expect(decidi(msg(visto(-279)), ctx({ fermata: 1 }))?.testo).toBe(
+      'Visto alle 07:12 verso Via Riccardo Lombardi (Cecchina), già oltre la tua fermata.',
+    );
+  });
+
+  test('senza fermata scelta: invito a sceglierla', () => {
+    expect(decidi(msg(visto(-279)), ctx({ fermata: null }))?.testo).toBe(
+      'Visto alle 07:12 verso Via Riccardo Lombardi (Cecchina). Scegli la tua fermata nell\'app per sapere quando arriva',
+    );
+  });
+
+  test('prossima 0, 1, nulla o assente: resta «Partito dal capolinea alle…»', () => {
+    for (const p of [0, 1, null, 'assente'] as const) {
+      expect(decidi(msg(visto(0, p)), ctx())).toMatchObject({
+        titolo: 'Partito dal capolinea alle 07:12, 2 min in ritardo', testo: 'A Via Nettunense (La Nave) verso le 07:53',
+      });
+    }
+  });
+
+  test('una volta sola al giorno, qualunque forma abbia', () => {
+    expect(decidi(msg(visto(-279)), ctx({ giaMostrate: ['20261203:partito'] }))).toBeNull();
+  });
+
+  test('il messaggio con il campo «prossima» si legge, come quello senza (telefoni con la 1.2.0)', () => {
+    expect(leggiMessaggio({ msg: JSON.stringify(msg(visto(-279))) })?.evento).toMatchObject({ tipo: 'partito', prossima: 3 });
+    expect(leggiMessaggio({ msg: JSON.stringify(msg(visto(-279, 'assente'))) })?.evento).toMatchObject({ tipo: 'partito' });
+  });
+});
+
 describe('ritorno', () => {
   // martedì 15/12/2026; orari del ritorno congelati del 14/12 (vedi package.json)
   const rit = (evento: EventoPush, corsa: string | null = '14:10', data = '20261215') => ({ v: 1, data, ritorno: true as const, corsa, evento });
@@ -86,6 +138,14 @@ describe('ritorno', () => {
       id: '20261215:ritorno:14:10:partito',
       titolo: 'Ritorno: partito dal liceo alle 14:11, 1 min in ritardo',
       testo: 'A Via Olivella (Ospedale) verso le 14:52',
+    });
+  });
+
+  test('visto in viaggio oltre le prime fermate: «Ritorno: bus in viaggio»', () => {
+    expect(decidi(rit({ tipo: 'partito', alle: '14:23', ritardoSec: -240, prossima: 3 }), ctxR())).toEqual({
+      id: '20261215:ritorno:14:10:partito',
+      titolo: 'Ritorno: bus in viaggio, 4 min in anticipo',
+      testo: 'Visto alle 14:23 verso Via Nettunense / Via Amendola. A Via Olivella (Ospedale) verso le 14:47.',
     });
   });
 

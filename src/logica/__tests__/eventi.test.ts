@@ -25,7 +25,7 @@ const tipi = (e: EventoPush[]) => e.map((x) => x.tipo);
 
 test('primo IN_SERVICE alle 07:04: «partito» una volta sola', () => {
   const { eventi } = giro([ok('07:03', corsa({ stato: 'PENDING', prossima: null })), ok('07:04', corsa({ prossima: 1, ritardoSec: -360 })), ok('07:05', corsa({ prossima: 1 }))]);
-  expect(eventi[1]).toContainEqual({ tipo: 'partito', alle: '07:04', ritardoSec: -360 });
+  expect(eventi[1]).toContainEqual({ tipo: 'partito', alle: '07:04', ritardoSec: -360, prossima: 1 });
   expect(tipi(eventi[2])).not.toContain('partito');
 });
 
@@ -99,6 +99,11 @@ test('sparita per 3 foto di fila dopo il viaggio: conclusa', () => {
 
 test('in viaggio senza ritardo noto: «partito» senza ritardo e nessun evento ritardo', () => {
   const { eventi } = giro([ok('07:10', corsa({ prossima: 1, ritardoSec: null }))]);
-  expect(eventi[0]).toContainEqual({ tipo: 'partito', alle: '07:10', ritardoSec: null });
+  expect(eventi[0]).toContainEqual({ tipo: 'partito', alle: '07:10', ritardoSec: null, prossima: 1 });
   expect(tipi(eventi[0])).not.toContain('ritardo');
+});
+
+test('«partito» porta la prossima fermata della prima lettura in viaggio', () => {
+  const { eventi } = giro([ok('07:12', corsa({ prossima: 3, ritardoSec: -279 }))]);
+  expect(eventi[0]).toContainEqual({ tipo: 'partito', alle: '07:12', ritardoSec: -279, prossima: 3 });
 });

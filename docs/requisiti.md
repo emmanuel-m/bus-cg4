@@ -240,7 +240,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R024 Quali notifiche e quando
 - **Requisito:** quattro avvisi:
-  - **partito**, alla prima lettura in viaggio;
+  - **partito**, alla prima lettura in viaggio (con il testo «Bus in viaggio» se il bus è già oltre le prime
+    fermate, R025);
   - **non risulta partito**, se alle 07:15 la corsa è ancora in attesa o assente;
   - **in ritardo**, quando il ritardo arrotondato al minuto arriva a 5 minuti (da 4 min 30 s, nello stesso
     momento in cui l'app scrive «In ritardo», R011), ripetuto solo se cresce di altri 5;
@@ -260,8 +261,17 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   minuto.
 - **Perché:** il bus passa spesso in anticipo; chi aspetta vuole saperlo appena parte.
 - **Scartato:** una notifica separata solo per l'anticipo (due notifiche per lo stesso fatto).
+  Se alla prima lettura in viaggio il bus è già oltre le prime fermate (la prossima fermata è la terza o una
+  successiva), l'ora della lettura non è l'ora di partenza. Allora la notifica non la afferma: «Bus in viaggio, N min
+  in anticipo / N min in ritardo / in orario», con lo scarto preso dal ritardo dichiarato dal servizio, e sotto «Visto
+  alle HH:MM verso {fermata}. A {fermata scelta} verso le HH:MM.» (oppure «…, già oltre la tua fermata.»).
+- **Perché (1.3.0):** dai log il tempo reale mostra il bus quasi sempre già in viaggio: il 10/12/2026 è comparso
+  alle 07:12 verso la quarta fermata con 4,6 minuti di anticipo, e la notifica diceva «Partito dal capolinea alle
+  07:12, 2 min in ritardo». Al ritorno succede ogni giorno (R036).
+- **Scartato (1.3.0):** stimare l'ora di partenza da orario programmato e scarto (un dato ricavato, mai osservato).
 - **Stato:** In funzione dalla versione 1.0.1 (04/12/2026). Cambia una decisione del 03/12/2026, che rimandava ogni
-  avviso sull'anticipo.
+  avviso sull'anticipo. «Bus in viaggio»: deciso il 24/12/2026, dalla 1.3.0; il controllo manda la prossima fermata
+  nel messaggio di partenza, e i telefoni con la 1.2.0 continuano a mostrare «Partito … alle …».
 
 ### R026 Avviso unico se il servizio non risponde
 - **Requisito:** se il controllo non riesce a leggere il tempo reale per 10 minuti di fila, manda una sola notifica:
@@ -296,7 +306,11 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Perché:** si apre in Excel italiano; il ritardo a tutte le fermate evita di indicare nel repo pubblico la fermata
   di qualcuno.
 - **Scartato:** solo la fermata della famiglia.
-- **Stato:** In funzione (03/12/2026).
+- **Stato:** In funzione (03/12/2026). Dalla 1.3.0 (24/12/2026), se alla prima lettura in viaggio il bus è già
+  oltre le prime fermate (R025), `partenza_osservata` e `anticipo_partenza_min` restano vuote e la nota dice «visto
+  in viaggio alle HH:MM verso la fermata N»; `ritardo_partenza_min` resta il ritardo dichiarato a quella lettura.
+  Vale anche per il file del ritorno (R038). Le righe già scritte non si riscrivono: fino al 24/12/2026 quelle due
+  colonne possono contenere l'ora della prima lettura in viaggio invece della partenza.
 
 ### R030 Copia del file dei ritardi su Drive
 - **Requisito:** l'attività pianificata «Bus CG4 - copia ritardi» del PC, alle 17:50 o appena possibile, aggiorna il
@@ -353,7 +367,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R036 Notifiche del ritorno
 - **Requisito:** per la corsa del ritorno scelta per oggi il telefono mostra «Ritorno: partito dal liceo alle
-  {hh:mm}, {scarto}» (con l'orario stimato alla fermata del ritorno), «Ritorno: bus in ritardo di N min», «Ritorno:
+  {hh:mm}, {scarto}» (con l'orario stimato alla fermata del ritorno; «Ritorno: bus in viaggio, {scarto}» quando il
+  bus è visto già oltre le prime fermate, cioè quasi sempre, R025), «Ritorno: bus in ritardo di N min», «Ritorno:
   il bus sta arrivando» e il «servizio giù». Se 15 minuti dopo la partenza programmata la corsa non risulta in
   viaggio: «Ritorno: il tempo reale non vede partire il bus delle {partenza}» / «Può viaggiare senza segnale: chiedete a
   chi è sul bus». Nella scheda Ritorno lo stesso caso si intitola «Il tempo reale non lo vede partire».

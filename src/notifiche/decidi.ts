@@ -2,7 +2,7 @@
 // I messaggi del ritorno (argomento cg4-ritorno) portano l'ora di partenza della corsa: si mostrano solo per la corsa
 // scelta oggi nell'orario settimanale del ritorno, con la fermata del ritorno.
 import { giornoSettimana } from '../logica/calendario';
-import { EventoPush, PASSO_RITARDO_MIN } from '../logica/eventi';
+import { EventoPush, PASSO_RITARDO_MIN, vistoInViaggio } from '../logica/eventi';
 import orariJson from '../logica/orari.json';
 import { hhmmDa, minutiDa, minutiRitardo } from '../logica/ora';
 import { corsaPerPartenza, corseRitorno, stessaCorsa } from '../logica/ritorno';
@@ -50,7 +50,24 @@ function testoDi(m: MessaggioPush, fermata: number | null, o: Orari | null, v: V
   // «Ritorno: il bus…» al ritorno, «Il bus…» all'andata.
   const titolo = (s: string) => (v.prefisso ? v.prefisso + s : maiuscola(s));
   switch (e.tipo) {
-    case 'partito':
+    case 'partito': {
+      if (vistoInViaggio(e.prossima)) {
+        // Visto già oltre le prime fermate: l'ora della lettura non è l'ora di partenza, quindi niente «partito alle».
+        const min = e.ritardoSec === null ? null : minutiRitardo(e.ritardoSec);
+        const scostamento = min === null ? '' : min > 0 ? `, ${min} min in ritardo` : min < 0 ? `, ${-min} min in anticipo` : ', in orario';
+        const visto = `Visto alle ${e.alle} verso ${o ? nome(o, e.prossima) : `la fermata ${e.prossima}`}`;
+        return {
+          chiave: 'partito',
+          titolo: titolo(`bus in viaggio${scostamento}`),
+          testo: !o
+            ? `${visto}. Orario stimato non disponibile`
+            : f === null
+              ? `${visto}. Scegli ${v.sceglifermata} nell'app per sapere quando arriva`
+              : e.prossima > f
+                ? `${visto}, già oltre la tua fermata.`
+                : `${visto}. ${maiuscola(quando(o, f, e.ritardoSec))}.`,
+        };
+      }
       return {
         chiave: 'partito',
         titolo: titolo(`partito ${v.da} alle ${e.alle}, ${scarto(partenza, e.alle)}`),
@@ -60,6 +77,7 @@ function testoDi(m: MessaggioPush, fermata: number | null, o: Orari | null, v: V
             ? `Scegli ${v.sceglifermata} nell'app per sapere quando arriva`
             : maiuscola(quando(o, f, e.ritardoSec)),
       };
+    }
     case 'non-partito':
       if (v.prefisso) {
         return {

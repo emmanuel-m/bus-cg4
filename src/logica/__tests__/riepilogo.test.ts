@@ -97,3 +97,17 @@ describe('più corse al giorno (ritorno)', () => {
     expect(dopo[2].startsWith('2026-12-14;14:10;si;non_visto;')).toBe(true);
   });
 });
+
+test('bus visto già oltre le prime fermate: nessuna partenza osservata, lo dice la nota', () => {
+  const foto = [ok('07:05', corsa({ stato: 'PENDING', prossima: null })), ok('07:12', corsa({ prossima: 3, ritardoSec: -279 })), ok('07:30', null)];
+  const r = rigaGiornaliera(foto, orari, '20261203');
+  expect(r).toMatchObject({ partito: 'si', partenzaOsservata: null, anticipoPartenzaMin: null, ritardoPartenzaMin: -4.6 });
+  expect(r.note).toContain('visto in viaggio alle 07:12 verso la fermata 3');
+  expect(formattaRiga(r).split(';').slice(2, 6)).toEqual(['si', '', '', '-4,6']);
+});
+
+test('bus visto alla prima fermata: la partenza osservata resta', () => {
+  const r = rigaGiornaliera([ok('07:12', corsa({ prossima: 1, ritardoSec: 100 }))], orari, '20261203');
+  expect(r).toMatchObject({ partenzaOsservata: '07:12', anticipoPartenzaMin: -2 });
+  expect(r.note).not.toContain('visto in viaggio');
+});

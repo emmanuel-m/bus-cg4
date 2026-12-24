@@ -1,7 +1,7 @@
 // Riga giornaliera del file dei ritardi (ritardi-cg4.csv), ricavata dalle foto della mattina; per il ritorno
 // (ritardi-cg4-ritorno.csv) una riga per corsa, con la colonna `corsa` (ora di partenza) dopo la data.
 // Il ritardo è registrato per tutte le fermate, così il file non indica la fermata di nessuno.
-import { Foto } from './eventi';
+import { Foto, vistoInViaggio } from './eventi';
 import { minutiDa, oraRoma } from './ora';
 import { Orari } from './tipi';
 
@@ -10,7 +10,7 @@ export type RigaRitardi = {
   corsa?: string; // HH:MM di partenza, solo per il ritorno
   corsaNelCalendario: boolean;
   partito: 'si' | 'no' | 'non_visto' | 'sconosciuto';
-  partenzaOsservata: string | null; // HH:MM della prima foto in viaggio
+  partenzaOsservata: string | null; // HH:MM della prima foto in viaggio, se il bus era ancora alle prime fermate
   anticipoPartenzaMin: number | null; // orario di partenza - partenza osservata (positivo = partito prima)
   ritardoPartenzaMin: number | null; // ritardo dichiarato dal servizio alla prima foto in viaggio
   ritardiFermate: (number | null)[]; // ritardo (min) all'ultima foto con quella fermata come prossima
@@ -49,7 +49,11 @@ export function rigaGiornaliera(
   if (perso) note.push('segnale perso durante il viaggio');
   note.push('ritardi alle fermate stimati con letture ogni minuto');
 
-  const partenza = prima ? oraRoma(new Date(prima.ora)) : null;
+  // Prima lettura in viaggio già oltre le prime fermate: l'ora della lettura non è una partenza osservata (R029).
+  const vista = prima ? oraRoma(new Date(prima.ora)) : null;
+  const tardi = prima ? vistoInViaggio(prima.corsa!.prossima) : false;
+  if (vista && tardi) note.unshift(`visto in viaggio alle ${vista.hhmm} verso la fermata ${prima.corsa!.prossima}`);
+  const partenza = tardi ? null : vista;
   return {
     data,
     ...(opz.corsa !== undefined ? { corsa: opz.corsa } : {}),

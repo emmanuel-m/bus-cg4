@@ -20,7 +20,8 @@ export type StatoControllo = {
 };
 
 export type EventoPush =
-  | { tipo: 'partito'; alle: string; ritardoSec: number | null }
+  // prossima: la prossima fermata alla prima lettura in viaggio (dalla 1.3.0; i telefoni con la 1.2.0 la ignorano).
+  | { tipo: 'partito'; alle: string; ritardoSec: number | null; prossima?: number | null }
   | { tipo: 'non-partito'; alle: string }
   | { tipo: 'ritardo'; ritardoSec: number; prossima: number }
   | { tipo: 'posizione'; prossima: number; ritardoSec: number | null }
@@ -28,6 +29,12 @@ export type EventoPush =
 
 export const ERRORI_SERVIZIO_GIU = 10;
 export const PASSO_RITARDO_MIN = 5;
+// La partenza è osservata solo se alla prima lettura in viaggio la prossima fermata è al più questa (o non si sa):
+// oltre, il bus è stato visto quando era già in viaggio, e l'ora della lettura non è l'ora di partenza (R025).
+export const PROSSIMA_MAX_PARTENZA = 1;
+export const vistoInViaggio = (prossima: number | null | undefined): prossima is number =>
+  typeof prossima === 'number' && prossima > PROSSIMA_MAX_PARTENZA;
+
 export const ASSENZE_PER_CONCLUDERE = 3; // una risposta vuota isolata non chiude la corsa
 
 export function statoIniziale(data: string): StatoControllo {
@@ -57,7 +64,7 @@ export function valutaFoto(
     stato.assentiConsecutivi = 0;
     if (!stato.partitoAlle) {
       stato.partitoAlle = f.ora;
-      eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec });
+      eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec, prossima: c.prossima });
     }
     const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, minutiRitardo(c.ritardoSec)) / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
     if (c.ritardoSec !== null && soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
