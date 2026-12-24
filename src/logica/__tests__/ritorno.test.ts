@@ -43,13 +43,23 @@ test('giornoSettimana', () => {
   expect(giornoSettimana('20261213')).toBe(0);
 });
 
-test('giornoRitorno: oggi se ci sono corse, anche dopo l\'ultima; altrimenti il prossimo giorno con corse', () => {
-  const g = giornoRitorno(corseRitorno, new Date('2026-12-15T16:00:00+01:00'));
+test('giornoRitorno: oggi finché non è passata un\'ora dall\'arrivo dell\'ultima corsa, poi il prossimo giorno con corse', () => {
+  // martedì 15/12: ultima corsa 14:10, arrivo programmato 15:00
+  const g = giornoRitorno(corseRitorno, new Date('2026-12-15T15:59:00+01:00'));
   expect(g).toMatchObject({ data: '20261215', etichetta: 'oggi' });
   expect(g!.corse.map(partenzaDi)).toEqual(['13:10', '14:10']);
+  expect(giornoRitorno(corseRitorno, new Date('2026-12-15T16:01:00+01:00'))).toMatchObject({ data: '20261216', etichetta: 'domani' });
+  // venerdì 18/12: ultima corsa 15:35, arrivo 16:40
+  expect(giornoRitorno(corseRitorno, new Date('2026-12-18T17:39:00+01:00'))?.data).toBe('20261218');
+  expect(giornoRitorno(corseRitorno, new Date('2026-12-18T17:41:00+01:00'))).toMatchObject({ data: '20261221', etichetta: 'lunedì 21 dicembre' });
+});
+
+test('giornoRitorno: un giorno senza corse mostra il prossimo; finito il calendario, null', () => {
   const sab = giornoRitorno(corseRitorno, new Date('2026-12-12T10:00:00+01:00'));
   expect(sab).toMatchObject({ data: '20261214', etichetta: 'lunedì 14 dicembre' });
   expect(sab!.corse.map(partenzaDi)).toEqual(['13:10', '14:10', '15:35']);
-  expect(giornoRitorno(corseRitorno, new Date('2026-12-18T20:00:00+01:00'))?.data).toBe('20261218');
+  // 8/6/2027, ultimo giorno del calendario: ultima corsa in arrivo alle 15:00
+  expect(giornoRitorno(corseRitorno, new Date('2027-06-08T15:59:00+02:00'))?.data).toBe('20270608');
+  expect(giornoRitorno(corseRitorno, new Date('2027-06-08T16:01:00+02:00'))).toBeNull();
   expect(giornoRitorno(corseRitorno, new Date('2027-07-01T10:00:00+02:00'))).toBeNull();
 });

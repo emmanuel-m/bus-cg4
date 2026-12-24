@@ -39,9 +39,15 @@ export function corseNelGiornoDellaSettimana(corse: Orari[], giorno: number): st
   return corse.filter((o) => o.giorni.some((d) => giornoSettimana(d) === giorno)).map(partenzaDi);
 }
 
-// Il giorno da mostrare nella scheda Ritorno: oggi se ha corse (anche dopo l'ultima), altrimenti il prossimo con corse.
+// Dopo quanti minuti dall'arrivo programmato dell'ultima corsa la giornata è finita (la finestra del controllo, R038).
+export const MINUTI_DOPO_ULTIMA_CORSA = 60;
+
+// Il giorno da mostrare nella scheda Ritorno: oggi se ha corse e non è passata un'ora dall'arrivo dell'ultima,
+// altrimenti il prossimo giorno con corse.
 export function giornoRitorno(corse: Orari[], now: Date): { data: string; etichetta: string; corse: Orari[] } | null {
-  const oggi = oraRoma(now).data;
-  const data = corse.flatMap((o) => o.giorni).filter((g) => g >= oggi).sort()[0];
+  const { data: oggi, minuti } = oraRoma(now);
+  const arrivi = corseDelGiorno(corse, oggi).map((o) => minutiDa(o.fermate[o.fermate.length - 1].orario));
+  const finita = arrivi.length > 0 && minuti > Math.max(...arrivi) + MINUTI_DOPO_ULTIMA_CORSA;
+  const data = corse.flatMap((o) => o.giorni).filter((g) => (finita ? g > oggi : g >= oggi)).sort()[0];
   return data ? { data, etichetta: etichetta(data, oggi), corse: corseDelGiorno(corse, data) } : null;
 }

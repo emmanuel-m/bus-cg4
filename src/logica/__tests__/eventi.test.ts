@@ -107,3 +107,19 @@ test('«partito» porta la prossima fermata della prima lettura in viaggio', () 
   const { eventi } = giro([ok('07:12', corsa({ prossima: 3, ritardoSec: -279 }))]);
   expect(eventi[0]).toContainEqual({ tipo: 'partito', alle: '07:12', ritardoSec: -279, prossima: 3 });
 });
+
+test('visto già in viaggio e in ritardo: lo dice «partito», niente «ritardo» doppio finché non cresce di altri 5 min', () => {
+  const { eventi } = giro([
+    ok('07:30', corsa({ prossima: 3, ritardoSec: 300 })),
+    ok('07:31', corsa({ prossima: 3, ritardoSec: 330 })),
+    ok('07:32', corsa({ prossima: 3, ritardoSec: 610 })),
+  ]);
+  expect(tipi(eventi[0])).toEqual(['partito', 'posizione']);
+  expect(tipi(eventi[1])).toEqual([]);
+  expect(tipi(eventi[2])).toEqual(['ritardo']);
+});
+
+test('visto partire dal capolinea già in ritardo: «partito» e «ritardo», come prima', () => {
+  const { eventi } = giro([ok('07:16', corsa({ prossima: 1, ritardoSec: 300 }))]);
+  expect(tipi(eventi[0])).toEqual(['partito', 'ritardo', 'posizione']);
+});

@@ -62,11 +62,14 @@ export function valutaFoto(
   const { hhmm, minuti } = oraRoma(new Date(f.ora));
   if (c?.stato === 'IN_SERVICE') {
     stato.assentiConsecutivi = 0;
+    const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, minutiRitardo(c.ritardoSec)) / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
     if (!stato.partitoAlle) {
       stato.partitoAlle = f.ora;
       eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec, prossima: c.prossima });
+      // Visto già in viaggio: la notifica «Bus in viaggio, N min in ritardo» dice già il ritardo di adesso, quindi
+      // «in ritardo» parte solo se cresce ancora (R024: niente avvisi doppi).
+      if (vistoInViaggio(c.prossima)) stato.ultimaSogliaRitardo = Math.max(stato.ultimaSogliaRitardo, soglia);
     }
-    const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, minutiRitardo(c.ritardoSec)) / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
     if (c.ritardoSec !== null && soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
       stato.ultimaSogliaRitardo = soglia;
       eventi.push({ tipo: 'ritardo', ritardoSec: c.ritardoSec, prossima: c.prossima ?? 0 });

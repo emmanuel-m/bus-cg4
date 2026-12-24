@@ -258,17 +258,17 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 ### R025 La notifica di partenza dice l'anticipo o il ritardo
 - **Requisito:** la notifica di partenza dice a che ora il bus è partito dal capolinea e di quanto rispetto alle 07:10:
   «Partito dal capolinea alle HH:MM, N min in anticipo / N min in ritardo / in orario». La precisione è di circa un
-  minuto.
-- **Perché:** il bus passa spesso in anticipo; chi aspetta vuole saperlo appena parte.
-- **Scartato:** una notifica separata solo per l'anticipo (due notifiche per lo stesso fatto).
-  Se alla prima lettura in viaggio il bus è già oltre le prime fermate (la prossima fermata è la terza o una
-  successiva), l'ora della lettura non è l'ora di partenza. Allora la notifica non la afferma: «Bus in viaggio, N min
-  in anticipo / N min in ritardo / in orario», con lo scarto preso dal ritardo dichiarato dal servizio, e sotto «Visto
-  alle HH:MM verso {fermata}. A {fermata scelta} verso le HH:MM.» (oppure «…, già oltre la tua fermata.»).
-- **Perché (1.3.0):** dai log il tempo reale mostra il bus quasi sempre già in viaggio: il 10/12/2026 è comparso
-  alle 07:12 verso la quarta fermata con 4,6 minuti di anticipo, e la notifica diceva «Partito dal capolinea alle
-  07:12, 2 min in ritardo». Al ritorno succede ogni giorno (R036).
-- **Scartato (1.3.0):** stimare l'ora di partenza da orario programmato e scarto (un dato ricavato, mai osservato).
+  minuto. Se però alla prima lettura in viaggio il bus è già oltre le prime fermate (la prossima fermata è la terza
+  o una successiva), l'ora della lettura non è l'ora di partenza, e la notifica non la afferma: «Bus in viaggio, N
+  min in anticipo / N min in ritardo / in orario», con lo scarto preso dal ritardo dichiarato dal servizio, e sotto
+  «Visto alle HH:MM verso {fermata}. A {fermata scelta} verso le HH:MM.» (oppure «…, già oltre la tua fermata.»).
+  In questo caso il ritardo lo dice già questa notifica: «in ritardo» (R024) parte solo se cresce di altri 5 minuti.
+- **Perché:** il bus passa spesso in anticipo; chi aspetta vuole saperlo appena parte. Dai log il tempo reale mostra
+  il bus quasi sempre già in viaggio: il 10/12/2026 è comparso alle 07:12 verso la quarta fermata con 4,6 minuti di
+  anticipo, e la notifica diceva «Partito dal capolinea alle 07:12, 2 min in ritardo». Al ritorno succede ogni
+  giorno (R036).
+- **Scartato:** una notifica separata solo per l'anticipo (due notifiche per lo stesso fatto); stimare l'ora di
+  partenza da orario programmato e scarto (un dato ricavato, mai osservato).
 - **Stato:** In funzione dalla versione 1.0.1 (04/12/2026). Cambia una decisione del 03/12/2026, che rimandava ogni
   avviso sull'anticipo. «Bus in viaggio»: deciso il 24/12/2026, dalla 1.3.0; il controllo manda la prossima fermata
   nel messaggio di partenza, e i telefoni con la 1.2.0 continuano a mostrare «Partito … alle …».
@@ -397,7 +397,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 ### R038 Controllo del pomeriggio e file dei ritardi del ritorno
 - **Requisito:** un secondo avvio del controllo alle 12:45 (cron-job.org, fascia `ritorno`; alle 13:00 fino al 18/12/2026) segue in un solo giro
   tutte le corse del ritorno del giorno: ciascuna da 10 minuti prima della partenza finché si chiude come la mattina
-  o, al più tardi, 60 minuti dopo l'arrivo programmato. Log `log/<data>-ritorno.jsonl` e `.fine`; a fine giro una
+  o, al più tardi, 60 minuti dopo l'arrivo programmato. Passata quell'ora dall'arrivo dell'ultima corsa, la scheda
+  Ritorno mostra il prossimo giorno con corse (dalla 1.3.0; prima restava su oggi fino a mezzanotte). Log `log/<data>-ritorno.jsonl` e `.fine`; a fine giro una
   riga per corsa in `ritardi-cg4-ritorno.csv` (colonna `corsa` dopo la data, `partito` = `si` | `non_visto` |
   `sconosciuto`), copiato in Drive come quello del mattino. Il file del mattino non cambia.
 - **Perché:** l'utente vuole statistiche su tutte le corse del ritorno, anche quelle che non si prendono; un

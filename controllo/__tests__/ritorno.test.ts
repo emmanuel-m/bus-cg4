@@ -106,7 +106,7 @@ test('13:10 in forte ritardo mentre parte la 14:10: eventi separati per corsa', 
   };
   const f = finto('2026-12-15T13:00:00+01:00', scena);
   expect(await eseguiRitorno(f.dip)).toBe('finito');
-  expect(f.tipi('13:10')).toEqual(['partito', 'ritardo', 'posizione']);
+  expect(f.tipi('13:10')).toEqual(['partito', 'posizione']); // visto già in viaggio: il ritardo lo dice «partito»
   expect(f.tipi('14:10')).toEqual(['partito', 'posizione']);
   const p1410 = f.inviati.find((i) => i.corsa === '14:10')!.eventi[0];
   expect(p1410).toMatchObject({ tipo: 'partito', alle: '14:12', ritardoSec: 0 });
