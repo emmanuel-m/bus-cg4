@@ -150,8 +150,10 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   manca si dice che non compare.
 - **Perché:** il guasto peggiore sarebbe rassicurare quando non ci sono dati.
 - **Scartato:** —
-- **Stato:** In funzione (03/12/2026). Scostamento noto: fra 08:15 e 08:45 una corsa mai vista risulta «non compare»
-  invece di «conclusa».
+- **Stato:** In funzione (03/12/2026). Una corsa mai vista in viaggio resta «non compare nei dati» fino a 30 minuti
+  dopo l'arrivo programmato, e solo dopo diventa «conclusa»: deciso il 24/12/2026 (prima era annotato come
+  scostamento dal progetto), perché in quattro mattine su nove il tempo reale non ha mostrato il bus e «conclusa»
+  direbbe più di quanto si sa.
 
 ### R014 Si vede sempre a quando risalgono i dati
 - **Requisito:** in cima sono sempre visibili l'ora dell'ultima risposta riuscita e l'ora dell'ultimo segnale del
