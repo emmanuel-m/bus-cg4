@@ -22,7 +22,8 @@ const fallisci = (tipo: ErroreDati['tipo'], codice?: number): never => {
   throw new ErroreScarico({ tipo, codice, quando: new Date() });
 };
 
-export async function scaricaCorse(orari: Orari, o: Opzioni = {}): Promise<RispostaRT> {
+// La risposta del servizio così com'è (JSON), senza controllarne la forma: quella dipende dagli orari di chi la legge.
+export async function scaricaGrezzo(o: Opzioni = {}): Promise<unknown> {
   const fetchFn = o.fetchFn ?? fetch;
   const timeoutMs = o.timeoutMs ?? 15000;
   if (o.connesso && !(await o.connesso())) fallisci('offline');
@@ -50,13 +51,18 @@ export async function scaricaCorse(orari: Orari, o: Opzioni = {}): Promise<Rispo
     } catch {
       fallisci('formato');
     }
-    try {
-      return leggiRisposta(json, orari);
-    } catch (e) {
-      if (e instanceof FormatoNonValido) fallisci('formato');
-      throw e;
-    }
+    return json;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+export async function scaricaCorse(orari: Orari, o: Opzioni = {}): Promise<RispostaRT> {
+  const json = await scaricaGrezzo(o);
+  try {
+    return leggiRisposta(json, orari);
+  } catch (e) {
+    if (e instanceof FormatoNonValido) fallisci('formato');
+    throw e;
   }
 }

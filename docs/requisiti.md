@@ -81,7 +81,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   15 secondi.
 - **Perché:** il servizio è gestito da un privato, gratis.
 - **Scartato:** aggiornamento più frequente.
-- **Stato:** In funzione (03/12/2026).
+- **Stato:** In funzione (03/12/2026). Dalla 1.3.0 (24/12/2026) lo scaricamento è uno solo per tutte le schede; dalla
+  1.1.0 alla 1.2.0 ogni scheda aperta faceva la sua richiesta, quindi fino a due ogni 30 secondi.
 
 ### R008 Ora sempre di Roma
 - **Requisito:** ogni calcolo di data e ora usa il fuso `Europe/Rome`, mai l'ora della macchina.

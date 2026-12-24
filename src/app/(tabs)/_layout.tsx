@@ -5,6 +5,7 @@ import { ComponentProps } from 'react';
 import { ColorValue, View } from 'react-native';
 
 import { useAppTheme } from '@/components/theme';
+import { DatiProvider } from '@/dati/DatiContext';
 import { orariAndata } from '@/dati/useCorsa';
 
 type NomeIcona = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -23,22 +24,24 @@ const icona = (name: NomeIcona) =>
 export default function LayoutSchede() {
   const { colors } = useAppTheme();
   return (
-    <Tabs
-      screenOptions={{
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.onSurface,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: `CG4 · andata delle ${orariAndata.fermate[0].orario}`, tabBarLabel: 'Andata', tabBarIcon: icona('bus-school') }}
-      />
-      <Tabs.Screen name="ritorno" options={{ title: 'CG4 · ritorno', tabBarLabel: 'Ritorno', tabBarIcon: icona('home-import-outline') }} />
-      <Tabs.Screen name="impostazioni" options={{ title: 'Impostazioni', tabBarIcon: icona('cog-outline') }} />
-    </Tabs>
+    <DatiProvider>
+      <Tabs
+        screenOptions={{
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.onSurface,
+          tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.outlineVariant },
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.muted,
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{ title: `CG4 · andata delle ${orariAndata.fermate[0].orario}`, tabBarLabel: 'Andata', tabBarIcon: icona('bus-school') }}
+        />
+        <Tabs.Screen name="ritorno" options={{ title: 'CG4 · ritorno', tabBarLabel: 'Ritorno', tabBarIcon: icona('home-import-outline') }} />
+        <Tabs.Screen name="impostazioni" options={{ title: 'Impostazioni', tabBarIcon: icona('cog-outline') }} />
+      </Tabs>
+    </DatiProvider>
   );
 }

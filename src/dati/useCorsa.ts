@@ -1,30 +1,18 @@
-// Hook delle schede Andata e Ritorno: scarica i dati all'avvio, ogni 30 s con l'app in primo piano e a comando
-// («Aggiorna»), e calcola la vista della corsa data (orari).
-// Dopo errori consecutivi riprova con pause crescenti; quando torna la rete riprova subito.
-import * as Network from 'expo-network';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+// Hook delle schede Andata e Ritorno: legge i dati comuni (DatiContext, un solo scaricamento per tutta l'app) con
+// gli orari della corsa data e ne calcola la vista.
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import orariJson from '../logica/orari.json';
 import { oraRoma } from '../logica/ora';
 import { calcolaVista, Vista } from '../logica/stato';
-import { CorsaRT, idCorsa, leggiRisposta, RispostaRT, trovaCorsa } from '../logica/tempoReale';
+import { CorsaRT, FormatoNonValido, idCorsa, leggiRisposta, RispostaRT, trovaCorsa } from '../logica/tempoReale';
 import { Orari } from '../logica/tipi';
 import { Sentry } from '../sentry';
-import { ErroreDati, Freschezza, freschezza, INTERVALLO_MS, pausaDopoErrori } from './errori';
+import { useDati } from './DatiContext';
+import { ErroreDati, Freschezza, freschezza } from './errori';
 import { Prova } from './prova';
-import { ErroreScarico, scaricaCorse } from './scarica';
 
 export const orariAndata = orariJson as Orari;
-
-async function connesso(): Promise<boolean> {
-  try {
-    const s = await Network.getNetworkStateAsync();
-    return s.isConnected !== false && s.isInternetReachable !== false;
-  } catch {
-    return true; // se non si sa, si prova comunque
-  }
-}
 
 export type StatoCorsa = {
   vista: Vista | null; // null finché non è arrivata nessuna risposta valida oggi
@@ -36,94 +24,48 @@ export type StatoCorsa = {
   aggiorna: () => void;
 };
 
-const OROLOGIO_MS = 15000;
+type Letta = { risposta: RispostaRT | null; formato: unknown | null };
 
 // minutiNonPartito: dopo quanti minuti dalla partenza una corsa ancora in attesa «non risulta partita» (ritorno: 15).
 export function useCorsa(
   orari: Orari, fermata: number | null, prova: Prova | null = null, minutiNonPartito?: number,
 ): StatoCorsa {
-  const [risposta, setRisposta] = useState<RispostaRT | null>(null);
-  const [ultimoOk, setUltimoOk] = useState<Date | null>(null);
-  const [errore, setErrore] = useState<ErroreDati | null>(null);
-  const [caricando, setCaricando] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-  // Ultimo dato «in viaggio» di oggi per ogni corsa: serve quando il bus perde il segnale e la corsa torna «in attesa».
-  const [ultimeInViaggio, setUltimeInViaggio] = useState<{ data: string; corse: Record<string, CorsaRT> }>({ data: '', corse: {} });
-  const caricaRef = useRef<() => Promise<void>>(async () => undefined);
-  const orariRef = useRef(orari);
-  useLayoutEffect(() => {
-    orariRef.current = orari;
-  }, [orari]);
+  const { grezzo, ultimoOk, errore, caricando, now, aggiorna } = useDati();
+  // La risposta comune letta con gli orari di questa corsa: se la forma non torna, qui è un errore «formato».
+  const letta = useMemo<Letta>(() => {
+    if (grezzo === null) return { risposta: null, formato: null };
+    try {
+      return { risposta: leggiRisposta(grezzo, orari), formato: null };
+    } catch (e) {
+      if (e instanceof FormatoNonValido) return { risposta: null, formato: e };
+      throw e;
+    }
+  }, [grezzo, orari]);
+  const { risposta } = letta;
 
+  // Una risposta dalla forma sbagliata si segnala una volta sola, non a ogni ridisegno.
+  const segnalata = useRef<unknown>(null);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let errori = 0;
-    let inCorso = false;
-    let attivo = true;
+    if (letta.formato && segnalata.current !== grezzo) {
+      segnalata.current = grezzo;
+      Sentry.captureException(letta.formato);
+    }
+  }, [letta, grezzo]);
 
-    const carica = async () => {
-      if (inCorso || !attivo) return;
-      inCorso = true;
-      setCaricando(true);
-      clearTimeout(timer);
-      try {
-        const r = await scaricaCorse(orariRef.current, { connesso });
-        const data = oraRoma(new Date()).data;
-        const inViaggio = Object.fromEntries(r.corse.filter((c) => c.stato === 'IN_SERVICE').map((c) => [c.trip, c]));
-        setUltimeInViaggio((u) => ({ data, corse: { ...(u.data === data ? u.corse : {}), ...inViaggio } }));
-        setRisposta(r);
-        setUltimoOk(new Date());
-        setErrore(null);
-        errori = 0;
-      } catch (e) {
-        const err: ErroreDati = e instanceof ErroreScarico ? e.errore : { tipo: 'sconosciuto', quando: new Date() };
-        if (err.tipo === 'formato' || err.tipo === 'sconosciuto') Sentry.captureException(e);
-        setErrore(err);
-        errori += 1;
-      } finally {
-        inCorso = false;
-        setCaricando(false);
-        setNow(new Date());
-        if (attivo && AppState.currentState === 'active') {
-          timer = setTimeout(carica, errori ? pausaDopoErrori(errori) : INTERVALLO_MS);
-        }
-      }
-    };
-    caricaRef.current = carica;
-    carica();
-
-    // L'orologio della schermata va avanti anche tra un download e l'altro: «tra N min» e «dati di N min fa»
-    // restano giusti, e al ritorno in primo piano i dati vecchi si vedono subito come vecchi.
-    let orologio: ReturnType<typeof setInterval> | undefined = setInterval(() => setNow(new Date()), OROLOGIO_MS);
-    const app = AppState.addEventListener('change', (s) => {
-      if (s === 'active') {
-        setNow(new Date());
-        clearInterval(orologio);
-        orologio = setInterval(() => setNow(new Date()), OROLOGIO_MS);
-        carica();
-      } else {
-        clearTimeout(timer);
-        clearInterval(orologio);
-      }
-    });
-    const rete = Network.addNetworkStateListener((s) => {
-      if (s.isConnected && errori > 0) carica();
-    });
-    return () => {
-      attivo = false;
-      clearTimeout(timer);
-      clearInterval(orologio);
-      app.remove();
-      rete.remove();
-    };
-  }, []);
-
-  const aggiorna = useCallback(() => {
-    caricaRef.current();
-  }, []);
+  // Ultimo dato «in viaggio» di oggi per ogni corsa: serve quando il bus perde il segnale e la corsa torna «in attesa».
+  // Si aggiorna quando arriva una risposta nuova (stato derivato durante il disegno, come consiglia React).
+  const [ultimeInViaggio, setUltimeInViaggio] = useState<{ per: RispostaRT | null; data: string; corse: Record<string, CorsaRT> }>(
+    { per: null, data: '', corse: {} },
+  );
+  if (risposta && ultimoOk && ultimeInViaggio.per !== risposta) {
+    const data = oraRoma(ultimoOk).data;
+    const inViaggio = Object.fromEntries(risposta.corse.filter((c) => c.stato === 'IN_SERVICE').map((c) => [c.trip, c]));
+    setUltimeInViaggio({ per: risposta, data, corse: { ...(ultimeInViaggio.data === data ? ultimeInViaggio.corse : {}), ...inViaggio } });
+  }
 
   if (prova) return { ...statoDiProva(prova, orari, fermata, minutiNonPartito), aggiorna };
 
+  const erroreVisto: ErroreDati | null = errore ?? (letta.formato && ultimoOk ? { tipo: 'formato', quando: ultimoOk } : null);
   const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
   const oggi = oraRoma(now).data;
   const datiValidi = risposta !== null && !f.diAltroGiorno;
@@ -133,7 +75,7 @@ export function useCorsa(
     : null;
   const vista = datiValidi ? calcolaVista({ orari, corsa, vistaOggi: { ultimaInViaggio: ultima }, now, fermata, minutiNonPartito }) : null;
 
-  return { vista, corsa, ultimoOk, errore, freschezza: f, caricando, aggiorna };
+  return { vista, corsa, ultimoOk, errore: erroreVisto, freschezza: f, caricando, aggiorna };
 }
 
 // Solo sviluppo: la schermata calcolata da una situazione simulata, con ora finta.

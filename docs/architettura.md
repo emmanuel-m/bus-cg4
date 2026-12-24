@@ -50,7 +50,7 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 |---|---|
 | `index.ts` | avvio: Sentry per primo, poi il gestore dei messaggi in background, poi le schermate |
 | `src/app/_layout.tsx` | tema, preferenze, navigazione, schermata d'errore con «Riparti»; a ogni avvio permesso e iscrizione alle notifiche |
-| `src/app/(tabs)/_layout.tsx` | barra in basso: Andata, Ritorno, Impostazioni (R019) |
+| `src/app/(tabs)/_layout.tsx` | barra in basso: Andata, Ritorno, Impostazioni (R019); monta `DatiProvider` |
 | `src/app/(tabs)/index.tsx` | scheda Andata: riquadro, stato dei dati, linea |
 | `src/app/(tabs)/ritorno.tsx` | scheda Ritorno: selettore delle corse del giorno (di sola vista), riquadro con i titoli prudenti, linea con la fermata del ritorno (R036, R040) |
 | `src/app/(tabs)/impostazioni.tsx` | fermata dell'andata, orario settimanale e fermata del ritorno, notifiche, stato dell'iscrizione, versione, fonte dei dati (R037) |
@@ -61,9 +61,11 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/components/theme.ts` | tema Material 3, colori, spaziature e angoli, come il modello di famiglia (R020) |
 | `src/components/ui.tsx` | mattoncini del design system di famiglia: `Schermo`, `Sezione`, `Riquadro`, `Avviso`, `Stato`, `Vuoto` (R020, R041) |
 | `src/components/contrasto.ts` | rapporto di contrasto WCAG, usato dal test dei colori del tema (R020) |
-| `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati |
+| `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati; `scaricaGrezzo` dà la risposta senza controllarne la forma |
+| `src/dati/scaricatore.ts` | il ritmo delle richieste, uno solo per tutta l'app: subito, poi ogni 30 s, pause crescenti dopo gli errori (R007); senza React né rete, provato con un orologio finto |
+| `src/dati/DatiContext.tsx` | `DatiProvider` attorno alle schede: tiene lo scaricatore, lo ferma in background, lo riavvia in primo piano e quando torna la rete; `useDati` dà la risposta comune e l'ora |
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
-| `src/dati/useCorsa.ts` | hook delle schede: scarica all'avvio, ogni 30 s e a comando, e calcola la vista della corsa data (`orari`) (R016) |
+| `src/dati/useCorsa.ts` | hook delle schede: legge la risposta comune (`useDati`) con gli orari della corsa data e ne calcola la vista (R016) |
 | `src/dati/prova.ts` | solo sviluppo: situazioni simulate dell'andata (`PROVE`) e del ritorno (`PROVE_RITORNO`), sempre etichettate |
 | `src/preferenze.ts`, `src/PreferenzeContext.tsx` | fermata scelta, notifiche accese, fermata e orario settimanale del ritorno, salvati sul telefono (R017) |
 | `src/notifiche/iscrizione.ts` | iscrizione agli argomenti `cg4-mattina` e `cg4-ritorno` e permesso (R027) |
@@ -120,7 +122,8 @@ orari congelati di quel giorno (`test/fixtures/orari-20261203.json`, collegati a
 `src/logica/__tests__/orari-in-vigore.test.ts` controlla i file veri. Il controllo si prova
 senza rete, con dipendenze finte. Per il ritorno ci sono due risposte vere del 22/12 (`test/fixtures/corse-ritorno-attesa.json`,
 `test/fixtures/corse-ritorno-in-viaggio.json`), prese dal log delle risposte originali (R042).
-L'hook `useCorsa` e le schermate si verificano a mano sull'emulatore.
+Il ritmo delle richieste (`scaricatore.ts`) ha i suoi test con un orologio finto; `DatiProvider`, l'hook `useCorsa`
+e le schermate si verificano a mano sull'emulatore.
 `src/__tests__/documenti.test.ts` controlla i legami fra documenti e codice: questo documento nomina ogni modulo,
 i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requisiti.md`.
 
