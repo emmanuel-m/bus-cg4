@@ -1,6 +1,6 @@
 // Cosa mostrare sulla schermata, dato l'ultimo dato del tempo reale e l'ora (di Roma).
 import { corsaOggi, ProssimaCorsa, prossimaCorsa } from './calendario';
-import { hhmmDa, minutiDa, oraRoma } from './ora';
+import { hhmmDa, minutiDa, minutiRitardo, oraRoma } from './ora';
 import { CorsaRT } from './tempoReale';
 import { Orari } from './tipi';
 
@@ -40,7 +40,7 @@ export type InputVista = {
   minutiNonPartito?: number; // default MINUTI_NON_PARTITO; il ritorno usa MINUTI_NON_PARTITO_RITORNO
 };
 
-const ritardoMin = (sec: number | null) => (sec === null ? null : Math.round(sec / 60));
+const ritardoMin = (sec: number | null) => (sec === null ? null : minutiRitardo(sec));
 
 function segnaleVecchio(segnale: string | null, now: Date): number | null {
   if (!segnale) return null;

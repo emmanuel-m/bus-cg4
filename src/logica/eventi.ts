@@ -1,6 +1,6 @@
 // Regole delle notifiche del controllo su GitHub: a ogni foto (una al minuto) decide quali eventi mandare.
 // La fermata dei telefoni qui non c'è: è l'app a scegliere cosa mostrare (vedi src/notifiche/decidi.ts).
-import { minutiDa, oraRoma } from './ora';
+import { minutiDa, minutiRitardo, oraRoma } from './ora';
 import { MINUTI_NON_PARTITO } from './stato';
 import { CorsaRT } from './tempoReale';
 import { Orari } from './tipi';
@@ -59,7 +59,7 @@ export function valutaFoto(
       stato.partitoAlle = f.ora;
       eventi.push({ tipo: 'partito', alle: hhmm, ritardoSec: c.ritardoSec });
     }
-    const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, c.ritardoSec) / 60 / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
+    const soglia = c.ritardoSec === null ? 0 : Math.floor(Math.max(0, minutiRitardo(c.ritardoSec)) / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN;
     if (c.ritardoSec !== null && soglia >= PASSO_RITARDO_MIN && soglia > stato.ultimaSogliaRitardo) {
       stato.ultimaSogliaRitardo = soglia;
       eventi.push({ tipo: 'ritardo', ritardoSec: c.ritardoSec, prossima: c.prossima ?? 0 });

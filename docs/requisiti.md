@@ -242,7 +242,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Requisito:** quattro avvisi:
   - **partito**, alla prima lettura in viaggio;
   - **non risulta partito**, se alle 07:15 la corsa è ancora in attesa o assente;
-  - **in ritardo**, quando il ritardo supera 5 minuti, ripetuto solo se cresce di altri 5;
+  - **in ritardo**, quando il ritardo arrotondato al minuto arriva a 5 minuti (da 4 min 30 s, nello stesso
+    momento in cui l'app scrive «In ritardo», R011), ripetuto solo se cresce di altri 5;
   - **sta arrivando**, quando la prossima fermata è a 2 fermate o meno dalla fermata scelta.
 
   Ognuno al massimo una volta per mattina per telefono; «in ritardo» e «sta arrivando» non partono più dopo che il bus
@@ -250,7 +251,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Perché:** sapere in tempo se uscire, senza avvisi doppi o inutili.
 - **Scartato:** «esci di casa entro…».
 - **Stato:** In funzione (03/12/2026). Noti: se il controllo parte tardi, «partito» usa l'ora in cui lo vede; un
-  avvio a mano dopo l'arrivo previsto può mandare «non risulta partito».
+  avvio a mano dopo l'arrivo previsto può mandare «non risulta partito». Dalla 1.3.0 (24/12/2026) la soglia del
+  ritardo usa il minuto arrotondato; fino alla 1.2.0 scattava a 5 minuti pieni, dopo l'etichetta dell'app.
 
 ### R025 La notifica di partenza dice l'anticipo o il ritardo
 - **Requisito:** la notifica di partenza dice a che ora il bus è partito dal capolinea e di quanto rispetto alle 07:10:

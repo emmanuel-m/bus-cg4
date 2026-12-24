@@ -24,6 +24,11 @@ export function minutiDa(hhmm: string): number {
   return h * 60 + m;
 }
 
+// Ritardo in minuti, arrotondato al più vicino: lo stesso numero per schermata, notifiche e soglie (R011, R024).
+export function minutiRitardo(sec: number): number {
+  return Math.round(sec / 60);
+}
+
 export function hhmmDa(minuti: number): string {
   const t = Math.round(minuti);
   const h = Math.floor(t / 60);

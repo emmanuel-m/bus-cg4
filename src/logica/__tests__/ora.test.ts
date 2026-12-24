@@ -1,4 +1,4 @@
-import { hhmmDa, minutiDa, oraRoma } from '../ora';
+import { hhmmDa, minutiDa, minutiRitardo, oraRoma } from '../ora';
 
 describe('oraRoma', () => {
   test("d'inverno Roma è UTC+1", () => {
@@ -17,5 +17,11 @@ describe('minuti e orari', () => {
     expect(minutiDa('07:34')).toBe(454);
     expect(hhmmDa(454)).toBe('07:34');
     expect(hhmmDa(461.4)).toBe('07:41');
+  });
+  test('minutiRitardo arrotonda i secondi al minuto più vicino', () => {
+    expect(minutiRitardo(270)).toBe(5);
+    expect(minutiRitardo(269)).toBe(4);
+    expect(minutiRitardo(-279)).toBe(-5);
+    expect(minutiRitardo(0)).toBe(0);
   });
 });

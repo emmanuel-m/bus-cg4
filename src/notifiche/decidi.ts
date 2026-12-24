@@ -4,7 +4,7 @@
 import { giornoSettimana } from '../logica/calendario';
 import { EventoPush, PASSO_RITARDO_MIN } from '../logica/eventi';
 import orariJson from '../logica/orari.json';
-import { hhmmDa, minutiDa } from '../logica/ora';
+import { hhmmDa, minutiDa, minutiRitardo } from '../logica/ora';
 import { corsaPerPartenza, corseRitorno, stessaCorsa } from '../logica/ritorno';
 import { Orari } from '../logica/tipi';
 import { GiornoScuola, OrarioRitorno } from '../preferenze';
@@ -31,7 +31,7 @@ const ANDATA: Verso = { prefisso: '', da: 'dal capolinea', sceglifermata: 'la tu
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nome = (o: Orari, i: number) => o.fermate[Math.min(i, o.fermate.length - 1)].nomeBreve;
 const eta = (o: Orari, fermata: number, ritardoSec: number | null) =>
-  ritardoSec === null ? null : hhmmDa(minutiDa(o.fermate[fermata].orario) + Math.round(ritardoSec / 60));
+  ritardoSec === null ? null : hhmmDa(minutiDa(o.fermate[fermata].orario) + minutiRitardo(ritardoSec));
 const quando = (o: Orari, fermata: number, ritardoSec: number | null) => {
   const e = eta(o, fermata, ritardoSec);
   return e ? `a ${nome(o, fermata)} verso le ${e}` : `a ${nome(o, fermata)}: orario stimato non disponibile`;
@@ -71,7 +71,7 @@ function testoDi(m: MessaggioPush, fermata: number | null, o: Orari | null, v: V
       return { chiave: 'non-partito', titolo: `Il bus non risulta partito (${e.alle})`, testo: `La corsa delle ${partenza} risulta ancora in attesa` };
     case 'ritardo': {
       if (!o || f === null || e.prossima > f) return null;
-      const min = Math.round(e.ritardoSec / 60);
+      const min = minutiRitardo(e.ritardoSec);
       return {
         chiave: `ritardo:${Math.floor(min / PASSO_RITARDO_MIN) * PASSO_RITARDO_MIN}`,
         titolo: titolo(`bus in ritardo di ${min} min`),

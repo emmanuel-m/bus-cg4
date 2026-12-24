@@ -47,16 +47,17 @@ test('controllo partito tardi (07:25) con il bus già in viaggio: «partito», n
   expect(tipi(eventi[0])).not.toContain('non-partito');
 });
 
-test('ritardo: evento a 5 min e poi a ogni +5 min', () => {
+test('ritardo: evento da 4 min 30 s (5 min arrotondati, come l\'app) e poi a ogni +5 min', () => {
   const { eventi } = giro([
-    ok('07:20', corsa({ prossima: 3, ritardoSec: 290 })),
-    ok('07:21', corsa({ prossima: 3, ritardoSec: 310 })),
+    ok('07:20', corsa({ prossima: 3, ritardoSec: 269 })),
+    ok('07:21', corsa({ prossima: 3, ritardoSec: 270 })),
     ok('07:22', corsa({ prossima: 3, ritardoSec: 400 })),
-    ok('07:23', corsa({ prossima: 3, ritardoSec: 610 })),
+    ok('07:23', corsa({ prossima: 3, ritardoSec: 569 })),
+    ok('07:24', corsa({ prossima: 3, ritardoSec: 570 })),
   ]);
   const ritardi = eventi.map((e) => e.filter((x) => x.tipo === 'ritardo'));
-  expect(ritardi.map((r) => r.length)).toEqual([0, 1, 0, 1]);
-  expect(ritardi[1][0]).toEqual({ tipo: 'ritardo', ritardoSec: 310, prossima: 3 });
+  expect(ritardi.map((r) => r.length)).toEqual([0, 1, 0, 0, 1]);
+  expect(ritardi[1][0]).toEqual({ tipo: 'ritardo', ritardoSec: 270, prossima: 3 });
 });
 
 test('salto da 4 a 8: un solo evento posizione con prossima 8', () => {
