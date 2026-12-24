@@ -83,12 +83,14 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `controllo/ritorno.ts` | `eseguiRitorno`: il giro del pomeriggio, una finestra e uno stato per corsa del ritorno, un solo «servizio giù» per giro |
 | `controllo/push.ts` | manda un messaggio FCM per evento, all'argomento del mattino o del ritorno (R023, R032) |
 | `controllo/prova-push.ts` | manda un evento finto a tutti i telefoni iscritti, per le prove |
+| `.github/workflows/orari.yml` | sentinella degli orari: ogni notte rigenera gli orari dal GTFS in vigore, li controlla, li mette in `main` e apre una issue; preavviso per i GTFS in arrivo (R043) |
 
 ### Attrezzi (`scripts/`)
 
 | Modulo | Che cosa fa |
 |---|---|
-| `genera-orari.ts` | genera `orari.json` e `orari-ritorno.json` dal GTFS (R005) |
+| `genera-orari.ts` | genera `orari.json` e `orari-ritorno.json` dal GTFS (R005); riscrive i file solo se gli orari cambiano davvero; `--sentinella` per il workflow notturno |
+| `orari-confronto.ts` | funzioni pure della sentinella: gli orari sono cambiati? il cambio è plausibile? il riassunto per la issue (R043) |
 | `preflight-android.sh` | tipi, lint, test e build di prova prima di una build vera (R034) |
 | `copia-ritardi.ps1`, `installa-attivita.ps1` | copia giornaliera del file dei ritardi su Drive (R030) |
 | `requisiti-xlsx.py` | genera `docs/requisiti.xlsx` conservando i commenti |
@@ -136,7 +138,8 @@ i file nominati nei documenti esistono, ogni `Rnnn` citato è una voce di `requi
   Router); i componenti in `src/components`, fatti con i mattoncini di `ui.tsx`.
 - **Un modulo nuovo**: aggiungerlo a questo documento, altrimenti il test dei documenti fallisce; se nasce da una
   decisione, una voce in `requisiti.md` e poi `python scripts/requisiti-xlsx.py`.
-- **Orari nuovi**: `npx tsx scripts/genera-orari.ts` (con `AAAAMMGG` se il GTFS entra in vigore più avanti); se
+- **Orari nuovi**: di norma li porta in `main` la sentinella (R043), che apre una issue: resta da fare la build.
+  A mano, o quando la sentinella si ferma perché il cambio va guardato: `npx tsx scripts/genera-orari.ts` (con `AAAAMMGG` se il GTFS entra in vigore più avanti); se
   cambia l'id della corsa, il nuovo in `TRIP` e il vecchio in `ALTRI_TRIP`; poi una build. Le corse del ritorno si
   trovano da sole (linea `Csgf4`, direzione 1); una fermata nuova senza nome breve è segnalata dallo script e va
   aggiunta a `NOMI_BREVI`.

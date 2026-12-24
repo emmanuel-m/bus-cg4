@@ -24,6 +24,7 @@ const fallisci = (tipo: ErroreDati['tipo'], codice?: number): never => {
 
 // La risposta del servizio così com'è (JSON), senza controllarne la forma: quella dipende dagli orari di chi la legge.
 export async function scaricaGrezzo(o: Opzioni = {}): Promise<unknown> {
+  console.log('[PROVA-SCARICO]', new Date().toISOString()); // TEMPORANEO: da togliere dopo la prova sull'emulatore
   const fetchFn = o.fetchFn ?? fetch;
   const timeoutMs = o.timeoutMs ?? 15000;
   if (o.connesso && !(await o.connesso())) fallisci('offline');

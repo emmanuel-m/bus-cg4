@@ -1,12 +1,17 @@
 // Genera src/logica/orari.json (andata) e src/logica/orari-ritorno.json (corse del ritorno) dal GTFS pubblico della rete UdR 4 (repo GitHub astral-spa/UDR4).
-// Uso: npx tsx scripts/genera-orari.ts [AAAAMMGG]  (la data serve a scegliere un GTFS che entra in vigore dopo oggi)
-// Va rilanciato (e l'app ricompilata) quando Astral pubblica un GTFS nuovo che cambia la corsa.
+// Uso: npx tsx scripts/genera-orari.ts [AAAAMMGG] [--sentinella]
+//   AAAAMMGG: sceglie il GTFS in vigore quel giorno (per preparare gli orari prima che entrino in vigore).
+//   --sentinella: come lo lancia ogni notte .github/workflows/orari.yml (R043). Se gli orari cambiano in modo non
+//     plausibile non scrive nulla ed esce con errore; guarda anche i GTFS con inizio futuro e prepara i preavvisi.
+// I file si riscrivono solo se gli orari cambiano davvero (non per la sola data di generazione o il nome del GTFS).
+// Dopo un cambio l'app va ricompilata.
 import AdmZip from 'adm-zip';
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { oraRoma } from '../src/logica/ora';
 import { Fermata, Orari } from '../src/logica/tipi';
+import { Generati, nonPlausibile, riassunto, stessiOrari } from './orari-confronto';
 
 const REPO = 'astral-spa/UDR4';
 const TRIP = 'Csgf4_A_SCOL_LU_VE_001'; // dal GTFS del 14/12/2026
@@ -128,8 +133,45 @@ function orariDi(zip: AdmZip, trip: Riga, extra: { altriTripId: string[]; linea:
   };
 }
 
+const FILE_ANDATA = join(__dirname, '..', 'src', 'logica', 'orari.json');
+const FILE_RITORNO = join(__dirname, '..', 'src', 'logica', 'orari-ritorno.json');
+
+// Gli orari della CG4 in un GTFS: la corsa del mattino e tutte le corse del ritorno. Lancia se mancano.
+function generaDa(zip: AdmZip, nome: string): Generati {
+  const trips = leggi(zip, 'trips.txt');
+  const trip = trips.find((t) => t.trip_id === TRIP);
+  if (!trip) throw new Error(`Corsa ${TRIP} non trovata in ${nome}`);
+  const fonte = `${REPO}/${nome}`;
+  const andata = orariDi(zip, trip, { altriTripId: ALTRI_TRIP, linea: LINEA, fonte });
+  // Ritorno: tutte le corse della linea CG4 in direzione 1 (dal liceo al capolinea), ordinate per partenza.
+  const ritorno = trips
+    .filter((t) => t.route_id === ROUTE && t.direction_id === '1')
+    .map((t) => orariDi(zip, t, { altriTripId: [], linea: LINEA_RITORNO, fonte }))
+    .sort((a, b) => a.fermate[0].orario.localeCompare(b.fermate[0].orario));
+  if (ritorno.length === 0) throw new Error(`Nessuna corsa del ritorno (${ROUTE}, direzione 1) in ${nome}`);
+  return { andata, ritorno };
+}
+
+function suDisco(): Generati | null {
+  if (!existsSync(FILE_ANDATA) || !existsSync(FILE_RITORNO)) return null;
+  return {
+    andata: JSON.parse(readFileSync(FILE_ANDATA, 'utf8')) as Orari,
+    ritorno: JSON.parse(readFileSync(FILE_RITORNO, 'utf8')) as Orari[],
+  };
+}
+
+const senzaNomeBreve = (g: Generati): string[] => {
+  const viste = new Map<string, string>();
+  for (const f of [g.andata, ...g.ritorno].flatMap((o) => o.fermate)) if (!NOMI_BREVI[f.stopId]) viste.set(f.stopId, f.nome);
+  return [...viste].map(([id, nome]) => `senza nome breve: ${id} ${nome}`);
+};
+
+type Preavviso = { nome: string; dal: string; testo: string };
+
 async function main() {
-  const arg = process.argv[2];
+  const args = process.argv.slice(2);
+  const sentinella = args.includes('--sentinella');
+  const arg = args.find((a) => a !== '--sentinella');
   if (arg && !/^\d{8}$/.test(arg)) throw new Error(`Data non valida: ${arg} (serve AAAAMMGG)`);
   const oggi = arg ?? oraRoma(new Date()).data;
   const elenco = JSON.parse((await scarica(`https://api.github.com/repos/${REPO}/contents`)).toString()) as {
@@ -141,33 +183,66 @@ async function main() {
     const inizio = leggi(zip, 'calendar.txt').map((c) => c.start_date).sort()[0];
     candidati.push({ nome: f.name, zip, inizio });
   }
+  if (candidati.length === 0) throw new Error(`Nessun GTFS (.zip) in ${REPO}`);
   // Il GTFS in vigore: inizio più recente non nel futuro; a parità, il nome più lungo (l'ultima correzione).
   const validi = candidati.filter((c) => c.inizio <= oggi);
   const scelta = (validi.length ? validi : candidati).sort(
     (a, b) => b.inizio.localeCompare(a.inizio) || b.nome.length - a.nome.length,
   )[0];
-  const { zip } = scelta;
 
-  const trips = leggi(zip, 'trips.txt');
-  const trip = trips.find((t) => t.trip_id === TRIP);
-  if (!trip) throw new Error(`Corsa ${TRIP} non trovata in ${scelta.nome}`);
-  const fonte = `${REPO}/${scelta.nome}`;
-  const orari = orariDi(zip, trip, { altriTripId: ALTRI_TRIP, linea: LINEA, fonte });
+  const nuovi = generaDa(scelta.zip, scelta.nome);
+  const vecchi = suDisco();
+  const cambiato = !vecchi || !stessiOrari(vecchi, nuovi);
+  if (cambiato && sentinella && vecchi) {
+    const motivi = nonPlausibile(vecchi, nuovi, oggi);
+    if (motivi.length) {
+      console.error(`Orari di ${scelta.nome} non scritti: vanno guardati a mano.\n- ${motivi.join('\n- ')}`);
+      console.error('Dopo averli guardati: npx tsx scripts/genera-orari.ts (senza --sentinella), poi i test.');
+      process.exit(1);
+    }
+  }
+  if (cambiato) {
+    writeFileSync(FILE_ANDATA, JSON.stringify(nuovi.andata, null, 2) + '\n');
+    writeFileSync(FILE_RITORNO, JSON.stringify(nuovi.ritorno, null, 2) + '\n');
+  }
+  const correnti = cambiato ? nuovi : vecchi!;
+  const testo = [riassunto(correnti), ...senzaNomeBreve(correnti)].join('\n');
+  console.log(`${scelta.nome}${cambiato ? '' : ' (nessun cambio: file non toccati)'}\n${testo}`);
+  if (!sentinella) return;
 
-  // Ritorno: tutte le corse della linea CG4 in direzione 1 (dal liceo al capolinea), ordinate per partenza.
-  const ritorno = trips
-    .filter((t) => t.route_id === ROUTE && t.direction_id === '1')
-    .map((t) => orariDi(zip, t, { altriTripId: [], linea: LINEA_RITORNO, fonte }))
-    .sort((a, b) => a.fermate[0].orario.localeCompare(b.fermate[0].orario));
-  if (ritorno.length === 0) throw new Error(`Nessuna corsa del ritorno (${ROUTE}, direzione 1) in ${scelta.nome}`);
+  // GTFS già caricati ma con inizio nel futuro: se cambieranno gli orari, un preavviso ciascuno.
+  const preavvisi: Preavviso[] = [];
+  for (const c of candidati.filter((x) => x.inizio > oggi).sort((a, b) => a.inizio.localeCompare(b.inizio))) {
+    try {
+      const futuri = generaDa(c.zip, c.nome);
+      if (stessiOrari(correnti, futuri)) continue;
+      const motivi = nonPlausibile(correnti, futuri, c.inizio);
+      preavvisi.push({
+        nome: c.nome,
+        dal: c.inizio,
+        testo: motivi.length
+          ? `Il cambio va guardato a mano prima di quella data: la sentinella non lo metterà in main da sola.\n- ${motivi.join('\n- ')}`
+          : `Orari dal ${c.inizio}:\n${riassunto(futuri)}`,
+      });
+    } catch (e) {
+      preavvisi.push({
+        nome: c.nome,
+        dal: c.inizio,
+        testo: `In questo GTFS gli orari della CG4 non si generano: ${e instanceof Error ? e.message : String(e)}.\n` +
+          'Se è cambiato l\'id della corsa va aggiornato in scripts/genera-orari.ts (TRIP e ALTRI_TRIP) prima di quella data.',
+      });
+    }
+  }
+  for (const p of preavvisi) console.log(`preavviso: ${p.nome} dal ${p.dal}`);
 
-  writeFileSync(join(__dirname, '..', 'src', 'logica', 'orari.json'), JSON.stringify(orari, null, 2) + '\n');
-  writeFileSync(join(__dirname, '..', 'src', 'logica', 'orari-ritorno.json'), JSON.stringify(ritorno, null, 2) + '\n');
-  const riassunto = (o: Orari) =>
-    `${o.tripId} ${o.fermate[0].orario}: ${o.fermate.length} fermate, ${o.giorni.length} giorni dal ${o.periodo.dal} al ${o.periodo.al}`;
-  console.log(`${scelta.nome}\nandata ${riassunto(orari)}`);
-  for (const o of ritorno) console.log(`ritorno ${riassunto(o)}`);
-  for (const f of ritorno[0].fermate) if (!NOMI_BREVI[f.stopId]) console.log(`senza nome breve: ${f.stopId} ${f.nome}`);
+  // Uscite per il workflow.
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `cambiato=${cambiato}\ngtfs=${scelta.nome}\n`);
+  if (process.env.RUNNER_TEMP) {
+    writeFileSync(join(process.env.RUNNER_TEMP, 'riassunto.md'),
+      `Gli orari della CG4 sono stati rigenerati dal GTFS \`${scelta.nome}\` e sono in \`main\`: il controllo li usa già.\n` +
+      `L'app li mostra solo dopo una build nuova.\n\n\`\`\`\n${testo}\n\`\`\`\n`);
+    writeFileSync(join(process.env.RUNNER_TEMP, 'preavvisi.json'), JSON.stringify(preavvisi, null, 2) + '\n');
+  }
 }
 
 main().catch((e) => {

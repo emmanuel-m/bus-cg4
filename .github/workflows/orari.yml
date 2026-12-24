@@ -1,0 +1,76 @@
+# Sentinella degli orari (R043): ogni notte guarda il GTFS pubblico della rete UdR 4 (repo astral-spa/UDR4).
+# - Se gli orari della CG4 in vigore oggi sono cambiati in modo plausibile: li rigenera, lancia tipi e test, li mette
+#   in main (il controllo delle 06:30 li usa già) e apre una issue: «serve una build dell'app».
+# - Se il cambio non è plausibile (fermate del mattino diverse, partenza spostata di oltre 15 minuti, calendario senza
+#   giorni futuri, corsa non trovata) o i test falliscono: il job fallisce senza toccare main, e GitHub manda la mail.
+# - Se c'è un GTFS già caricato che entra in vigore più avanti e cambia gli orari: una issue di preavviso, una volta.
+# Alle 03:30 UTC nessun controllo è in corso. Gli orari si possono sempre rigenerare a mano:
+# npx tsx scripts/genera-orari.ts
+name: Sentinella degli orari
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: orari
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  orari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.10.0
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Genera gli orari dal GTFS in vigore
+        id: genera
+        run: npx tsx scripts/genera-orari.ts --sentinella
+      - name: Tipi e test sugli orari nuovi
+        if: steps.genera.outputs.cambiato == 'true'
+        run: |
+          npm run typecheck
+          npm test
+      - name: Orari nuovi in main
+        if: steps.genera.outputs.cambiato == 'true'
+        env:
+          GTFS: ${{ steps.genera.outputs.gtfs }}
+        run: |
+          git config user.name "controllo-bus"
+          git config user.email "controllo-bus@users.noreply.github.com"
+          git add src/logica/orari.json src/logica/orari-ritorno.json
+          git commit -q -m "Orari dal GTFS $GTFS"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+      - name: Issue «serve una build»
+        if: steps.genera.outputs.cambiato == 'true'
+        env:
+          GTFS: ${{ steps.genera.outputs.gtfs }}
+        run: |
+          gh issue create --title "Orari nuovi dal GTFS $GTFS: serve una build dell'app" --body-file "$RUNNER_TEMP/riassunto.md"
+      - name: Preavvisi dei GTFS in arrivo
+        run: |
+          n=$(jq length "$RUNNER_TEMP/preavvisi.json")
+          for i in $(seq 0 $((n - 1))); do
+            nome=$(jq -r ".[$i].nome" "$RUNNER_TEMP/preavvisi.json")
+            dal=$(jq -r ".[$i].dal" "$RUNNER_TEMP/preavvisi.json")
+            # Una sola issue per GTFS: se ce n'è già una (aperta o chiusa) con quel nome nel titolo, niente.
+            gia=$(gh issue list --state all --search "\"$nome\" in:title" --json title --jq "[.[] | select(.title | startswith(\"GTFS in arrivo: $nome\"))] | length")
+            if [ "$gia" = "0" ]; then
+              jq -r ".[$i].testo" "$RUNNER_TEMP/preavvisi.json" > "$RUNNER_TEMP/preavviso.md"
+              gh issue create --title "GTFS in arrivo: $nome (dal $dal)" --body-file "$RUNNER_TEMP/preavviso.md"
+            fi
+          done

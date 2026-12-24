@@ -67,6 +67,26 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
   script accetta una data (`genera-orari.ts AAAAMMGG`) per preparare gli orari prima che entrino in vigore. Gli
   orari attuali valgono fino all'08/06/2027. Dal 21/12/2026 (GTFS «orario13dic correzioni», caricato il 18/12) la
   mattina non cambia; il ritorno ha la prima corsa alle 13:00 invece che alle 13:10 e una corsa in più alle 14:40.
+  Dal 24/12/2026 un GTFS nuovo arriva nel repo da solo (R043); per l'app serve comunque una build.
+
+### R043 Sentinella degli orari
+- **Requisito:** ogni notte un'Action (`.github/workflows/orari.yml`, 03:30 UTC) rigenera gli orari dal GTFS in
+  vigore quel giorno. Se sono uguali a quelli nel repo (a parte la data di generazione e il nome del file GTFS) non
+  fa nulla. Se cambiano: verifica dei tipi e test, commit in `main`, e una issue «Orari nuovi dal GTFS …: serve una
+  build dell'app» con il riassunto delle corse. Prima del commit un controllo di plausibilità ferma tutto, senza
+  toccare `main`, se nella corsa del mattino cambiano il numero o i codici delle fermate, se la partenza si sposta di
+  più di 15 minuti, se il calendario non ha giorni futuri, o se in una corsa del ritorno che resta cambiano le
+  fermate; lo stesso se la corsa non si trova o i test falliscono. Per un GTFS già caricato che entra in vigore più
+  avanti e cambia gli orari, una issue di preavviso «GTFS in arrivo: … (dal …)», una sola volta, che dice anche se
+  il cambio andrà fatto a mano.
+- **Perché:** a dicembre 2026 Astral ha cambiato gli orari due volte (14/12 e 21/12) e nessuno se ne accorgeva da
+  solo: finché qualcuno non guardava, controllo e app usavano gli orari vecchi senza dirlo. Così il controllo è
+  giusto entro un giorno e l'avviso arriva per mail da GitHub. Le fermate del mattino sono protette perché i
+  telefoni salvano la fermata scelta come posizione nell'elenco e il file dei ritardi ha una colonna per fermata.
+- **Scartato:** orari scaricati dall'app senza build (tocca schermate, preferenze e notifiche ad app chiusa per
+  risparmiare due o tre build l'anno; si può aggiungere dopo); solo un avviso senza rigenerare (il controllo
+  resterebbe sbagliato finché qualcuno non interviene); commit senza controllo di plausibilità.
+- **Stato:** Deciso (24/12/2026), dalla 1.3.0. Le issue sono pubbliche come il repo e contengono solo dati del GTFS.
 
 ### R006 Tempo reale dal servizio non ufficiale, con controllo della forma
 - **Requisito:** il tempo reale si legge da `https://udr-realtime.antonini1971.workers.dev/corse`. Ogni risposta si
