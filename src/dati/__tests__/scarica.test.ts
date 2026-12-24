@@ -1,6 +1,7 @@
 import orariJson from '../../logica/orari.json';
 import { Orari } from '../../logica/tipi';
-import { ErroreScarico, scaricaCorse } from '../scarica';
+import { leggiRisposta } from '../../logica/tempoReale';
+import { ErroreScarico, scaricaCorse, scaricaGrezzo } from '../scarica';
 
 const orari = orariJson as Orari;
 const risposta = (status: number, body: string) =>
@@ -57,4 +58,10 @@ test('telefono non connesso: offline senza nemmeno provare', async () => {
   const fetchFn = jest.fn();
   expect(await errore(scaricaCorse(orari, { fetchFn, connesso: async () => false }))).toMatchObject({ tipo: 'offline' });
   expect(fetchFn).not.toHaveBeenCalled();
+});
+
+test('scaricaGrezzo con il controllo della forma: una risposta 200 dalla forma sbagliata è un errore «formato»', async () => {
+  const controlla = (j: unknown) => { leggiRisposta(j, orari); };
+  expect(await errore(scaricaGrezzo({ fetchFn: () => risposta(200, '{"error":"boh"}'), connesso, controlla }))).toMatchObject({ tipo: 'formato' });
+  expect(await scaricaGrezzo({ fetchFn: () => risposta(200, '{"aggiornato":"x","corse":[]}'), connesso, controlla })).toEqual({ aggiornato: 'x', corse: [] });
 });

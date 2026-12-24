@@ -1,5 +1,5 @@
 import { Orari } from '../../src/logica/tipi';
-import { Generati, nonPlausibile, riassunto, stessiOrari } from '../orari-confronto';
+import { Generati, intestazioniPer, nonPlausibile, riassunto, stessiOrari } from '../orari-confronto';
 
 // Orari congelati (letti dai file, non dai moduli dell'app): corsa del mattino del 3/12 e ritorno del 14/12.
 const base = (): Generati => ({
@@ -95,4 +95,16 @@ test('riassunto: una riga per corsa, con partenza, fermate, giorni e periodo', (
   expect(righe).toHaveLength(4);
   expect(righe[0]).toMatch(/^andata .* 07:10: 13 fermate, \d+ giorni dal \d{8} al \d{8}$/);
   expect(righe[1]).toMatch(/^ritorno .* 13:10: /);
+});
+
+describe('intestazioniPer', () => {
+  test('il token va solo all\'API di GitHub, mai agli altri indirizzi', () => {
+    expect(intestazioniPer('https://api.github.com/repos/x/y/contents', 'T')).toEqual({ 'User-Agent': 'bus-cg4', Authorization: 'Bearer T' });
+    expect(intestazioniPer('https://raw.githubusercontent.com/x/y/main/a.zip', 'T')).toEqual({ 'User-Agent': 'bus-cg4' });
+    expect(intestazioniPer('https://api.github.com.esempio.it/x', 'T')).toEqual({ 'User-Agent': 'bus-cg4' });
+  });
+  test('senza token (in locale): nessuna autorizzazione', () => {
+    expect(intestazioniPer('https://api.github.com/repos/x/y/contents', undefined)).toEqual({ 'User-Agent': 'bus-cg4' });
+    expect(intestazioniPer('https://api.github.com/repos/x/y/contents', '')).toEqual({ 'User-Agent': 'bus-cg4' });
+  });
 });

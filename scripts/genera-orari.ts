@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { oraRoma } from '../src/logica/ora';
 import { Fermata, Orari } from '../src/logica/tipi';
-import { Generati, nonPlausibile, riassunto, stessiOrari } from './orari-confronto';
+import { Generati, intestazioniPer, nonPlausibile, riassunto, stessiOrari } from './orari-confronto';
 
 const REPO = 'astral-spa/UDR4';
 const TRIP = 'Csgf4_A_SCOL_LU_VE_001'; // dal GTFS del 14/12/2026
@@ -80,7 +80,7 @@ function csv(testo: string): Riga[] {
 }
 
 async function scarica(url: string): Promise<Buffer> {
-  const r = await fetch(url, { headers: { 'User-Agent': 'bus-cg4' } });
+  const r = await fetch(url, { headers: intestazioniPer(url, process.env.GH_TOKEN) });
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return Buffer.from(await r.arrayBuffer());
 }

@@ -17,7 +17,7 @@ type Dipendenze = {
   scarica: () => Promise<unknown>;
   ora: () => Date;
   onStato: (s: StatoDati) => void;
-  onImprevisto?: (e: unknown) => void; // un errore che non è dello scarico (da segnalare)
+  onImprevisto?: (e: unknown) => void; // forma della risposta cambiata o errore non previsto: da segnalare
 };
 
 export function creaScaricatore(dip: Dipendenze) {
@@ -43,7 +43,8 @@ export function creaScaricatore(dip: Dipendenze) {
       emetti({ grezzo, ultimoOk: dip.ora(), errore: null, caricando: false });
     } catch (e) {
       errori += 1;
-      if (!(e instanceof ErroreScarico)) dip.onImprevisto?.(e);
+      // Rete assente, tempo scaduto ed errori HTTP sono normali; forma cambiata ed errori imprevisti si segnalano.
+      if (!(e instanceof ErroreScarico) || e.errore.tipo === 'formato' || e.errore.tipo === 'sconosciuto') dip.onImprevisto?.(e);
       emetti({ errore: e instanceof ErroreScarico ? e.errore : { tipo: 'sconosciuto', quando: dip.ora() }, caricando: false });
     } finally {
       inCorso = false;

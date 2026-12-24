@@ -16,13 +16,16 @@ type Opzioni = {
   fetchFn?: (url: string, init?: RequestInit) => Promise<Response>;
   timeoutMs?: number;
   connesso?: () => Promise<boolean>;
+  // Controlla la forma della risposta (scaricaGrezzo): se lancia FormatoNonValido lo scarico fallisce con «formato».
+  controlla?: (json: unknown) => void;
 };
 
 const fallisci = (tipo: ErroreDati['tipo'], codice?: number): never => {
   throw new ErroreScarico({ tipo, codice, quando: new Date() });
 };
 
-// La risposta del servizio così com'è (JSON), senza controllarne la forma: quella dipende dagli orari di chi la legge.
+// La risposta del servizio così com'è (JSON): ogni scheda la legge poi con i suoi orari. Con `controlla` una risposta
+// dalla forma sbagliata è un errore come gli altri: i dati di prima restano e le pause crescono (R014, R015).
 export async function scaricaGrezzo(o: Opzioni = {}): Promise<unknown> {
   const fetchFn = o.fetchFn ?? fetch;
   const timeoutMs = o.timeoutMs ?? 15000;
@@ -50,6 +53,12 @@ export async function scaricaGrezzo(o: Opzioni = {}): Promise<unknown> {
       json = JSON.parse(await r.text());
     } catch {
       fallisci('formato');
+    }
+    try {
+      o.controlla?.(json);
+    } catch (e) {
+      if (e instanceof FormatoNonValido) fallisci('formato');
+      throw e;
     }
     return json;
   } finally {

@@ -68,7 +68,8 @@ jobs:
             nome=$(jq -r ".[$i].nome" "$RUNNER_TEMP/preavvisi.json")
             dal=$(jq -r ".[$i].dal" "$RUNNER_TEMP/preavvisi.json")
             # Una sola issue per GTFS: se ce n'è già una (aperta o chiusa) con quel nome nel titolo, niente.
-            gia=$(gh issue list --state all --search "\"$nome\" in:title" --json title --jq "[.[] | select(.title | startswith(\"GTFS in arrivo: $nome\"))] | length")
+            # Il nome passa a jq come argomento, non dentro il filtro: caratteri strani nel nome non lo rompono.
+            gia=$(gh issue list --state all --limit 500 --json title | jq --arg t "GTFS in arrivo: $nome" '[.[] | select(.title | startswith($t))] | length')
             if [ "$gia" = "0" ]; then
               jq -r ".[$i].testo" "$RUNNER_TEMP/preavvisi.json" > "$RUNNER_TEMP/preavviso.md"
               gh issue create --title "GTFS in arrivo: $nome (dal $dal)" --body-file "$RUNNER_TEMP/preavviso.md"

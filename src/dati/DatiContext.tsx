@@ -4,6 +4,9 @@ import * as Network from 'expo-network';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import orariJson from '../logica/orari.json';
+import { leggiRisposta } from '../logica/tempoReale';
+import { Orari } from '../logica/tipi';
 import { Sentry } from '../sentry';
 import { scaricaGrezzo } from './scarica';
 import { creaScaricatore, Scaricatore, STATO_INIZIALE, StatoDati } from './scaricatore';
@@ -29,7 +32,8 @@ export function DatiProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const s = creaScaricatore({
-      scarica: () => scaricaGrezzo({ connesso }),
+      // La forma si controlla qui, una volta per tutte le schede (quello che la rende non valida non dipende dagli orari).
+      scarica: () => scaricaGrezzo({ connesso, controlla: (j) => { leggiRisposta(j, orariJson as Orari); } }),
       ora: () => new Date(),
       onStato: (x) => {
         setStato(x);

@@ -104,3 +104,35 @@ test('dopo ferma nessuna richiesta; avvia di nuovo scarica subito', async () => 
   await passano(0);
   expect(p.scarica).toHaveBeenCalledTimes(2);
 });
+
+test('risposta dalla forma sbagliata: restano i dati e l\'ora di prima, le pause crescono, e si segnala', async () => {
+  const stati: StatoDati[] = [];
+  const segnalati: unknown[] = [];
+  let n = 0;
+  const scarica = jest.fn(async () => {
+    if (n++ === 0) return { buona: true };
+    throw new ErroreScarico({ tipo: 'formato', quando: new Date() });
+  });
+  const s = creaScaricatore({ scarica, ora: () => new Date(), onStato: (x) => stati.push(x), onImprevisto: (e) => segnalati.push(e) });
+  s.avvia();
+  await passano(0);
+  const primaOra = stati[stati.length - 1].ultimoOk;
+  await passano(30000);
+  expect(stati[stati.length - 1]).toMatchObject({ grezzo: { buona: true }, ultimoOk: primaOra, errore: { tipo: 'formato' } });
+  expect(segnalati).toHaveLength(1);
+  await passano(30000);
+  expect(scarica).toHaveBeenCalledTimes(3);
+  await passano(59000);
+  expect(scarica).toHaveBeenCalledTimes(3); // dopo due errori la pausa è 60 s
+});
+
+test('telefono senza rete: non è un errore da segnalare', async () => {
+  const segnalati: unknown[] = [];
+  const s = creaScaricatore({
+    scarica: async () => { throw new ErroreScarico({ tipo: 'offline', quando: new Date() }); },
+    ora: () => new Date(), onStato: () => undefined, onImprevisto: (e) => segnalati.push(e),
+  });
+  s.avvia();
+  await passano(0);
+  expect(segnalati).toHaveLength(0);
+});

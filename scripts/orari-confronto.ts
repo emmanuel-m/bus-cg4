@@ -54,3 +54,10 @@ const riga = (verso: string, o: Orari) =>
 export function riassunto(g: Generati): string {
   return [riga('andata', g.andata), ...g.ritorno.map((o) => riga('ritorno', o))].join('\n');
 }
+
+// Intestazioni delle richieste dello script: il token di GitHub (nel workflow, per non incappare nel limite delle
+// richieste anonime dai runner condivisi) va solo all'API di GitHub, mai agli altri indirizzi.
+export function intestazioniPer(url: string, token: string | undefined): Record<string, string> {
+  const base = { 'User-Agent': 'bus-cg4' };
+  return token && new URL(url).hostname === 'api.github.com' ? { ...base, Authorization: `Bearer ${token}` } : base;
+}
