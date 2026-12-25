@@ -11,6 +11,7 @@ import { Sentry } from '../sentry';
 import { useDati } from './DatiContext';
 import { ErroreDati, Freschezza, freschezza } from './errori';
 import { Prova } from './prova';
+import { giornataConCorse, tutteLeCorse } from './ritmo';
 
 export const orariAndata = orariJson as Orari;
 
@@ -66,7 +67,7 @@ export function useCorsa(
   if (prova) return { ...statoDiProva(prova, orari, fermata, minutiNonPartito), aggiorna };
 
   const erroreVisto: ErroreDati | null = errore ?? (letta.formato && ultimoOk ? { tipo: 'formato', quando: ultimoOk } : null);
-  const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now);
+  const f = freschezza(ultimoOk, risposta?.aggiornato ?? null, now, giornataConCorse(tutteLeCorse, now));
   const oggi = oraRoma(now).data;
   const datiValidi = risposta !== null && !f.diAltroGiorno;
   const corsa = datiValidi ? trovaCorsa(risposta, idCorsa(orari)) : null;

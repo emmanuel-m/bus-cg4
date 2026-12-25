@@ -136,3 +136,56 @@ test('telefono senza rete: non è un errore da segnalare', async () => {
   await passano(0);
   expect(segnalati).toHaveLength(0);
 });
+
+describe('giorni senza corse (R007)', () => {
+  // Uno scaricatore a cui si dice, con `serve`, se c'è qualcosa da aggiornare.
+  function conServe(esiti: ('ok' | 'offline')[] = []) {
+    const giorno = { serve: false };
+    let n = 0;
+    const scarica = jest.fn(async () => {
+      if (esiti[n++] === 'offline') throw new ErroreScarico({ tipo: 'offline', quando: new Date() });
+      return {};
+    });
+    const s = creaScaricatore({ scarica, ora: () => new Date(), onStato: () => undefined, serve: () => giorno.serve });
+    return { s, scarica, giorno };
+  }
+
+  test('scarica all\'apertura, poi più niente finché non si tocca «Aggiorna»', async () => {
+    const p = conServe();
+    p.s.avvia();
+    await passano(3600000);
+    expect(p.scarica).toHaveBeenCalledTimes(1);
+    p.s.aggiorna();
+    await passano(3600000);
+    expect(p.scarica).toHaveBeenCalledTimes(2);
+  });
+
+  test('un errore all\'apertura si ritenta finché non riesce, poi basta', async () => {
+    const p = conServe(['offline', 'offline', 'ok']);
+    p.s.avvia();
+    await passano(3600000);
+    expect(p.scarica).toHaveBeenCalledTimes(3);
+  });
+
+  test('app aperta a mezzanotte: quando torna un giorno con corse riparte da sola', async () => {
+    const p = conServe();
+    p.s.avvia();
+    await passano(300000);
+    expect(p.scarica).toHaveBeenCalledTimes(1);
+    p.giorno.serve = true;
+    await passano(30000);
+    expect(p.scarica).toHaveBeenCalledTimes(2);
+    await passano(30000);
+    expect(p.scarica).toHaveBeenCalledTimes(3);
+  });
+
+  test('dopo ferma neanche il controllo del giorno resta acceso', async () => {
+    const p = conServe();
+    p.s.avvia();
+    await passano(60000);
+    p.s.ferma();
+    p.giorno.serve = true;
+    await passano(300000);
+    expect(p.scarica).toHaveBeenCalledTimes(1);
+  });
+});

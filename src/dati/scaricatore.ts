@@ -1,6 +1,7 @@
 // Lo scaricamento del tempo reale, uno solo per tutta l'app: subito all'avvio, poi ogni 30 secondi (R007), con
-// pause crescenti dopo gli errori. Qui non c'è né React né rete: chi lo usa (DatiContext) gli dà lo scarico e
-// riceve lo stato; così il ritmo delle richieste si prova con un orologio finto.
+// pause crescenti dopo gli errori; se non serve (giorno senza corse, ritmo.ts) resta in attesa senza scaricare.
+// Qui non c'è né React né rete: chi lo usa (DatiContext) gli dà lo scarico e riceve lo stato; così il ritmo delle
+// richieste si prova con un orologio finto.
 import { ErroreDati, INTERVALLO_MS, pausaDopoErrori } from './errori';
 import { ErroreScarico } from './scarica';
 
@@ -17,6 +18,7 @@ type Dipendenze = {
   scarica: () => Promise<unknown>;
   ora: () => Date;
   onStato: (s: StatoDati) => void;
+  serve?: (ultimoOk: Date | null) => boolean; // c'è qualcosa da aggiornare? Senza, sempre sì
   onImprevisto?: (e: unknown) => void; // forma della risposta cambiata o errore non previsto: da segnalare
 };
 
@@ -30,6 +32,12 @@ export function creaScaricatore(dip: Dipendenze) {
   const emetti = (p: Partial<StatoDati>) => {
     stato = { ...stato, ...p };
     dip.onStato(stato);
+  };
+
+  // Allo scadere dell'intervallo: si scarica se serve o se l'ultimo tentativo è fallito, altrimenti si riguarda dopo.
+  const prossimo = () => {
+    if (errori > 0 || (dip.serve?.(stato.ultimoOk) ?? true)) void carica();
+    else timer = setTimeout(prossimo, INTERVALLO_MS);
   };
 
   const carica = async () => {
@@ -48,7 +56,7 @@ export function creaScaricatore(dip: Dipendenze) {
       emetti({ errore: e instanceof ErroreScarico ? e.errore : { tipo: 'sconosciuto', quando: dip.ora() }, caricando: false });
     } finally {
       inCorso = false;
-      if (attivo) timer = setTimeout(carica, errori ? pausaDopoErrori(errori) : INTERVALLO_MS);
+      if (attivo) timer = setTimeout(prossimo, errori ? pausaDopoErrori(errori) : INTERVALLO_MS);
     }
   };
 

@@ -43,13 +43,15 @@ export type Freschezza = {
 
 const minDa = (a: Date, b: Date) => Math.floor((b.getTime() - a.getTime()) / 60000);
 
-export function freschezza(ultimoOk: Date | null, aggiornatoProxy: string | null, now: Date): Freschezza {
+// conCorse: false nei giorni senza corse, quando l'app non aggiorna più da sola e non c'è niente che possa invecchiare.
+export function freschezza(ultimoOk: Date | null, aggiornatoProxy: string | null, now: Date, conCorse = true): Freschezza {
   const vecchiMin = ultimoOk ? minDa(ultimoOk, now) : null;
   const proxy = aggiornatoProxy ? new Date(aggiornatoProxy) : null;
   const proxyValido = proxy !== null && !Number.isNaN(proxy.getTime());
   const proxyMin = proxyValido ? minDa(proxy, now) : null;
   let avviso: string | null = null;
-  if (vecchiMin !== null && vecchiMin >= 2) avviso = `Dati di ${vecchiMin} min fa`;
+  if (!conCorse) avviso = null;
+  else if (vecchiMin !== null && vecchiMin >= 2) avviso = `Dati di ${vecchiMin} min fa`;
   else if (proxyMin !== null && proxyMin > 3) avviso = `Il servizio dà dati di ${proxyMin} min fa`;
   return {
     vecchiMin,

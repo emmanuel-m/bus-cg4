@@ -64,6 +64,7 @@ Com'è fatto dentro il progetto. Il perché delle scelte sta in `requisiti.md`: 
 | `src/components/contrasto.ts` | rapporto di contrasto WCAG, usato dal test dei colori del tema (R020) |
 | `src/dati/scarica.ts` | scarica il tempo reale con timeout ed errori tipizzati; `scaricaGrezzo` dà la risposta senza controllarne la forma |
 | `src/dati/scaricatore.ts` | il ritmo delle richieste, uno solo per tutta l'app: subito, poi ogni 30 s, pause crescenti dopo gli errori (R007); senza React né rete, provato con un orologio finto |
+| `src/dati/ritmo.ts` | quando serve scaricare: nei giorni senza corse basta la prima risposta della giornata (R007) |
 | `src/dati/DatiContext.tsx` | `DatiProvider` attorno alle schede: tiene lo scaricatore, lo ferma in background, lo riavvia in primo piano e quando torna la rete; `useDati` dà la risposta comune e l'ora |
 | `src/dati/errori.ts` | messaggi d'errore, pause dopo gli errori, freschezza dei dati (R014, R015) |
 | `src/dati/useCorsa.ts` | hook delle schede: legge la risposta comune (`useDati`) con gli orari della corsa data e ne calcola la vista (R016) |

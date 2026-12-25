@@ -53,3 +53,9 @@ describe('datiVecchi (etichetta «Dati vecchi» del riquadro, R014/R041)', () =>
     expect(datiVecchi(err, fr('Dati di 3 min fa'), false)).toBe(false);
   });
 });
+
+test('giorno senza corse: nessun avviso di dati vecchi, non c\'è niente da aggiornare (R014)', () => {
+  const f = freschezza(prima(3600), prima(3600).toISOString(), now, false);
+  expect(f).toMatchObject({ vecchiMin: 60, avviso: null });
+  expect(datiVecchi(null, f, true)).toBe(false);
+});

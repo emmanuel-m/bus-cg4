@@ -98,11 +98,15 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 
 ### R007 Non sovraccaricare il servizio del tempo reale
 - **Requisito:** al massimo una richiesta ogni 30 secondi dall'app aperta, e una al minuto dal controllo; timeout di
-  15 secondi.
+  15 secondi. Nei giorni senza corse, né andata né ritorno, l'app scarica una volta all'apertura (e quando torna in
+  primo piano), poi solo con «Aggiorna»; se resta aperta fino a un giorno con corse riparte da sola. Con gli orari
+  scaduti il calendario non lo sa e l'app continua ogni 30 secondi.
 - **Perché:** il servizio è gestito da un privato, gratis.
-- **Scartato:** aggiornamento più frequente.
+- **Scartato:** aggiornamento più frequente; fermarsi anche lontano dagli orari delle corse nei giorni di scuola (con una
+  corsa molto in ritardo l'app smetterebbe di aggiornarsi proprio quando serve).
 - **Stato:** In funzione (03/12/2026). Dalla 1.3.0 (24/12/2026) lo scaricamento è uno solo per tutte le schede; dalla
-  1.1.0 alla 1.2.0 ogni scheda aperta faceva la sua richiesta, quindi fino a due ogni 30 secondi.
+  1.1.0 alla 1.2.0 ogni scheda aperta faceva la sua richiesta, quindi fino a due ogni 30 secondi. La pausa nei giorni
+  senza corse (deciso il 25/12/2026) è nel codice dopo la 1.3.0: arriva sui telefoni con la prossima build.
 
 ### R008 Ora sempre di Roma
 - **Requisito:** ogni calcolo di data e ora usa il fuso `Europe/Rome`, mai l'ora della macchina.
@@ -159,6 +163,7 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Requisito:** in cima sono sempre visibili l'ora dell'ultima risposta riuscita e l'ora dell'ultimo segnale del
   bus. Oltre 2 minuti la scritta diventa un avviso. Dopo un errore i dati precedenti restano solo se marcati come
   vecchi; se sono di un altro giorno non si mostrano. Se il servizio dà dati vecchi di oltre 3 minuti, si avvisa.
+  Nei giorni senza corse (R007) questi due avvisi non compaiono: l'app non aggiorna più da sola e non c'è un bus da seguire.
 - **Perché:** mostrare dati vecchi come attuali è un fallimento anche se l'app «funziona».
 - **Scartato:** —
 - **Stato:** In funzione (03/12/2026).
@@ -173,7 +178,8 @@ Ricostruiti a posteriori il 04/12/2026 dal progetto e dalle decisioni della v1. 
 - **Stato:** In funzione (03/12/2026).
 
 ### R016 Aggiornamento
-- **Requisito:** tasto «Aggiorna» e aggiornamento automatico ogni 30 secondi, solo con l'app in primo piano.
+- **Requisito:** tasto «Aggiorna» e aggiornamento automatico ogni 30 secondi, solo con l'app in primo piano e nei giorni
+  con corse (R007).
   Toccare una notifica apre l'app.
 - **Perché:** come il sito Astral; in background non serve e consumerebbe batteria.
 - **Scartato:** —

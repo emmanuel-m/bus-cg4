@@ -8,6 +8,7 @@ import orariJson from '../logica/orari.json';
 import { leggiRisposta } from '../logica/tempoReale';
 import { Orari } from '../logica/tipi';
 import { Sentry } from '../sentry';
+import { serveScaricare, tutteLeCorse } from './ritmo';
 import { scaricaGrezzo } from './scarica';
 import { creaScaricatore, Scaricatore, STATO_INIZIALE, StatoDati } from './scaricatore';
 
@@ -35,6 +36,7 @@ export function DatiProvider({ children }: { children: ReactNode }) {
       // La forma si controlla qui, una volta per tutte le schede (quello che la rende non valida non dipende dagli orari).
       scarica: () => scaricaGrezzo({ connesso, controlla: (j) => { leggiRisposta(j, orariJson as Orari); } }),
       ora: () => new Date(),
+      serve: (ultimoOk) => serveScaricare(tutteLeCorse, ultimoOk, new Date()),
       onStato: (x) => {
         setStato(x);
         if (!x.caricando) setNow(new Date());
